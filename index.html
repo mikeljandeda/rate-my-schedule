@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate My Schedule</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">📘 RateMySchedule</div>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#schedule">Demo</a></li>
+        <li><a href="#team">Team</a></li>
+      </ul>
+    </nav>
+    <button class="btn-primary">Get Started</button>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1>Build Smarter Schedules.<br>Balance Your Student Life.</h1>
+      <p>
+        Rate My Schedule helps University of Calgary students design, evaluate, and share
+        academic schedules — with real-time workload insights and peer feedback.
+      </p>
+      <div class="hero-buttons">
+        <button class="btn-primary">Try It Now</button>
+        <button class="btn-secondary">Learn More</button>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://cdn-icons-png.flaticon.com/512/4393/4393131.png" alt="Schedule Illustration" />
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Key Features</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>🗓️ Schedule Builder</h3>
+        <p>Drag, drop, and design your personalized timetable with real-time conflict detection.</p>
+      </div>
+      <div class="feature-card">
+        <h3>⭐ Ratings & Analytics</h3>
+        <p>Gain insights into workload, difficulty, and balance — all generated automatically.</p>
+      </div>
+      <div class="feature-card">
+        <h3>💬 Peer Insights</h3>
+        <p>Explore feedback and ratings from other students to make better course decisions.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🧠 Verified Data</h3>
+        <p>All input comes from verified students — ensuring trustworthy, authentic feedback.</p>
+      </div>
+    </div>
+  </section>
+
+
+<!-- Schedule Builder Preview -->
+    <section class="schedule-demo" id="schedule">
+    <h2>Try the Schedule Builder Preview</h2>
+    <p class="subtitle">A quick glimpse at how you can plan your semester with ease.</p>
+
+    <div class="schedule-container">
+        <div class="schedule-grid">
+        <div class="schedule-header">Mon</div>
+        <div class="schedule-header">Tue</div>
+        <div class="schedule-header">Wed</div>
+        <div class="schedule-header">Thu</div>
+        <div class="schedule-header">Fri</div>
+
+        <div class="schedule-block" style="grid-column: 1;">CPSC 231<br><span>9:00–10:15</span></div>
+        <div class="schedule-block" style="grid-column: 3;">SENG 300<br><span>10:30–12:00</span></div>
+        <div class="schedule-block" style="grid-column: 2;">MATH 211<br><span>13:00–14:15</span></div>
+        <div class="schedule-block" style="grid-column: 4;">STAT 213<br><span>11:00–12:15</span></div>
+        <div class="schedule-block" style="grid-column: 5;">PHIL 279<br><span>14:30–15:45</span></div>
+        </div>
+
+        <div class="schedule-actions">
+        <button class="btn-primary">Add Course</button>
+        <button class="btn-secondary">Rate Schedule</button>
+        </div>
+
+        <!-- Ratings & Reviews Panel -->
+        <div class="ratings-panel">
+        <div class="ratings-summary">
+            <div class="rating-box">
+            <h3>⭐ Overall Rating</h3>
+            <p class="rating-value">4.6 / 5</p>
+            </div>
+            <div class="rating-box">
+            <h3>📈 Difficulty</h3>
+            <p class="rating-value difficulty">Moderate (3.2 / 5)</p>
+            </div>
+            <div class="rating-box">
+            <h3>🧠 Workload</h3>
+            <p class="rating-value workload">High (4.0 / 5)</p>
+            </div>
+        </div>
+
+        <div class="reviews">
+            <h3>💬 Student Feedback</h3>
+            <div class="review-card">
+            <p>“Solid schedule! SENG 300 and MATH 211 pair well — just manage your labs carefully.”</p>
+            <span>— Alex K. (3rd Year CS)</span>
+            </div>
+            <div class="review-card">
+            <p>“Mornings are chill, but the workload spikes around midterms. Overall very manageable.”</p>
+            <span>— Priya S. (2nd Year Student)</span>
+            </div>
+            <div class="review-card">
+            <p>“Would recommend replacing PHIL 279 if you prefer fewer essays. Otherwise, great balance.”</p>
+            <span>— Daniel T. (4th Year SE)</span>
+            </div>
+        </div>
+        </div>
+    </div>
+    </section>
+    
+    <section class="about" id="about">
+    <div class="about-content">
+      <h2>About the Project</h2>
+      <p>
+        Built by a team of Computer Science students at the University of Calgary, Rate My Schedule
+        was designed to make academic planning more data-driven, collaborative, and stress-free.
+      </p>
+    </div>
+  </section>
+
+
+  <section class="team" id="team">
+    <h2>Meet the Team</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" alt="Member" />
+        <h4>Tan Michael Olsen</h4>
+        <p>Frontend & Backend Developer</p>
+      </div>
+      <div class="team-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" alt="Member" />
+        <h4>Rydon Li Chit Khim</h4>
+        <p>Frontend Developer</p>
+      </div>
+      <div class="team-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" alt="Member" />
+        <h4>Victor Phan</h4>
+        <p>Backend Developer</p>
+      </div>
+      <div class="team-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" alt="Member" />
+        <h4>Ryan Luu</h4>
+        <p>Frontend Developer</p>
+      </div>
+      <div class="team-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" alt="Member" />
+        <h4>Mikeljan Deda</h4>
+        <p>Frontend & Backend Developer</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
+  </footer>
+</body>
+</html>

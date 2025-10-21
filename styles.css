@@ -1,0 +1,382 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  color: #222;
+  background-color: #f9fafb;
+  line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 3rem;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #2d72d9;
+}
+
+.navbar ul {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.navbar a:hover {
+  color: #2d72d9;
+}
+
+.btn-primary, .btn-secondary {
+  padding: 0.7rem 1.3rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: #2d72d9;
+  color: white;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background: #1e56b1;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid #2d72d9;
+  color: #2d72d9;
+}
+
+.btn-secondary:hover {
+  background: #2d72d9;
+  color: white;
+}
+
+/* Hero Section */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rem 6rem;
+  background: linear-gradient(135deg, #e7f0ff, #ffffff);
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 1rem;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  max-width: 500px;
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.hero-image img {
+  width: 380px;
+  max-width: 100%;
+}
+
+/* Features */
+.features {
+  text-align: center;
+  padding: 5rem 2rem;
+  background-color: #fff;
+}
+
+.features h2 {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: #2d72d9;
+}
+
+.features-grid,
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.feature-card {
+  background: #f3f6fb;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+}
+
+/* About */
+.about {
+  padding: 5rem 3rem;
+  background: #e9f1ff;
+  text-align: center;
+}
+
+.about h2 {
+  color: #2d72d9;
+  margin-bottom: 1rem;
+}
+
+/* Team */
+.team {
+  padding: 5rem 2rem;
+  text-align: center;
+  background-color: #fff;
+}
+
+.team h2 {
+  color: #2d72d9;
+  margin-bottom: 2rem;
+}
+
+.team-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* centers all rows neatly */
+  gap: 2rem;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.team-card {
+  flex: 1 1 250px; /* each card takes at least 250px */
+  max-width: 300px; /* prevent them from stretching too wide */
+  background: #f3f6fb;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+  text-align: center;
+}
+
+
+.team-card img {
+  width: 80px;
+  margin-bottom: 1rem;
+}
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  background: #2d72d9;
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* Schedule Demo */
+.schedule-demo {
+  text-align: center;
+  padding: 5rem 2rem;
+  background: #f8fbff;
+}
+
+.schedule-demo h2 {
+  color: #2d72d9;
+  font-size: 2rem;
+}
+
+.schedule-demo .subtitle {
+  margin-bottom: 2rem;
+  color: #555;
+}
+
+.schedule-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  max-width: 800px;
+  width: 100%;
+}
+
+.schedule-header {
+  font-weight: 700;
+  color: #2d72d9;
+  text-align: center;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid #e1e7f0;
+}
+
+.schedule-block {
+  background: #dbe7ff;
+  border-radius: 8px;
+  padding: 0.8rem;
+  text-align: center;
+  font-weight: 600;
+  color: #2d4373;
+  margin-top: 1rem;
+  transition: all 0.3s;
+}
+
+.schedule-block span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.schedule-block:hover {
+  background: #bcd2ff;
+  transform: scale(1.05);
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Ratings and Reviews Panel */
+.ratings-panel {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  padding: 2rem;
+  max-width: 850px;
+  width: 100%;
+}
+
+.ratings-summary {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.rating-box {
+  background: #f3f6fb;
+  border-radius: 12px;
+  padding: 1.2rem 1.8rem;
+  min-width: 200px;
+  flex: 1;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.rating-box:hover {
+  transform: scale(1.03);
+}
+
+.rating-box h3 {
+  font-size: 1.1rem;
+  color: #2d72d9;
+  margin-bottom: 0.3rem;
+}
+
+.rating-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.rating-value.difficulty {
+  color: #f4a261;
+}
+
+.rating-value.workload {
+  color: #e76f51;
+}
+
+/* Reviews Section */
+.reviews h3 {
+  color: #2d72d9;
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.review-card {
+  background: #f8fbff;
+  border-left: 4px solid #2d72d9;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  text-align: left;
+  transition: box-shadow 0.2s ease;
+}
+
+.review-card:hover {
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.review-card p {
+  color: #333;
+  margin-bottom: 0.3rem;
+}
+
+.review-card span {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .hero-image {
+    margin-top: 2rem;
+  }
+}
+
+
+.team-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Responsive tweaks */
+@media (max-width: 900px) {
+  .team-card {
+    flex: 1 1 45%; /* roughly 2 cards per row */
+  }
+}
+
+@media (max-width: 600px) {
+  .team-card {
+    flex: 1 1 100%; /* 1 card per row */
+  }
+}
