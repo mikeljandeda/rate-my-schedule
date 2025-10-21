@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Rate My Schedule</title>
+  <link rel="stylesheet" href="login.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">📘 RateMySchedule</div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Two-Panel Login Section -->
+  <section class="login-wrapper">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <div class="left-content">
+        <h1>Welcome Back!</h1>
+        <p>
+          Access your personalized schedule insights and continue planning smarter.
+        </p>
+        <!-- <img src="images/illustration.png" alt="Login Illustration" /> -->
+      </div>
+    </div>
+
+    <!-- Right Panel (Login Form) -->
+    <div class="right-panel">
+      <div class="login-card">
+        <h2>Log In to Rate My Schedule</h2>
+        <p class="subtitle">Continue where you left off.</p>
+
+        <form class="login-form" action="#" method="post">
+          <div class="form-group">
+            <label for="email">University Email</label>
+            <input type="email" id="email" name="email" placeholder="name@ucalgary.ca" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn-primary">Log In</button>
+
+          <p class="redirect">
+            Don’t have an account? <a href="signup.html">Sign up here</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
+  </footer>
+</body>
+</html>
