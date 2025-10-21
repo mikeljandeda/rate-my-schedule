@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <!-- Navbar -->
   <header class="navbar">
     <div class="logo">📘 RateMySchedule</div>
     <nav>
@@ -17,36 +18,56 @@
     </nav>
   </header>
 
-  <section class="signup-hero">
-    <div class="signup-card">
-      <h1>Create Your Account</h1>
-      <p class="subtitle">Smarter planning. Better balance. Real student insights.</p>
-
-      <form class="signup-form" action="#" method="post">
-        <div class="form-group">
-          <label for="fullname">Full Name</label>
-          <input type="text" id="fullname" name="fullname" placeholder="Jane Doe" required />
-        </div>
-
-        <div class="form-group">
-          <label for="email">University Email</label>
-          <input type="email" id="email" name="email" placeholder="name@ucalgary.ca" required />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" required />
-        </div>
-
-        <button type="submit" class="btn-primary">Sign Up</button>
-
-        <p class="redirect">
-          Already have an account? <a href="login.html">Log in here</a>
+  <!-- Two-Panel Signup Section -->
+  <section class="signup-wrapper">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <div class="left-content">
+        <h1>Smarter Scheduling.<br />Simpler Planning.</h1>
+        <p>
+          Join Rate My Schedule to create balanced, optimized study plans with insights from real students.
         </p>
-      </form>
+    <div class="hero-image">
+      <img src="https://cdn-icons-png.flaticon.com/512/4393/4393131.png" alt="Schedule Illustration" />
+    </div>
+
+        <!-- <img src="images/illustration.png" alt="Schedule Planning Illustration" /> -->
+      </div>
+    </div>
+
+    <!-- Right Panel (Signup Form) -->
+    <div class="right-panel">
+      <div class="signup-card">
+        <h2>Join Rate My Schedule</h2>
+        <p class="subtitle">Smarter planning. Better balance. Real student insights.</p>
+
+        <form class="signup-form" action="#" method="post">
+          <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" placeholder="Jane Doe" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">University Email</label>
+            <input type="email" id="email" name="email" placeholder="name@ucalgary.ca" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn-primary">Create Account</button>
+
+          <p class="redirect">
+            Already have an account? <a href="login.html">Log in here</a>
+          </p>
+        </form>
+      </div>
     </div>
   </section>
 
+  <!-- Footer -->
   <footer>
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
