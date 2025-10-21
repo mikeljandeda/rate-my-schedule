@@ -36,7 +36,7 @@ body {
   transition: all 0.3s ease;
 }
 
-/* Left Panel (Benefits) */
+/* Left Panel */
 .left-panel {
   flex: 1.2;
   background: linear-gradient(160deg, #2d72d9 0%, #1e56b1 100%);
@@ -82,7 +82,7 @@ body {
   line-height: 1.4;
 }
 
-/* Right Panel (Buttons) */
+/* Right Panel */
 .right-panel {
   flex: 1;
   display: flex;
@@ -153,9 +153,10 @@ body {
 }
 
 .btn-primary:hover {
-  background-color: #3b82f6; /* lighter, friendlier hover blue */
+  background-color: #3b82f6; /* slightly lighter hover */
   transform: translateY(-2px);
 }
+
 /* Secondary button (Log In) */
 .btn-secondary {
   border: 2px solid #2d72d9;
@@ -166,8 +167,8 @@ body {
 }
 
 .btn-secondary:hover {
-  background-color: #ebf3ff; /* brighter light blue */
-  border-color: #3b82f6;     /* matches new hover tone of primary */
+  background-color: #ebf3ff;
+  border-color: #3b82f6;
   color: #3b82f6;
   transform: translateY(-2px);
 }
@@ -195,5 +196,55 @@ footer {
 
   .right-panel {
     padding: 2rem;
+  }
+
+  .cta-card {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .get-started {
+    padding: 2rem 1rem;
+  }
+
+  .left-panel {
+    padding: 2rem 1.5rem;
+  }
+
+  .left-panel h1 {
+    font-size: 1.8rem;
+  }
+
+  .tagline {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .benefit-item h3 {
+    font-size: 1rem;
+  }
+
+  .benefit-item p {
+    font-size: 0.9rem;
+  }
+
+  .cta-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .cta-card h2 {
+    font-size: 1.3rem;
+  }
+
+  .buttons {
+    gap: 0.8rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    font-size: 0.95rem;
   }
 }
