@@ -11,13 +11,20 @@
   <!-- Navbar -->
   <header class="navbar">
     <div class="logo">📘 RateMySchedule</div>
-    <nav>
+
+    <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="signup.html">Sign Up</a></li>
         <li><a href="login.html">Log In</a></li>
       </ul>
     </nav>
+
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
   </header>
 
   <!-- Get Started Section -->
@@ -25,7 +32,7 @@
     <!-- Left Panel -->
     <div class="left-panel">
       <div class="left-content">
-        <h1>Join <span>Rate My Schedule 📘</span> </h1>
+        <h1>Join <span>Rate My Schedule 📘</span></h1>
         <p class="tagline">Smarter planning. Better balance. Real student insights.</p>
 
         <div class="benefits">
@@ -62,5 +69,24 @@
   <footer>
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
+
+  <!-- Hamburger JS -->
+  <script>
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("nav-menu");
+
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("active");
+      navMenu.classList.toggle("active");
+    });
+
+    // Close menu when clicking a link
+    document.querySelectorAll(".nav-menu a").forEach(link => {
+      link.addEventListener("click", () => {
+        hamburger.classList.remove("active");
+        navMenu.classList.remove("active");
+      });
+    });
+  </script>
 </body>
 </html>
