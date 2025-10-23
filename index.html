@@ -8,9 +8,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <!-- ===== NAVBAR ===== -->
   <header class="navbar">
     <div class="logo">📘 RateMySchedule</div>
-    <nav>
+
+    <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="#home">Home</a></li>
         <li><a href="#features">Features</a></li>
@@ -19,18 +21,28 @@
         <li><a href="#team">Team</a></li>
       </ul>
     </nav>
-    <button class="btn-primary" onclick="window.location.href='get-started.html'">
+
+    <button class="btn-primary nav-btn" onclick="window.location.href='get-started.html'">
       Get Started
     </button>
+
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
   </header>
 
+  <!-- ===== HERO ===== -->
   <section class="hero" id="home">
     <div class="hero-content">
-      <h1>Build Smarter Schedules.<br>Balance Your Student Life.</h1>
-      <p>
-        Rate My Schedule helps University of Calgary students design, evaluate, and share
-        academic schedules — with real-time workload insights and peer feedback.
+      <div class = "hero-content-sub">
+        <h1>Build Smarter Schedules.<br>Balance Your Student Life.</h1>
+        <p>
+          Rate My Schedule helps University of Calgary students design, evaluate, and share
+          academic schedules — with real-time workload insights and peer feedback.
       </p>
+      </div>
       <div class="hero-buttons">
         <button class="btn-primary">Try It Now</button>
         <button class="btn-secondary">Learn More</button>
@@ -41,6 +53,7 @@
     </div>
   </section>
 
+  <!-- ===== FEATURES ===== -->
   <section class="features" id="features">
     <h2>Key Features</h2>
     <div class="features-grid">
@@ -62,7 +75,6 @@
       </div>
     </div>
   </section>
-
 
 <!-- Schedule Builder Preview -->
     <section class="schedule-demo" id="schedule">
@@ -125,7 +137,8 @@
     </div>
     </section>
     
-    <section class="about" id="about">
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="about">
     <div class="about-content">
       <h2>About the Project</h2>
       <p>
@@ -135,7 +148,7 @@
     </div>
   </section>
 
-
+  <!-- ===== TEAM ===== -->
   <section class="team" id="team">
     <h2>Meet the Team</h2>
     <div class="team-grid">
@@ -170,5 +183,24 @@
   <footer>
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
+
+  <!-- ===== JS ===== -->
+  <script>
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("nav-menu");
+    const navLinks = navMenu.querySelectorAll("a");
+
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("active");
+      navMenu.classList.toggle("active");
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener("click", () => {
+        hamburger.classList.remove("active");
+        navMenu.classList.remove("active");
+      });
+    });
+  </script>
 </body>
 </html>
