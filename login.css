@@ -33,7 +33,8 @@ body {
   color: #2d72d9;
 }
 
-.navbar ul {
+/* CHANGED selector from .navbar ul to .nav-menu ul, and added mobile specific styles */
+.nav-menu ul {
   list-style: none;
   display: flex;
   gap: 1.5rem;
@@ -49,6 +50,37 @@ body {
 .navbar a:hover {
   color: #2d72d9;
 }
+
+/* ADDED: HAMBURGER STYLES */
+.hamburger {
+  display: none; /* Hidden by default on desktop */
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.hamburger span {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: #2d72d9;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translateY(8px);
+}
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translateY(-8px);
+}
+/* END HAMBURGER STYLES */
+
 
 /* Two-Panel Layout */
 .login-wrapper {
@@ -224,8 +256,41 @@ footer {
 
 /* Responsive */
 @media (max-width: 900px) {
-  .login-wrapper {
+  /* MOBILE NAV STYLES */
+  .nav-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    /* Mobile width change */
+    width: 50%;
+    height: 100%;
+    background: white;
+    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.1);
+    display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: right 0.3s ease-in-out;
+    z-index: 999; 
+  }
+
+  .nav-menu.active {
+    right: 0;
+  }
+
+  .nav-menu ul {
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  
+  .hamburger {
+    display: flex;
+    z-index: 1000; /* Ensure the close button is visible */
+  }
+  
+  /* MAIN LAYOUT STACKING */
+  .login-wrapper {
+    flex-direction: column; /* Stacks panels vertically */
   }
 
   .left-panel {

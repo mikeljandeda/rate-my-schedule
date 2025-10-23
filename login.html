@@ -8,30 +8,31 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <!-- Navbar -->
   <header class="navbar">
     <div class="logo">📘 RateMySchedule</div>
-    <nav>
+    <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="index.html">Home</a></li>
       </ul>
     </nav>
-  </header>
+    
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    </header>
 
-  <!-- Two-Panel Login Section -->
   <section class="login-wrapper">
-    <!-- Left Panel -->
     <div class="left-panel">
       <div class="left-content">
         <h1>Welcome Back!</h1>
         <p>
           Access your personalized schedule insights and continue planning smarter.
         </p>
-        <!-- <img src="images/illustration.png" alt="Login Illustration" /> -->
-      </div>
+        </div>
     </div>
 
-    <!-- Right Panel (Login Form) -->
     <div class="right-panel">
       <div class="login-card">
         <h2>Log In to Rate My Schedule</h2>
@@ -58,9 +59,41 @@
     </div>
   </section>
 
-  <!-- Footer -->
   <footer>
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
-</body>
+  
+  <script>
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("nav-menu");
+
+    function closeMenu() {
+        hamburger.classList.remove("active");
+        navMenu.classList.remove("active");
+    }
+
+    // 1. Toggle menu when hamburger is clicked
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("active");
+      navMenu.classList.toggle("active");
+    });
+
+    // 2. Close menu when a link inside the menu is clicked
+    navMenu.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    // 3. Close menu when clicking outside the menu (the body/document)
+    document.addEventListener("click", (e) => {
+        // Check if the click target is NOT the hamburger, and NOT the nav menu, and NOT a child of the nav menu
+        if (
+            !hamburger.contains(e.target) &&
+            !navMenu.contains(e.target) &&
+            navMenu.classList.contains("active")
+        ) {
+            closeMenu();
+        }
+    });
+  </script>
+  </body>
 </html>

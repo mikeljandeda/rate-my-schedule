@@ -8,7 +8,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <!-- ===== NAVBAR ===== -->
   <header class="navbar">
     <div class="logo">📘 RateMySchedule</div>
 
@@ -19,6 +18,9 @@
         <li><a href="#about">About</a></li>
         <li><a href="#schedule">Demo</a></li>
         <li><a href="#team">Team</a></li>
+        <li class="nav-button-mobile">
+          <a href="get-started.html" class="btn-primary-mobile">Get Started</a>
+        </li>
       </ul>
     </nav>
 
@@ -33,7 +35,6 @@
     </div>
   </header>
 
-  <!-- ===== HERO ===== -->
   <section class="hero" id="home">
     <div class="hero-content">
       <div class = "hero-content-sub">
@@ -53,7 +54,6 @@
     </div>
   </section>
 
-  <!-- ===== FEATURES ===== -->
   <section class="features" id="features">
     <h2>Key Features</h2>
     <div class="features-grid">
@@ -76,8 +76,7 @@
     </div>
   </section>
 
-<!-- Schedule Builder Preview -->
-    <section class="schedule-demo" id="schedule">
+<section class="schedule-demo" id="schedule">
     <h2>Try the Schedule Builder Preview</h2>
     <p class="subtitle">A quick glimpse at how you can plan your semester with ease.</p>
 
@@ -101,7 +100,6 @@
         <button class="btn-secondary">Rate Schedule</button>
         </div>
 
-        <!-- Ratings & Reviews Panel -->
         <div class="ratings-panel">
         <div class="ratings-summary">
             <div class="rating-box">
@@ -137,7 +135,6 @@
     </div>
     </section>
     
-  <!-- ===== ABOUT ===== -->
   <section class="about" id="about">
     <div class="about-content">
       <h2>About the Project</h2>
@@ -148,7 +145,6 @@
     </div>
   </section>
 
-  <!-- ===== TEAM ===== -->
   <section class="team" id="team">
     <h2>Meet the Team</h2>
     <div class="team-grid">
@@ -184,22 +180,40 @@
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
 
-  <!-- ===== JS ===== -->
   <script>
     const hamburger = document.getElementById("hamburger");
     const navMenu = document.getElementById("nav-menu");
     const navLinks = navMenu.querySelectorAll("a");
-
-    hamburger.addEventListener("click", () => {
-      hamburger.classList.toggle("active");
-      navMenu.classList.toggle("active");
-    });
-
-    navLinks.forEach(link => {
-      link.addEventListener("click", () => {
+    
+    // Function to close the menu
+    function closeMenu() {
         hamburger.classList.remove("active");
         navMenu.classList.remove("active");
-      });
+    }
+
+    // 1. Toggle menu when hamburger is clicked
+    hamburger.addEventListener("click", () => {
+        event.stopPropagation(); 
+        hamburger.classList.toggle("active");
+        navMenu.classList.toggle("active");
+    });
+
+    // 2. Close menu when a link inside the menu is clicked
+    navLinks.forEach(link => {
+        link.addEventListener("click", closeMenu);
+    });
+
+    // 3. Close menu when clicking outside the menu (the document)
+    document.addEventListener("click", (e) => {
+        // Only close if the menu is open and the click target is NOT the menu, 
+        // and NOT the hamburger, and NOT a child of either.
+        if (
+            navMenu.classList.contains("active") &&
+            !hamburger.contains(e.target) &&
+            !navMenu.contains(e.target) 
+        ) {
+            closeMenu();
+        }
     });
   </script>
 </body>
