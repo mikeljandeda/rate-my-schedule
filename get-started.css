@@ -14,7 +14,7 @@ body {
   min-height: 100vh;
 }
 
-/* Navbar (consistent with other pages) */
+/* Navbar */
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -50,6 +50,66 @@ body {
   color: #2d72d9;
 }
 
+/* Hamburger Button */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background: #2d72d9;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translateY(8px);
+}
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translateY(-8px);
+}
+
+/* === Mobile Nav (Side Slide) === */
+@media (max-width: 900px) {
+  .nav-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 70%;
+    height: 100%;
+    background: white;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: right 0.3s ease-in-out;
+  }
+
+  .nav-menu.active {
+    right: 0;
+  }
+
+  .nav-menu ul {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .nav-btn {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+}
 
 /* Two-Panel Layout */
 .get-started-wrapper {
@@ -79,15 +139,12 @@ body {
   margin-bottom: 1rem;
   line-height: 1.3;
 }
+
 .left-content p {
   font-size: 1.05rem;
   color: #333;
   margin-bottom: 2rem;
   line-height: 1.6;
-}
-
-.left-content span {
-  color: #2d72d9;
 }
 
 .tagline {
@@ -178,7 +235,6 @@ body {
   font-size: 1rem;
 }
 
-/* Primary button */
 .btn-primary {
   background: linear-gradient(135deg, #2d72d9, #3b82f6);
   color: white;
@@ -190,7 +246,6 @@ body {
   box-shadow: 0 8px 20px rgba(45, 114, 217, 0.35);
 }
 
-/* Secondary button */
 .btn-secondary {
   border: 2px solid #2d72d9;
   color: #2d72d9;
@@ -213,30 +268,19 @@ footer {
   font-size: 0.9rem;
 }
 
-/* Responsive Design */
+/* Mobile Nav and Layout (Below 900px) */
 @media (max-width: 900px) {
-  .get-started-wrapper {
-    flex-direction: column;
+  /* Hamburger Menu Fixes */
+  .hamburger {
+    display: flex;
+    z-index: 1000;
   }
 
-  .left-panel {
-    padding: 2.5rem 1.5rem;
-    text-align: center;
-  }
-
-  .right-panel {
-    padding: 2.5rem 1.5rem;
-  }
-
-  .cta-card {
-    max-width: 100%;
-  }
-
-    .nav-menu {
+  .nav-menu {
     position: fixed;
     top: 0;
     right: -100%;
-    width: 70%;
+    width: 50%; /* Reduced width */
     height: 100%;
     background: white;
     box-shadow: -2px 0 12px rgba(0, 0, 0, 0.1);
@@ -254,13 +298,41 @@ footer {
 
   .nav-menu ul {
     flex-direction: column;
-    gap: 1.8rem;
+    gap: 2rem;
+  }
+  
+  /* Main Content Layout Fix (Top-and-Bottom Panels) */
+  .get-started-wrapper {
+    flex-direction: column;
+    min-height: auto; 
   }
 
-  .hamburger {
-    display: flex;
+  .left-panel,
+  .right-panel {
+    flex: unset; 
+    width: 100%;
+    padding: 2.5rem 1.5rem;
   }
 
+  .left-content {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .benefits {
+    align-items: center;
+  }
+
+  .benefit-item {
+    max-width: 350px;
+    text-align: left;
+  }
+
+  .cta-card {
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    box-shadow: none; 
+  }
 }
 
 @media (max-width: 500px) {

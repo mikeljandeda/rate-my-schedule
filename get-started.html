@@ -20,6 +20,7 @@
       </ul>
     </nav>
 
+    <!-- Hamburger -->
     <div class="hamburger" id="hamburger">
       <span></span>
       <span></span>
@@ -29,7 +30,6 @@
 
   <!-- Get Started Section -->
   <section class="get-started-wrapper">
-    <!-- Left Panel -->
     <div class="left-panel">
       <div class="left-content">
         <h1>Join <span>Rate My Schedule 📘</span></h1>
@@ -52,7 +52,6 @@
       </div>
     </div>
 
-    <!-- Right Panel -->
     <div class="right-panel">
       <div class="cta-card">
         <h2>Ready to Get Started?</h2>
@@ -65,23 +64,22 @@
     </div>
   </section>
 
-  <!-- Footer -->
   <footer>
     <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
   </footer>
 
-  <!-- Hamburger JS -->
+  <!-- JS for hamburger -->
   <script>
     const hamburger = document.getElementById("hamburger");
     const navMenu = document.getElementById("nav-menu");
+    const navLinks = navMenu.querySelectorAll("a");
 
     hamburger.addEventListener("click", () => {
       hamburger.classList.toggle("active");
       navMenu.classList.toggle("active");
     });
 
-    // Close menu when clicking a link
-    document.querySelectorAll(".nav-menu a").forEach(link => {
+    navLinks.forEach(link => {
       link.addEventListener("click", () => {
         hamburger.classList.remove("active");
         navMenu.classList.remove("active");

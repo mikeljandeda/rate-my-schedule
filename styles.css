@@ -111,7 +111,8 @@ body {
     position: fixed;
     top: 0;
     right: -100%;
-    width: 70%;
+    /* CHANGED: Reduced width to 50% */
+    width: 50%;
     height: 100%;
     background: white;
     box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
@@ -120,6 +121,8 @@ body {
     justify-content: center;
     align-items: center;
     transition: right 0.3s ease-in-out;
+    /* ADDED: Ensure it stays below the hamburger */
+    z-index: 999;
   }
 
   .nav-menu.active {
@@ -137,6 +140,8 @@ body {
 
   .hamburger {
     display: flex;
+    /* ADDED: Ensure it stays above the sliding nav-menu */
+    z-index: 1001;
   }
 }
 
