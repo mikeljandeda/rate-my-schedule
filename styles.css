@@ -39,7 +39,7 @@ body {
   display: block; 
 }
 
-/* NEW: Centering the Navigation Menu on Desktop */
+/* Centering the Navigation Menu on Desktop */
 .nav-menu {
     /* Allows the nav menu to take up available space */
     flex-grow: 1; 
@@ -65,7 +65,7 @@ body {
   color: #2d72d9;
 }
 
-/* NEW: Desktop Auth Links Styling */
+/* Desktop Auth Links Styling */
 .navbar-auth-desktop {
     display: flex;
     gap: 1.5rem; /* Space between Log In and Sign Up links */
@@ -274,7 +274,7 @@ body {
 
 /* === Features === */
 .features {
-  text-align: center;
+  text-align: center; /* PRESERVED: Keeps content centered as requested */
   padding: 5rem 2rem;
   background-color: #fff;
 }
@@ -283,6 +283,15 @@ body {
   font-size: 2rem;
   margin-bottom: 2rem;
   color: #2d72d9;
+}
+
+/* MODIFIED: Add styling to the features-opening paragraph for line length/alignment */
+.features-opening p {
+    /* This centers the paragraph block itself, while aligning the text left for readability */
+    max-width: 800px; 
+    margin: 0.5rem auto 1.5rem auto; 
+    text-align: left; 
+    color: #555;
 }
 
 .features-grid {
@@ -307,6 +316,107 @@ body {
   border-radius: 16px;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
   text-align: left;
+}
+
+/* === Feature Spotlight Promo (Custom Two-Column Layout) === */
+.feature-spotlight-promo {
+    /* ADDED GAP: Creates the required space between the grid above and the spotlight */
+    margin-top: 5rem; 
+    
+    display: flex;
+    justify-content: space-between;
+    
+    /* Centers the card on the page and gives it a max width (same as .features-grid) */
+    max-width: 1200px;
+    margin-left: auto; /* Uses margin: 0 auto; logic to center it within the container */
+    margin-right: auto;
+    
+    border-radius: 16px;
+    overflow: hidden; 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    text-align: left; /* Ensures content inside is left-aligned */
+}
+
+.promo-text {
+    flex: 1; 
+    background: #2d72d9; 
+    color: white;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; 
+    min-width: 45%; 
+}
+
+.promo-tag {
+    display: inline-block;
+    background: #ffcc00; 
+    color: #2d72d9;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.promo-text h2 {
+    font-size: 1.8rem; 
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    color: white; 
+}
+
+.promo-text p {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    font-style: italic;
+    opacity: 0.9;
+}
+
+.promo-image {
+    flex: 1; 
+}
+
+.promo-image img {
+    width: 100%;
+    height: 100%; 
+    object-fit: cover; 
+    display: block;
+}
+
+/* Ensure the button is styled for the blue background */
+.feature-spotlight-promo .btn-primary {
+    background: #ffffff;
+    color: #2d72d9;
+    border: none;
+}
+
+.feature-spotlight-promo .btn-primary:hover {
+    background: #e0e0e0;
+}
+
+/* Mobile Responsiveness for Promo Card */
+@media (max-width: 900px) {
+    .feature-spotlight-promo {
+        flex-direction: column;
+        margin-top: 3rem; 
+        gap: 0;
+    }
+
+    .promo-image {
+        order: -1; 
+        min-height: 250px;
+    }
+    
+    .promo-text {
+      padding: 2rem;
+    }
+    
+    /* Center the button on mobile in the promo text block */
+    .promo-text .btn-primary {
+        align-self: center; 
+    }
 }
 
 /* Schedule Demo */
