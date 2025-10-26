@@ -162,7 +162,7 @@ body {
     position: fixed;
     top: 0;
     right: -100%;
-    width: 50%;
+    width: 100%; /* MODIFIED: Menu now covers the entire screen width */
     height: 100%;
     background: white;
     box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
@@ -753,6 +753,7 @@ section .subtitle {
 
 /* Media Query adjustment for smaller screens */
 @media (max-width: 600px) {
+    /* Final CTA */
     .cta-final {
         padding: 3rem 1rem; /* Reduced from 4rem */
     }
@@ -763,6 +764,57 @@ section .subtitle {
         padding: 0.8rem 1.5rem; /* Reduced from 1rem 2rem */
         font-size: 1rem; /* Reduced from 1.1rem */
     }
+
+    /* ADDED: Schedule Demo Mobile Styles */
+    .schedule-demo {
+        padding: 3rem 1rem; /* Tighter vertical and horizontal padding */
+    }
+
+    .schedule-grid {
+        padding: 1rem 0.5rem; /* Tighter internal padding */
+        gap: 5px; /* Reduced gap between blocks */
+    }
+
+    .schedule-header {
+        font-size: 0.85rem; /* Smaller header text */
+    }
+
+    .schedule-block {
+        padding: 0.5rem 0.1rem; /* Tighter padding in blocks */
+        font-size: 0.75rem; /* Smaller block main text */
+    }
+
+    .schedule-block span {
+        font-size: 0.65rem; /* Smaller time text */
+    }
+    
+    /* Ratings Panel adjustments */
+    .ratings-panel {
+        padding: 1.5rem 1rem;
+    }
+    
+    .ratings-summary {
+        flex-direction: column; /* Stack the rating boxes vertically */
+        gap: 1rem;
+    }
+    
+    .rating-box {
+        min-width: unset;
+        padding: 1rem;
+    }
+    
+    .rating-box h3 {
+        font-size: 1rem;
+    }
+    
+    .rating-value {
+        font-size: 1.2rem;
+    }
+
+    .reviews h3 {
+        font-size: 1.2rem;
+    }
+    /* END: ADDED Schedule Demo Mobile Styles */
 }
 /* === END: Final CTA Section === */
 
