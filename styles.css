@@ -101,12 +101,12 @@ body {
   text-decoration: none;
   display: inline-block;
   text-align: center;
+  transition: background 0.2s, color 0.2s, border 0.2s; /* Added transitions for better feel */
 }
 
 .btn-primary {
   background: #2d72d9;
   color: white;
-  transition: background 0.2s;
 }
 
 .btn-primary:hover {
@@ -117,7 +117,6 @@ body {
   background: white;
   color: #2d72d9;
   border: 2px solid #2d72d9;
-  transition: background 0.2s, color 0.2s;
 }
 
 .btn-secondary:hover {
@@ -272,22 +271,35 @@ body {
   max-width: 100%;
 }
 
+/* --- Section Consistency Styles --- */
+/* Target all section headers (h2) for consistent sizing */
+section h2 {
+    font-size: 2rem; /* Consistent size for all main section headers */
+    margin-bottom: 2rem;
+    color: #2d72d9;
+}
+
+/* Target all section subtitles (p.subtitle) for consistent sizing */
+section .subtitle {
+    font-size: 1.1rem; /* Consistent subtitle size (slightly smaller than previous 1.25rem) */
+    max-width: 800px;
+    margin: 0 auto 3rem auto;
+    color: #555; /* Consistent color */
+    font-weight: 400; /* Consistent weight */
+}
+/* --- END Section Consistency Styles --- */
+
+
 /* === Features === */
 .features {
-  text-align: center; /* PRESERVED: Keeps content centered as requested */
+  text-align: center; 
   padding: 5rem 2rem;
   background-color: #fff;
 }
 
-.features h2 {
-  font-size: 2rem;
-  margin-bottom: 2rem;
-  color: #2d72d9;
-}
+/* Overriding h2 and subtitle styles are no longer needed here, thanks to the general selector above */
 
-/* MODIFIED: Add styling to the features-opening paragraph for line length/alignment */
 .features-opening p {
-    /* This centers the paragraph block itself, while aligning the text left for readability */
     max-width: 800px; 
     margin: 0.5rem auto 1.5rem auto; 
     text-align: left; 
@@ -304,9 +316,7 @@ body {
 
 }
 
-/* Styling for the introductory content in the features section */
 .features-opening {
-  /* Adds a gap below the opening text before the grid starts */
   margin-bottom: 3rem; 
 }
 
@@ -320,21 +330,16 @@ body {
 
 /* === Feature Spotlight Promo (Custom Two-Column Layout) === */
 .feature-spotlight-promo {
-    /* ADDED GAP: Creates the required space between the grid above and the spotlight */
     margin-top: 5rem; 
-    
     display: flex;
     justify-content: space-between;
-    
-    /* Centers the card on the page and gives it a max width (same as .features-grid) */
     max-width: 1200px;
-    margin-left: auto; /* Uses margin: 0 auto; logic to center it within the container */
+    margin-left: auto; 
     margin-right: auto;
-    
     border-radius: 16px;
     overflow: hidden; 
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    text-align: left; /* Ensures content inside is left-aligned */
+    text-align: left; 
 }
 
 .promo-text {
@@ -361,7 +366,7 @@ body {
 }
 
 .promo-text h2 {
-    font-size: 1.8rem; 
+    font-size: 1.8rem; /* Retained this size for internal consistency */
     margin-bottom: 1rem;
     line-height: 1.4;
     color: white; 
@@ -385,7 +390,6 @@ body {
     display: block;
 }
 
-/* Ensure the button is styled for the blue background */
 .feature-spotlight-promo .btn-primary {
     background: #ffffff;
     color: #2d72d9;
@@ -413,11 +417,59 @@ body {
       padding: 2rem;
     }
     
-    /* Center the button on mobile in the promo text block */
     .promo-text .btn-primary {
         align-self: center; 
     }
 }
+
+/* === Why Us (Promotional) - NOW CONSISTENT === */
+.why-us {
+  text-align: center;
+  padding: 6rem 2rem;
+  background-color: #f0f5ff; 
+}
+/* h2 and subtitle consistency is handled by the general selectors above */
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2.5rem; 
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.why-card {
+  text-align: left;
+  padding: 2.5rem; 
+  background: white;
+  border-radius: 16px; 
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+  border-bottom: 5px solid #2d72d9; 
+}
+
+.why-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+}
+
+.why-card h3 {
+  font-size: 1.3rem; /* Adjusted for consistency with other feature cards (h3) */
+  color: #222;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.why-card p {
+  color: #555;
+  font-size: 1rem; /* Adjusted for consistency (slightly smaller than before) */
+}
+
+.why-cta-bottom {
+    margin-top: 4rem;
+}
+/* === END: Why Us (Promotional) === */
+
 
 /* Schedule Demo */
 .schedule-demo {
@@ -426,15 +478,7 @@ body {
   background: #f8fbff;
 }
 
-.schedule-demo h2 {
-  color: #2d72d9;
-  font-size: 2rem;
-}
-
-.schedule-demo .subtitle {
-  margin-bottom: 2rem;
-  color: #555;
-}
+/* h2 and subtitle consistency is handled by the general selectors above */
 
 .schedule-container {
   display: flex;
@@ -580,10 +624,7 @@ body {
   text-align: center;
 }
 
-.about h2 {
-  color: #2d72d9;
-  margin-bottom: 1rem;
-}
+/* h2 consistency is handled by the general selectors above */
 
 /* === Team === */
 .team {
@@ -592,10 +633,7 @@ body {
   background-color: #fff;
 }
 
-.team h2 {
-  color: #2d72d9;
-  margin-bottom: 2rem;
-}
+/* h2 consistency is handled by the general selectors above */
 
 .team-grid {
   display: flex;
