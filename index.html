@@ -12,6 +12,7 @@
     <div class="logo">
       <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo">
     </div>
+
     <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="#home">Home</a></li>
@@ -19,17 +20,20 @@
         <li><a href="#about">About</a></li>
         <li><a href="#schedule">Demo</a></li>
         <li><a href="#team">Team</a></li>
-      </ul>
+        
+        <li class="nav-auth-mobile">
+          <a href="signup.html">Sign up</a>
+        </li>
+        <li class="nav-auth-mobile">
+          <a href="login.html">Log in</a>
+        </li>
+        </ul>
     </nav>
 
-    <!-- <button class="primary-nav-btn" onclick="window.location.href='get-started.html'">
-      Get Started
-    </button> -->
-    <div class="navbar-login-signup">
-      <a href="signup.html" class="navbar-a-tags">Sign up</a>
-      <a href="login.html" class="navbar-a-tags">Log in</a>
+    <div class="navbar-auth-desktop">
+      <a href="signup.html" class="nav-link-desktop">Sign up</a>
+      <a href="login.html" class="nav-link-desktop">Log in</a>
     </div>
-
     <div class="hamburger" id="hamburger">
       <span></span>
       <span></span>
@@ -40,10 +44,9 @@
   <section class="hero" id="home">
     <div class="hero-content">
       <div class = "hero-content-sub">
-        <h1>Build Smarter Schedules.<br>Balance Your Student Life.</h1>
+        <h1>Plan better. Study smarter.</h1>
         <p>
-          Rate My Schedule helps University of Calgary students design, evaluate, and share
-          academic schedules — with real-time workload insights and peer feedback.
+         Design, compare, and refine your course schedule with real student ratings and smart analytics.
       </p>
       </div>
       <div class="hero-buttons">
@@ -57,25 +60,31 @@
   </section>
 
   <section class="features" id="features">
-    <h2>Key Features</h2>
-    <div class="features-grid">
-      <div class="feature-card">
-        <h3>🗓️ Schedule Builder</h3>
-        <p>Drag, drop, and design your personalized timetable with real-time conflict detection.</p>
+    <div class="features-container">
+      <div class="features-opening">
+        <h2>Plan better. Study smarter.</h2>
+        <p>
+        Trusted by students everywhere, Rate MySchedule helps you find the perfect balance between challenge and comfort. Build smarter schedules, study with confidence, and take control of your semester.        </p>
       </div>
-      <div class="feature-card">
-        <h3>⭐ Ratings & Analytics</h3>
-        <p>Gain insights into workload, difficulty, and balance — all generated automatically.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>🗓️ Schedule Builder</h3>
+          <p>Build your semester your way. Our intuitive drag-and-drop builder lets you design the perfect timetable — no conflicts, no confusion, just clarity.</p>
+        </div>
+        <div class="feature-card">
+          <h3>⭐ Ratings & Analytics</h3>
+          <p>See your semester before it starts. Instantly view workload, difficulty, and balance insights powered by real student data — so you always know what to expect.</p>
+        </div>
+        <div class="feature-card">
+          <h3>💬 Peer Insights</h3>
+          <p>Learn from those who’ve been there. Read honest insights from fellow students to help you choose courses that fit your goals — and your life.</p>
+        </div>
+        <div class="feature-card">
+          <h3>🧠 Verified Data</h3>
+          <p>Every rating, every review — real students only. Verified contributions mean you can trust the feedback and focus on what really matters: your success.</p>
+        </div>
       </div>
-      <div class="feature-card">
-        <h3>💬 Peer Insights</h3>
-        <p>Explore feedback and ratings from other students to make better course decisions.</p>
       </div>
-      <div class="feature-card">
-        <h3>🧠 Verified Data</h3>
-        <p>All input comes from verified students — ensuring trustworthy, authentic feedback.</p>
-      </div>
-    </div>
   </section>
 
 <section class="schedule-demo" id="schedule">

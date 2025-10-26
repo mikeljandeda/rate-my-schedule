@@ -15,7 +15,8 @@ body {
 /* === Navbar === */
 .navbar {
   display: flex;
-  justify-content: space-between;
+  /* Use space-between to push logo, menu (centered), and auth links to their spots */
+  justify-content: space-between; 
   align-items: center;
   padding: 1.2rem 3rem;
   background: white;
@@ -31,13 +32,20 @@ body {
   color: #2d72d9;
 }
 
-/* Find and replace this block: */
 #header-logo {
-  /* Reduced height to make it smaller and fit the navbar's size */
   height: 70px; 
   width: auto; 
   margin: 0; 
-  display: block; /* Ensures proper rendering */
+  display: block; 
+}
+
+/* NEW: Centering the Navigation Menu on Desktop */
+.nav-menu {
+    /* Allows the nav menu to take up available space */
+    flex-grow: 1; 
+    display: flex;
+    /* Centers the actual <ul> within the expanded .nav-menu block */
+    justify-content: center; 
 }
 
 .nav-menu ul {
@@ -56,35 +64,66 @@ body {
 .nav-menu a:hover {
   color: #2d72d9;
 }
-.primary-nav-btn{
-  padding: 0.7rem 1.3rem;
-  border-radius: 20px;
+
+/* NEW: Desktop Auth Links Styling */
+.navbar-auth-desktop {
+    display: flex;
+    gap: 1.5rem; /* Space between Log In and Sign Up links */
+    align-items: center;
+}
+
+.navbar-auth-desktop .nav-link-desktop {
+    /* Style for desktop auth links (same as main nav links) */
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.navbar-auth-desktop .nav-link-desktop:hover {
+    color: #2d72d9;
+}
+
+/* Mobile-only auth links should be hidden on desktop */
+.nav-auth-mobile {
+  display: none;
+}
+
+/* General Button Styles (kept for hero section) */
+.btn-primary,
+.btn-secondary {
+  padding: 0.9rem 1.8rem; 
+  font-size: 1.05rem; 
+  border-radius: 8px;
   border: none;
   cursor: pointer;
   font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn-primary {
   background: #2d72d9;
   color: white;
-  transition: 0.2s;
+  transition: background 0.2s;
 }
 
 .btn-primary:hover {
   background: #1e56b1;
 }
 
-.navbar-a-tags{
-  text-decoration: none;
-  color: #333;
-  font-weight: 500;
-  transition: color 0.2s;
+.btn-secondary {
+  background: white;
+  color: #2d72d9;
+  border: 2px solid #2d72d9;
+  transition: background 0.2s, color 0.2s;
 }
 
-.navbar-login-signup{
-  display: flex;
-  align-items: center;
-  /* Adjust this value (e.g., 1rem or 1.5rem) to control the space between the two buttons */
-  gap: 2rem;
+.btn-secondary:hover {
+  background: #2d72d9;
+  color: white;
 }
-
 
 
 /* === Hamburger === */
@@ -115,11 +154,15 @@ body {
 
 /* === Mobile Nav (Side Slide) === */
 @media (max-width: 900px) {
+  /* Hide the desktop auth links */
+  .navbar-auth-desktop {
+    display: none; 
+  }
+
   .nav-menu {
     position: fixed;
     top: 0;
     right: -100%;
-    /* CHANGED: Reduced width to 50% */
     width: 50%;
     height: 100%;
     background: white;
@@ -129,8 +172,10 @@ body {
     justify-content: center;
     align-items: center;
     transition: right 0.3s ease-in-out;
-    /* ADDED: Ensure it stays below the hamburger */
     z-index: 999;
+    /* Reset flex-grow for mobile and adjust padding */
+    flex-grow: initial;
+    padding: 2rem 0; 
   }
 
   .nav-menu.active {
@@ -140,16 +185,55 @@ body {
   .nav-menu ul {
     flex-direction: column;
     gap: 1.5rem;
+    align-items: center; 
+    /* Remove padding/margin from <ul> to help center everything */
+    padding: 0; 
   }
 
-  .nav-btn {
-    display: none;
+  /* Show the mobile auth links inside the hamburger menu */
+  .nav-auth-mobile {
+    /* Change from display: none to display: block */
+    display: block;
+    width: 80%; /* Give some width to the list item */
+    text-align: center; /* Center the link text */
+    padding: 0.5rem 0;
+    margin: 0.5rem 0;
   }
 
+  /* FIX: Ensure mobile auth links look like the standard links */
+  .nav-auth-mobile a {
+      /* Resetting to look like standard nav links */
+      font-weight: 500; 
+      color: #333; /* Use the standard link color */
+      display: block;
+      padding: 0; /* Remove extra padding */
+  }
+
+  .nav-auth-mobile a:hover {
+      color: #2d72d9; /* Maintain hover color */
+  }
+  
   .hamburger {
     display: flex;
-    /* ADDED: Ensure it stays above the sliding nav-menu */
     z-index: 1001;
+  }
+
+  /* Mobile Hero Adjustments */
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .hero-image {
+    margin-top: 2rem;
+  }
+  .hero-content-sub{
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
 }
 
@@ -188,36 +272,6 @@ body {
   max-width: 100%;
 }
 
-.btn-primary{
-  padding: 1rem 2rem;
-  border-radius: 20px;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
-  background: #2d72d9;
-  color: white;
-  transition: 0.2s;
-}
-
-.btn-primary:hover {
-  background: #1e56b1;
-}
-
-
-
-@media (max-width: 900px) {
-  .hero {
-    flex-direction: column;
-    text-align: center;
-    padding: 3rem 2rem;
-  }
-
-  .hero-buttons {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
 /* === Features === */
 .features {
   text-align: center;
@@ -241,11 +295,18 @@ body {
 
 }
 
+/* Styling for the introductory content in the features section */
+.features-opening {
+  /* Adds a gap below the opening text before the grid starts */
+  margin-bottom: 3rem; 
+}
+
 .feature-card {
   background: #f3f6fb;
   padding: 2rem;
   border-radius: 16px;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+  text-align: left;
 }
 
 /* Schedule Demo */
@@ -459,42 +520,15 @@ footer {
 }
 
 
-/* Responsive */
-@media (max-width: 900px) {
-  .hero {
-    flex-direction: column;
-    text-align: center;
-    padding: 3rem 2rem;
-  }
-  .hero-image {
-    margin-top: 2rem;
-  }
-  .hero-content-sub{
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* vertical center */
-    align-items: center;     /* horizontal center */
-    text-align: center;
-
-  }
-}
-
-
-.team-card:hover {
-  transform: translateY(-5px);
-}
-
 /* Responsive tweaks */
 @media (max-width: 900px) {
   .team-card {
-    flex: 1 1 45%; /* roughly 2 cards per row */
+    flex: 1 1 45%;
   }
-  
 }
 
 @media (max-width: 600px) {
   .team-card {
-    flex: 1 1 100%; /* 1 card per row */
+    flex: 1 1 100%;
   }
 }
