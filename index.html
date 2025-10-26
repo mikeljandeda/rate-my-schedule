@@ -9,8 +9,9 @@
 </head>
 <body>
   <header class="navbar">
-    <div class="logo">📘 RateMySchedule</div>
-
+    <div class="logo">
+      <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo">
+    </div>
     <nav class="nav-menu" id="nav-menu">
       <ul>
         <li><a href="#home">Home</a></li>
@@ -18,15 +19,16 @@
         <li><a href="#about">About</a></li>
         <li><a href="#schedule">Demo</a></li>
         <li><a href="#team">Team</a></li>
-        <li class="nav-button-mobile">
-          <a href="get-started.html" class="btn-primary-mobile">Get Started</a>
-        </li>
       </ul>
     </nav>
 
-    <button class="btn-primary nav-btn" onclick="window.location.href='get-started.html'">
+    <!-- <button class="primary-nav-btn" onclick="window.location.href='get-started.html'">
       Get Started
-    </button>
+    </button> -->
+    <div class="navbar-login-signup">
+      <a href="signup.html" class="navbar-a-tags">Sign up</a>
+      <a href="login.html" class="navbar-a-tags">Log in</a>
+    </div>
 
     <div class="hamburger" id="hamburger">
       <span></span>
@@ -45,12 +47,12 @@
       </p>
       </div>
       <div class="hero-buttons">
-        <button class="btn-primary">Try It Now</button>
-        <button class="btn-secondary">Learn More</button>
+        <button class="btn-primary">Learn More</button>
+
       </div>
     </div>
     <div class="hero-image">
-      <img src="https://cdn-icons-png.flaticon.com/512/4393/4393131.png" alt="Schedule Illustration" />
+      <img src="assets/cta-image-1.png" alt="cta-image-1" />
     </div>
   </section>
 
