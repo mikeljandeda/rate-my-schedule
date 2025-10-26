@@ -234,6 +234,11 @@ body {
     align-items: center;
     text-align: center;
   }
+  
+  /* FIX: Center hero buttons on mobile */
+  .hero-buttons {
+      justify-content: center; 
+  }
 }
 
 /* === Hero === */
@@ -281,7 +286,7 @@ section h2 {
 
 /* Target all section subtitles (p.subtitle) for consistent sizing */
 section .subtitle {
-    font-size: 1.1rem; /* Consistent subtitle size (slightly smaller than previous 1.25rem) */
+    font-size: 16px; /* Consistent subtitle size (slightly smaller than previous 1.25rem) */
     max-width: 800px;
     margin: 0 auto 3rem auto;
     color: #555; /* Consistent color */
@@ -532,6 +537,15 @@ section .subtitle {
 .schedule-actions {
   display: flex;
   gap: 1rem;
+  /* ADDED: To ensure buttons are centered within the available width */
+  justify-content: center;
+  /* ADDED: To allow buttons to wrap on tiny screens while staying centered */
+  flex-wrap: wrap; 
+}
+
+.schedule-actions > button {
+    /* Optional: Ensure buttons don't shrink too small on wrapping */
+    min-width: 150px; 
 }
 
 /* Ratings and Reviews Panel */
