@@ -15,6 +15,9 @@ export default function SignupPage() {
   // State variable for the CSRF token
   const [csrfToken, setCsrfToken] = useState(null); 
   
+  // 💡 NEW STATE: State for the username input value
+  const [username, setUsername] = useState('');
+  
   // Refs to target the elements needed for the click-outside logic
   const navRef = useRef(null);
   const hamburgerRef = useRef(null);
@@ -85,6 +88,16 @@ export default function SignupPage() {
     fetchCsrfToken();
       
   }, []); // Run only once on mount
+  
+  // 💡 NEW HANDLER: Function to update username and prevent spaces
+  const handleUsernameInputChange = (e) => {
+    const inputValue = e.target.value;
+    
+    // Replace all whitespace characters (/\s/g) with an empty string ('')
+    const noSpacesValue = inputValue.replace(/\s/g, '');
+    
+    setUsername(noSpacesValue);
+  };
 
 
   // Handle form submission (prevents default HTML form submit)
@@ -116,8 +129,16 @@ export default function SignupPage() {
         fullname: signupData.fullname,
         email: signupData.email,
         password: signupData.password,
-        username: signupData.username
+        // 💡 CHANGE: Use the controlled state variable for username
+        username: username 
     };
+    
+    // Small validation check to ensure state reflects a valid username (no spaces)
+    if (username.includes(' ') || username === '') {
+        alert("Username cannot be empty or contain spaces.");
+        return;
+    }
+
 
     try {
         // Send data using Fetch API
@@ -213,7 +234,19 @@ export default function SignupPage() {
 
               <div className={`form-group`}>
                 <label htmlFor="username">Username</label>
-                <input type="text" id="username" name="username" placeholder="Your Mighty Username" required />
+                {/* 💡 CHANGES HERE: Use value and onChange to filter spaces */}
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="Your Mighty Username" 
+                    required 
+                    value={username} 
+                    onChange={handleUsernameInputChange}
+                    // Keep pattern for client-side validation as a fallback, 
+                    // but the JS handler is the main guard.
+                    pattern="\S*"
+                />
               </div>
 
 

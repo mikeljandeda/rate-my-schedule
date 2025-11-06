@@ -35,40 +35,40 @@ def create_tables(cursor):
         );
         """,
 
-        # Admin
+        # Admin (Child of User)
         """
         CREATE TABLE IF NOT EXISTS Admin (
           user_email VARCHAR(255) NOT NULL PRIMARY KEY,
-          FOREIGN KEY (user_email) REFERENCES User(user_email)
+          FOREIGN KEY (user_email) REFERENCES User(user_email) ON DELETE CASCADE
         );
         """,
 
-        # Client
+        # Client (Child of User)
         """
         CREATE TABLE IF NOT EXISTS Client (
           user_email VARCHAR(255) NOT NULL PRIMARY KEY,
-          FOREIGN KEY (user_email) REFERENCES User(user_email)
+          FOREIGN KEY (user_email) REFERENCES User(user_email) ON DELETE CASCADE
         );
         """,
 
-        # Friends
+        # Friends (Children of Client)
         """
         CREATE TABLE IF NOT EXISTS Friends (
           friends_id INT AUTO_INCREMENT PRIMARY KEY,
           user1 VARCHAR(255) NOT NULL,
           user2 VARCHAR(255) NOT NULL,
           status VARCHAR(255),
-          FOREIGN KEY (user1) REFERENCES Client(user_email),
-          FOREIGN KEY (user2) REFERENCES Client(user_email)
+          FOREIGN KEY (user1) REFERENCES Client(user_email) ON DELETE CASCADE,
+          FOREIGN KEY (user2) REFERENCES Client(user_email) ON DELETE CASCADE
         );
         """,
 
-        # Schedule
+        # Schedule (Child of Client)
         """
         CREATE TABLE IF NOT EXISTS Schedule (
           schedule_id INT AUTO_INCREMENT PRIMARY KEY,
           user_email VARCHAR(255) NOT NULL,
-          FOREIGN KEY (user_email) REFERENCES Client(user_email)
+          FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
         );
         """,
 
@@ -85,29 +85,29 @@ def create_tables(cursor):
         );
         """,
 
-        # Tutorials
+        # Tutorials (Child of Courses)
         """
         CREATE TABLE IF NOT EXISTS Tutorials (
           tutorial_id INT AUTO_INCREMENT PRIMARY KEY,
           time VARCHAR(255),
           section VARCHAR(255),
           course_id INT NOT NULL,
-          FOREIGN KEY (course_id) REFERENCES Courses(course_id)
+          FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE
         );
         """,
 
-        # Schedule_and_Courses
+        # Schedule_and_Courses (Children of Courses and Schedule)
         """
         CREATE TABLE IF NOT EXISTS Schedule_and_Courses (
           course_id INT NOT NULL,
           schedule_id INT NOT NULL,
           PRIMARY KEY (course_id, schedule_id),
-          FOREIGN KEY (course_id) REFERENCES Courses(course_id),
-          FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id)
+          FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE,
+          FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE
         );
         """,
 
-        # Reviews
+        # Reviews (Child of Schedule and Client)
         """
         CREATE TABLE IF NOT EXISTS Reviews (
           reviews_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -116,20 +116,20 @@ def create_tables(cursor):
           comments VARCHAR(255),
           schedule_id INT,
           user_email VARCHAR(255),
-          FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id),
-          FOREIGN KEY (user_email) REFERENCES Client(user_email)
+          FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
+          FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
         );
         """,
 
-        # Reviews_Control
+        # Reviews_Control (Child of Admin and Reviews)
         """
         CREATE TABLE IF NOT EXISTS Reviews_Control (
           admin_email VARCHAR(255) NOT NULL,
           review_id INT NOT NULL,
           action VARCHAR(255),
           PRIMARY KEY (admin_email, review_id),
-          FOREIGN KEY (admin_email) REFERENCES Admin(user_email),
-          FOREIGN KEY (review_id) REFERENCES Reviews(reviews_id)
+          FOREIGN KEY (admin_email) REFERENCES Admin(user_email) ON DELETE CASCADE,
+          FOREIGN KEY (review_id) REFERENCES Reviews(reviews_id) ON DELETE CASCADE
         );
         """
     ]
