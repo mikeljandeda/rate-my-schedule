@@ -69,7 +69,7 @@ export default function LoginPage() {
               <button type="submit" className="btn-primary">Log In</button>
 
               <p className="redirect">
-                Don’t have an account? <a href="signup.html">Sign up here</a> 
+                Don’t have an account? <a href="/signup">Sign up here</a> 
               </p>
             </form>
           </div>
