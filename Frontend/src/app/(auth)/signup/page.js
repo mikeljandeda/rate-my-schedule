@@ -5,7 +5,7 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Script from 'next/script'; 
+
 
 // Import the CSS file (assumes signup.css is in the same directory or accessible)
 import './signup.css'; 
