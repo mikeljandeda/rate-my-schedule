@@ -8,6 +8,7 @@ export default function LandingPage() {
 
   // Function to close the menu (used by nav links)
   const closeMenu = (e) => {
+    // Only run if the document object exists (i.e., in the browser)
     if (typeof document !== 'undefined') {
         document.getElementById('nav-menu').classList.remove('active');
         document.getElementById('hamburger').classList.remove('active');
@@ -26,18 +27,21 @@ export default function LandingPage() {
     <div className="landing-page">
       <header className="navbar">
         <div className="logo">
+          {/* Note: In a production app, replace raw <img> with Next's <Image> for optimization */}
           <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo" />
         </div>
 
         <nav className="nav-menu" id="nav-menu">
           <ul>
+            {/* These are standard anchor tags for smooth scrolling (not Next.js routing) */}
             <li><a href="#home" onClick={closeMenu}>Home</a></li>
             <li><a href="#features" onClick={closeMenu}>Features</a></li>
             <li><a href="#why-us" onClick={closeMenu}>Why Us</a></li>
             <li><a href="#schedule" onClick={closeMenu}>Demo</a></li>
             <li><a href="#testimonials" onClick={closeMenu}>Testimonials</a></li> 
+            
+            {/* FIXED: Removed legacyBehavior and the unnecessary <a> wrapper */}
             <li className="nav-auth-mobile">
-              {/* FIXED: Removed the <a> tag inside Link for standard use */}
               <Link href="/signup" onClick={closeMenu}>Sign up</Link>
             </li>
             <li className="nav-auth-mobile">
@@ -47,7 +51,7 @@ export default function LandingPage() {
         </nav>
 
         <div className="navbar-auth-desktop">
-          {/* FIXED: Removed the <a> tag inside Link for standard use */}
+          {/* FIXED: Removed legacyBehavior and the unnecessary <a> wrapper */}
           <Link href="/signup" className="nav-link-desktop">Sign up</Link>
           <Link href="/login" className="nav-link-desktop">Log in</Link>
         </div>
@@ -63,6 +67,7 @@ export default function LandingPage() {
         </div>
       </header>
 
+      {/* --- Page Sections (Unchanged) --- */}
       <section className="hero" id="home">
         <div className="hero-content">
           <div className="hero-content-sub">
@@ -78,8 +83,6 @@ export default function LandingPage() {
           <img src="assets/cta-image-1.png" alt="cta-image-1" />
         </div>
       </section>
-
-      {/* ... (Sections features, why-us, schedule-demo, testimonials are unchanged as they contain no Link components) ... */}
 
       <section className="features" id="features">
         <div className="features-container">
@@ -245,11 +248,10 @@ export default function LandingPage() {
           <p className="subtitle">
             Your perfect semester is just a click away. Get started today and build the best schedule of your academic career.
           </p>
-          {/* FIXED: Using legacyBehavior for custom styled child (button-like link) */}
-          <Link href="/signup" legacyBehavior>
-            <a className="btn-primary btn-cta-large">
-              Get Started Now — It's Free!
-            </a>
+          {/* 💥 FIX APPLIED: Removed legacyBehavior prop. 
+             The styling class is applied directly to the <Link> component. */}
+          <Link href="/signup" className="btn-primary btn-cta-large">
+            Get Started Now — It's Free!
           </Link>
         </div>
       </section>
