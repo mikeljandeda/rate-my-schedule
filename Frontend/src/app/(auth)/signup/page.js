@@ -5,117 +5,170 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Script from 'next/script'; // Used to place the title and external link imports
+import Script from 'next/script'; 
 
 // Import the CSS file (assumes signup.css is in the same directory or accessible)
 import './signup.css'; 
 
-
 export default function SignupPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // State variable for the CSRF token
+  const [csrfToken, setCsrfToken] = useState(null); 
   
   // Refs to target the elements needed for the click-outside logic
   const navRef = useRef(null);
   const hamburgerRef = useRef(null);
 
-  // Function to close the menu
+  // Memoized functions for navigation
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
 
-  // Handle Hamburger Click
   const handleHamburgerClick = (e) => {
-    e.stopPropagation(); // Stops click from immediately triggering the document listener
+    e.stopPropagation(); 
     setIsMenuOpen(prev => !prev); 
   };
 
-  // Handle Nav Link Click (closes menu on navigation)
   const handleNavLinkClick = () => {
     closeMenu();
   };
 
-  // useEffect Hook to handle the "click outside" logic (replaces vanilla JS)
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (!isMenuOpen) return;
-      const navMenuElement = navRef.current;
-      const hamburgerElement = hamburgerRef.current;
 
-      // Check if the click target is outside both the nav menu and the hamburger icon
+  // useEffect Hook for "click outside" logic
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if menu is open and click is outside both nav and hamburger
       if (
-        navMenuElement &&
-        hamburgerElement &&
-        !navMenuElement.contains(e.target) &&
-        !hamburgerElement.contains(e.target)
+        isMenuOpen &&
+        navRef.current && 
+        !navRef.current.contains(event.target) &&
+        hamburgerRef.current &&
+        !hamburgerRef.current.contains(event.target)
       ) {
         closeMenu();
       }
     };
 
-    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('click', handleClickOutside);
+
     return () => {
-      document.removeEventListener('click', handleOutsideClick);
+      document.removeEventListener('click', handleClickOutside);
     };
   }, [isMenuOpen, closeMenu]);
 
 
+  // 1. useEffect for CSRF Token Initialization (Runs once on mount)
+  useEffect(() => {
+    const fetchCsrfToken = async () => {
+      try {
+        // ⭐ FIX 1: Add credentials: 'include' to ensure the 'csrftoken' cookie is received and set
+        const res = await fetch('http://localhost:8000/csrf-token/', {
+            credentials: 'include' 
+        }); 
+        
+        if (!res.ok) {
+            throw new Error(`Failed to fetch CSRF token from API. Status: ${res.status}`);
+        }
+        const data = await res.json(); 
+        
+        if (data.csrfToken) {
+            setCsrfToken(data.csrfToken);
+            console.log("✅ CSRF Token successfully stored in state.");
+        } else {
+            console.error("Token key 'csrfToken' missing in response body. Check Django view.");
+        }
+      } catch (err) {
+        console.error("❌ Network or API Error during CSRF fetch:", err);
+      }
+    };
+
+    fetchCsrfToken();
+      
+  }, []); // Run only once on mount
+
+
   // Handle form submission (prevents default HTML form submit)
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    console.log('Signup form submitted!');
-    // Add client-side validation or API call here
+    console.log('Signup form submission initiated...');
+    
+    // Check if token is loaded
+    if (!csrfToken) {
+        console.error("❌ CSRF token is not available yet. Cannot submit.");
+        alert("Cannot submit: Security token is missing. Please try again.");
+        return;
+    }
+    
+    const url = "http://localhost:8000/signup/";
+    console.log("Using CSRF Token:", csrfToken); // Log the token from state
+
+    const form = e.currentTarget;
+    const formDataRaw = new FormData(form);
+
+    // Convert FormData to a structured JavaScript object
+    const signupData = {};
+    for (const [key, value] of formDataRaw.entries()) {
+      signupData[key] = value;
+    }
+
+    // Prepare final payload
+    const formData = {
+        fullname: signupData.fullname,
+        email: signupData.email,
+        password: signupData.password,
+    };
+
+    try {
+        // Send data using Fetch API
+        const response = await fetch(url, {
+            method: 'POST',
+            // ⭐ FIX 2: Add credentials: 'include' to ensure the 'csrftoken' cookie is sent
+            credentials: 'include', 
+            headers: {
+                'Content-Type': 'application/json',
+                // Use the state variable for the token
+                'X-CSRFToken': csrfToken 
+            },
+            body: JSON.stringify(formData)
+        });
+
+        // Handle response
+        if (response.ok) {
+            const result = await response.json();
+            alert("Sign-up Successful! " + result.message);
+            // Optionally redirect the user here
+        } else {
+            const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
+            alert("Sign-up failed: " + errorData.message);
+            console.error("Server Error:", errorData);
+        }
+    } catch (error) {
+        console.error('Network or Submission Error:', error);
+        alert("An unexpected network error occurred during sign-up. Check console for details.");
+    }
   };
 
 
   return (
     <>
-      {/* 3. Head Content (Title and External CSS/Fonts): 
-        Since we must be a single file with 'use client', 
-        we use the HTML structure and <Script> to add these to the document head.
-        NOTE: It's better to manage these in app/layout.js 
-      */}
-      <Script 
-        id="page-head-content"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            document.title = 'Sign Up - Rate My Schedule';
-            const link1 = document.createElement('link');
-            link1.rel = 'stylesheet';
-            link1.href = 'signup.css';
-            document.head.appendChild(link1);
-
-            const link2 = document.createElement('link');
-            link2.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap';
-            link2.rel = 'stylesheet';
-            document.head.appendChild(link2);
-          `
-        }}
-      />
-
-
       {/* --- HEADER (Navbar) --- */}
       <header className={`navbar`}>
         <div className={`logo`}>
-          {/* Use Next/Image for optimized asset loading */}
           <Image 
             src="/assets/logo.png" 
             alt="Rate My Schedule Logo" 
             id="header-logo"
-            width={120} // Placeholder size; adjust to actual logo size
+            width={120} 
             height={60}
           />
         </div>
-
         <nav 
           ref={navRef}
-          // Use isMenuOpen state to conditionally apply the 'active' class
           className={`nav-menu ${isMenuOpen ? 'active' : ''}`} 
           id="nav-menu"
         >
           <ul>
             <li>
-              {/* Use Link for Next.js internal navigation */}
               <Link href="/" onClick={handleNavLinkClick}>Home</Link>
             </li>
           </ul>
@@ -132,10 +185,8 @@ export default function SignupPage() {
           <span></span>
         </div>
       </header>
-
       {/* --- Two-Panel Signup Section --- */}
       <section className={`signup-wrapper`}>
-        {/* Left Panel */}
         <div className={`left-panel`}>
           <div className={`left-content`}>
             <h1>Plan Smarter. Stress Less.</h1>
@@ -144,7 +195,6 @@ export default function SignupPage() {
             </p>
           </div>
         </div>
-
         {/* Right Panel (Signup Form) */}
         <div className={`right-panel`}>
           <div className={`signup-card`}>
@@ -170,14 +220,12 @@ export default function SignupPage() {
               <button type="submit" className={`btn-primary`}>Create Account</button>
 
               <p className={`redirect`}>
-                {/* Use Link for Next.js internal navigation */}
                 Already have an account? <Link href="/login">Log in here</Link>
               </p>
             </form>
           </div>
         </div>
       </section>
-
       {/* --- Footer --- */}
       <footer>
         <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
