@@ -1,0 +1,346 @@
+/* Reset & Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: #333;
+  background: #ffffff;
+}
+
+/* Navbar (unchanged) */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2.5rem;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #2d72d9;
+}
+
+#header-logo {
+  height: 60px; 
+  width: auto; 
+  margin: 0; 
+  display: block; 
+}
+
+
+.nav-menu ul {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-menu a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-menu a:hover {
+  color: #2d72d9;
+}
+
+/* HAMBURGER MENU (unchanged) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.hamburger span {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: #2d72d9;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translateY(8px);
+}
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translateY(-8px);
+}
+
+/* MOBILE NAV (unchanged) */
+@media (max-width: 900px) {
+  .nav-menu {
+    position: fixed;
+    top: -20vh; 
+    left: 0; 
+    right: 0; 
+    width: 100%; 
+    height: 20vh; 
+    background: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: top 0.3s ease-in-out; 
+    z-index: 999;
+  }
+
+  .nav-menu.active {
+    top: 0;
+  }
+
+  .nav-menu ul {
+    flex-direction: column;
+    gap: 1.8rem;
+    padding-top: 2rem; 
+  }
+
+  .hamburger {
+    display: flex;
+    z-index: 1000; 
+  }
+}
+
+/* Two-Panel Layout (unchanged) */
+.signup-wrapper {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 70px);
+}
+
+/* Left Panel (unchanged) */
+.left-panel {
+  flex: 1;
+  background: linear-gradient(145deg, #eaf2ff, #dce9ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.left-content {
+  max-width: 420px;
+}
+
+/* --- H1 FIX (Fluid Shrinking, No Wrap on Desktop) --- */
+.left-content h1 {
+  /* This is kept nowrap as per your first request for the H1 */
+  font-size: clamp(1.8rem, 2.5vw, 2.4rem); 
+  font-weight: 700;
+  color: #2d72d9;
+  margin-bottom: 1rem;
+  line-height: 1.3;
+  white-space: nowrap; 
+}
+
+/* 💥 P TAG FIX (Fluid Shrinking, Normal Wrapping) 💥 */
+.left-content p {
+  /* Scales font size between 0.9rem (min) and 1.05rem (max) */
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem); 
+  color: #333;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  /* 🛑 Removed white-space: nowrap; to allow normal wrapping */
+}
+/* ----------------------------------------------------- */
+
+.left-content img {
+  width: 100%;
+  max-width: 300px;
+  opacity: 0.9;
+  margin: 0 auto;
+  display: block;
+}
+
+/* Right Panel (unchanged) */
+.right-panel {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f5f8ff, #ffffff);
+  padding: 3rem 2rem;
+}
+
+/* Signup Card (unchanged) */
+.signup-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+  padding: 3rem 2.5rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  animation: fadeIn 0.8s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.signup-card h2 {
+  color: #2d72d9;
+  font-size: 1.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #555;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  line-height: 1.4;
+}
+
+/* Form (unchanged) */
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.form-group {
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.4rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid #ccd7f2;
+  background: #f9fbff;
+  font-size: 1rem;
+  transition: all 0.25s ease;
+}
+
+.form-group input:focus {
+  border-color: #2d72d9;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(45, 114, 217, 0.1);
+  outline: none;
+}
+
+/* Button (unchanged) */
+.btn-primary {
+  margin-top: 0.5rem;
+  background: linear-gradient(135deg, #2d72d9, #3b82f6);
+  color: white;
+  border: none;
+  padding: 0.9rem 1.3rem;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 18px rgba(45, 114, 217, 0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(45, 114, 217, 0.35);
+}
+
+/* Redirect (unchanged) */
+.redirect {
+  font-size: 0.95rem;
+  margin-top: 1rem;
+  color: #555;
+}
+
+.redirect a {
+  color: #2d72d9;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.redirect a:hover {
+  text-decoration: underline;
+}
+
+/* Footer (unchanged) */
+footer {
+  text-align: center;
+  padding: 1rem;
+  background: #2d72d9;
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .signup-wrapper {
+    flex-direction: column;
+  }
+
+  .left-panel {
+    padding: 2.5rem 1.5rem;
+  }
+
+  /* Reset H1 and P for mobile view */
+  .left-content h1 {
+    font-size: 2rem;
+    white-space: normal; 
+  }
+  
+  .left-content p {
+    font-size: 1.05rem; /* Revert to original fixed size */
+    white-space: normal;
+  }
+
+  .right-panel {
+    padding: 2.5rem 1.5rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .signup-card {
+    padding: 2rem 1.2rem;
+  }
+
+  .signup-card h2 {
+    font-size: 1.6rem;
+  }
+
+  .btn-primary {
+    font-size: 0.95rem;
+  }
+
+  .form-group input {
+    padding: 0.85rem;
+  }
+}
