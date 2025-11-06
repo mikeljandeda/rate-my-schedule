@@ -116,6 +116,7 @@ export default function SignupPage() {
         fullname: signupData.fullname,
         email: signupData.email,
         password: signupData.password,
+        username: signupData.username
     };
 
     try {
@@ -135,8 +136,11 @@ export default function SignupPage() {
         // Handle response
         if (response.ok) {
             const result = await response.json();
-            alert("Sign-up Successful! " + result.message);
+            alert("Sign-up Successful! " + result.message + " Redirecting to login page.");
             // Optionally redirect the user here
+          const redirectionUrl = "/login"
+          window.location.href = redirectionUrl;
+
         } else {
             const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
             alert("Sign-up failed: " + errorData.message);
@@ -206,6 +210,12 @@ export default function SignupPage() {
                 <label htmlFor="fullname">Full Name</label>
                 <input type="text" id="fullname" name="fullname" placeholder="Jane Doe" required />
               </div>
+
+              <div className={`form-group`}>
+                <label htmlFor="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Your Mighty Username" required />
+              </div>
+
 
               <div className={`form-group`}>
                 <label htmlFor="email">University Email</label>

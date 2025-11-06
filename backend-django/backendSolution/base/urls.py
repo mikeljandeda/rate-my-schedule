@@ -6,6 +6,6 @@ from . import views
 
 urlpatterns = [
     path('csrf-token/', views.get_csrf_token, name='get-csrf-token'),
-    path('signup/', views.SignUpProcess, name='signup_endpoint'),
+    path('signup/', views.SignUpProcessClient, name='signup_endpoint'),
     path('login/', views.LogInProcess, name='login_endpoint')
 ]

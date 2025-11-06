@@ -4,6 +4,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 from django.middleware.csrf import get_token
 from django.http import JsonResponse
+import Database.DBhelper as DB
 
 def get_csrf_token(request):
 
@@ -17,7 +18,7 @@ def get_csrf_token(request):
 
 @csrf_protect
 @require_POST
-def SignUpProcess(request):
+def SignUpProcessClient(request):
     """Handles the AJAX POST request for user sign-up."""
     
     # 1. Ensure the request is POST (handled by @require_POST)
@@ -30,6 +31,8 @@ def SignUpProcess(request):
         fullname = data.get('fullname')
         email = data.get('email')
         password = data.get('password')
+        username = data.get('username')
+
 
         # --- VALIDATION AND PROCESSING LOGIC ---
         
@@ -55,13 +58,28 @@ def SignUpProcess(request):
         # *****************************************************************
         
         # For demonstration: assuming successful processing
-        print(f"New user attempt: {fullname}, {email}")
+        print(f"New user attempt: {fullname}, {username}, {email}, {password}")
+
+        signup = DB.add_client(user_email=email, full_name=fullname, password=DB.hash_password(password), user_name=username)
         
         # 5. Send a successful JSON response back to the frontend
-        return JsonResponse({
-            'status': 'success', 
-            'message': 'Account created successfully (from server)!'
-        }, status=201) # 201 Created
+        if signup is True:
+            return JsonResponse({
+                'status': 'success', 
+                'message': 'Account created successfully (from server)!'
+            }, status=201) # 201 Created
+        elif signup is False:
+            return JsonResponse({
+                'status': 'failed', 
+                'message': 'Could not register account!'
+            }, status=501) # 501 Created
+
+        elif signup == "exist":
+            return JsonResponse({
+                'status': 'failed', 
+                'message': 'Account already exist!'
+            }, status=501) # 501 Created
+
 
     except json.JSONDecodeError:
         # Handle cases where the request body isn't valid JSON
