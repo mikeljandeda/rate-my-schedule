@@ -1,0 +1,840 @@
+/* === General === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  color: #222;
+  background-color: #f9fafb;
+  line-height: 1.6;
+}
+
+/* === Navbar === */
+.navbar {
+  display: flex;
+  /* Use space-between to push logo, menu (centered), and auth links to their spots */
+  justify-content: space-between; 
+  align-items: center;
+  padding: 1.2rem 3rem;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #2d72d9;
+}
+
+#header-logo {
+  height: 70px; 
+  width: auto; 
+  margin: 0; 
+  display: block; 
+}
+
+/* Centering the Navigation Menu on Desktop */
+.nav-menu {
+    /* Allows the nav menu to take up available space */
+    flex-grow: 1; 
+    display: flex;
+    /* Centers the actual <ul> within the expanded .nav-menu block */
+    justify-content: center; 
+}
+
+.nav-menu ul {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-menu a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-menu a:hover {
+  color: #2d72d9;
+}
+
+/* Desktop Auth Links Styling */
+.navbar-auth-desktop {
+    display: flex;
+    gap: 1.5rem; /* Space between Log In and Sign Up links */
+    align-items: center;
+}
+
+.navbar-auth-desktop .nav-link-desktop {
+    /* Style for desktop auth links (same as main nav links) */
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.navbar-auth-desktop .nav-link-desktop:hover {
+    color: #2d72d9;
+}
+
+/* Mobile-only auth links should be hidden on desktop */
+.nav-auth-mobile {
+  display: none;
+}
+
+/* General Button Styles (kept for hero section) */
+.btn-primary,
+.btn-secondary {
+  padding: 0.9rem 1.8rem; 
+  font-size: 1.05rem; 
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  transition: background 0.2s, color 0.2s, border 0.2s; /* Added transitions for better feel */
+}
+
+.btn-primary {
+  background: #2d72d9;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1e56b1;
+}
+
+.btn-secondary {
+  background: white;
+  color: #2d72d9;
+  border: 2px solid #2d72d9;
+}
+
+.btn-secondary:hover {
+  background: #2d72d9;
+  color: white;
+}
+
+
+/* === Hamburger === */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background: #2d72d9;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translateY(8px);
+}
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translateY(-8px);
+}
+
+/* === Mobile Nav (Side Slide) === */
+@media (max-width: 900px) {
+  /* Hide the desktop auth links */
+  .navbar-auth-desktop {
+    display: none; 
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 100%; /* MODIFIED: Menu now covers the entire screen width */
+    height: 100%;
+    background: white;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: right 0.3s ease-in-out;
+    z-index: 999;
+    /* Reset flex-grow for mobile and adjust padding */
+    flex-grow: initial;
+    padding: 2rem 0; 
+  }
+
+  .nav-menu.active {
+    right: 0;
+  }
+
+  .nav-menu ul {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center; 
+    /* Remove padding/margin from <ul> to help center everything */
+    padding: 0; 
+  }
+
+  /* Show the mobile auth links inside the hamburger menu */
+  .nav-auth-mobile {
+    /* Change from display: none to display: block */
+    display: block;
+    width: 80%; /* Give some width to the list item */
+    text-align: center; /* Center the link text */
+    padding: 0.5rem 0;
+    margin: 0.5rem 0;
+  }
+
+  /* FIX: Ensure mobile auth links look like the standard links */
+  .nav-auth-mobile a {
+      /* Resetting to look like standard nav links */
+      font-weight: 500; 
+      color: #333; /* Use the standard link color */
+      display: block;
+      padding: 0; /* Remove extra padding */
+  }
+
+  .nav-auth-mobile a:hover {
+      color: #2d72d9; /* Maintain hover color */
+  }
+  
+  .hamburger {
+    display: flex;
+    z-index: 1001;
+  }
+
+  /* Mobile Hero Adjustments */
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .hero-image {
+    margin-top: 2rem;
+  }
+  .hero-content-sub{
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  
+  /* FIX: Center hero buttons on mobile */
+  .hero-buttons {
+      justify-content: center; 
+  }
+}
+
+/* === Hero === */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rem 6rem;
+  background: linear-gradient(135deg, #e7f0ff, #ffffff);
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 1rem;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  max-width: 500px;
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.hero-image img {
+  width: 600px;
+  max-width: 100%;
+}
+
+/* --- Section Consistency Styles --- */
+/* Target all section headers (h2) for consistent sizing */
+section h2 {
+    font-size: 2rem; /* Consistent size for all main section headers */
+    margin-bottom: 2rem;
+    color: #2d72d9;
+}
+
+/* Target all section subtitles (p.subtitle) for consistent sizing */
+section .subtitle {
+    font-size: 16px; /* Consistent subtitle size (slightly smaller than previous 1.25rem) */
+    max-width: 800px;
+    margin: 0 auto 3rem auto;
+    color: #555; /* Consistent color */
+    font-weight: 400; /* Consistent weight */
+}
+/* --- END Section Consistency Styles --- */
+
+
+/* === Features === */
+.features {
+  text-align: center; 
+  padding: 5rem 2rem;
+  background-color: #fff;
+}
+
+.features-opening p {
+    max-width: 800px; 
+    margin: 0.5rem auto 1.5rem auto; 
+    text-align: left; 
+    color: #555;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  justify-content: center;
+
+}
+
+.features-opening {
+  margin-bottom: 3rem; 
+}
+
+.feature-card {
+  background: #f3f6fb;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+  text-align: left;
+  /* ADDED: Transition for smooth hover effect */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+/* ADDED: Responsive Hover Effect for Feature Cards */
+.feature-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+}
+
+/* === Feature Spotlight Promo (Custom Two-Column Layout) === */
+.feature-spotlight-promo {
+    margin-top: 5rem; 
+    display: flex;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin-left: auto; 
+    margin-right: auto;
+    border-radius: 16px;
+    overflow: hidden; 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    text-align: left; 
+}
+
+.promo-text {
+    flex: 1; 
+    background: #2d72d9; 
+    color: white;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; 
+    min-width: 45%; 
+}
+
+.promo-tag {
+    display: inline-block;
+    background: #ffcc00; 
+    color: #2d72d9;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.promo-text h2 {
+    font-size: 1.8rem; /* Retained this size for internal consistency */
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    color: white; 
+}
+
+.promo-text p {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    font-style: italic;
+    opacity: 0.9;
+}
+
+.promo-image {
+    flex: 1; 
+}
+
+.promo-image img {
+    width: 100%;
+    height: 100%; 
+    object-fit: cover; 
+    display: block;
+}
+
+.feature-spotlight-promo .btn-primary {
+    background: #ffffff;
+    color: #2d72d9;
+    border: none;
+}
+
+.feature-spotlight-promo .btn-primary:hover {
+    background: #e0e0e0;
+}
+
+/* Mobile Responsiveness for Promo Card */
+@media (max-width: 900px) {
+    .feature-spotlight-promo {
+        flex-direction: column;
+        margin-top: 3rem; 
+        gap: 0;
+    }
+
+    .promo-image {
+        order: -1; 
+        min-height: 250px;
+    }
+    
+    .promo-text {
+      padding: 2rem;
+    }
+    
+    .promo-text .btn-primary {
+        align-self: center; 
+    }
+}
+
+/* === Why Us (Promotional) - NOW CONSISTENT === */
+.why-us {
+  text-align: center;
+  padding: 6rem 2rem;
+  background-color: #f0f5ff; 
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2.5rem; 
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.why-card {
+  text-align: left;
+  padding: 2.5rem; 
+  background: white;
+  border-radius: 16px; 
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  /* ENSURE: Transition is present and smooth */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+  border-bottom: 5px solid #2d72d9; 
+}
+
+.why-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+}
+
+.why-card h3 {
+  font-size: 1.3rem; /* Adjusted for consistency with other feature cards (h3) */
+  color: #222;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.why-card p {
+  color: #555;
+  font-size: 1rem; /* Adjusted for consistency (slightly smaller than before) */
+}
+
+.why-cta-bottom {
+    margin-top: 4rem;
+}
+/* === END: Why Us (Promotional) === */
+
+
+/* Schedule Demo */
+.schedule-demo {
+  text-align: center;
+  padding: 5rem 2rem;
+  background: #f8fbff;
+}
+
+.schedule-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  max-width: 800px;
+  width: 100%;
+}
+
+.schedule-header {
+  font-weight: 700;
+  color: #2d72d9;
+  text-align: center;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid #e1e7f0;
+}
+
+.schedule-block {
+  background: #dbe7ff;
+  border-radius: 8px;
+  padding: 0.8rem;
+  text-align: center;
+  font-weight: 600;
+  color: #2d4373;
+  margin-top: 1rem;
+  transition: all 0.3s;
+}
+
+.schedule-block span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.schedule-block:hover {
+  background: #bcd2ff;
+  transform: scale(1.05);
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 1rem;
+  /* ADDED: To ensure buttons are centered within the available width */
+  justify-content: center;
+  /* ADDED: To allow buttons to wrap on tiny screens while staying centered */
+  flex-wrap: wrap; 
+}
+
+.schedule-actions > button {
+    /* Optional: Ensure buttons don't shrink too small on wrapping */
+    min-width: 150px; 
+}
+
+/* Ratings and Reviews Panel */
+.ratings-panel {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  padding: 2rem;
+  max-width: 850px;
+  width: 100%;
+}
+
+.ratings-summary {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.rating-box {
+  background: #f3f6fb;
+  border-radius: 12px;
+  padding: 1.2rem 1.8rem;
+  min-width: 200px;
+  flex: 1;
+  text-align: center;
+  /* ADDED/ENSURED: Transition for smooth hover effect */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+.rating-box:hover {
+  transform: scale(1.03);
+  /* ADDED: Box shadow for depth, similar to other cards */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); 
+}
+
+.rating-box h3 {
+  font-size: 1.1rem;
+  color: #2d72d9;
+  margin-bottom: 0.3rem;
+}
+
+.rating-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.rating-value.difficulty {
+  color: #f4a261;
+}
+
+.rating-value.workload {
+  color: #e76f51;
+}
+
+/* Reviews Section */
+.reviews h3 {
+  color: #2d72d9;
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.review-card {
+  background: #f8fbff;
+  border-left: 4px solid #2d72d9;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  text-align: left;
+  /* ADDED/ENSURED: Transition for smooth hover effect */
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.review-card:hover {
+  transform: translateY(-2px); /* Smaller lift due to small size */
+  box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+}
+
+/* === Testimonials (New Section) === */
+.testimonials {
+    text-align: center;
+    padding: 6rem 2rem;
+    background-color: #ffffff;
+}
+
+.testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.testimonial-card {
+    background: #f0f5ff;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: left;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border-top: 5px solid #2d72d9;
+    /* ADDED: Transition for smooth hover effect */
+    transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+/* ADDED: Responsive Hover Effect for Testimonial Cards */
+.testimonial-card:hover {
+    transform: translateY(-5px); 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+}
+/* === END: Testimonials === */
+
+
+/* === About === */
+.about {
+  padding: 5rem 3rem;
+  background: #e9f1ff;
+  text-align: center;
+}
+
+/* === Team === */
+.team {
+  padding: 5rem 2rem;
+  text-align: center;
+  background-color: #fff;
+}
+
+.team-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.team-card {
+  flex: 1 1 250px;
+  max-width: 300px;
+  background: #f3f6fb;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+  /* ADDED: Transition for smooth hover effect */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+/* ADDED: Responsive Hover Effect for Team Cards */
+.team-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+}
+
+.team-card img {
+  width: 80px;
+  margin-bottom: 1rem;
+}
+
+/* === Final CTA Section === */
+.cta-final {
+    text-align: center;
+    padding: 4rem 2rem; /* Reduced from 6rem */
+    /* Use a contrasting color to make it unavoidable */
+    background: #2d72d9; 
+    color: white;
+}
+
+.cta-final h2 {
+    color: white; /* Override the default blue h2 color */
+    font-size: 2rem; /* Reduced from 2.2rem */
+    margin-bottom: 1rem;
+}
+
+/* Overriding subtitle style for white text on blue background */
+.cta-final .subtitle {
+    color: #e0eaff; 
+    max-width: 700px;
+    margin-bottom: 2.5rem;
+}
+
+/* Custom style for the large CTA button in this section */
+.btn-cta-large {
+    padding: 1rem 2.5rem; /* Reduced from 1.2rem 3rem */
+    font-size: 1.1rem; /* Reduced from 1.2rem */
+    font-weight: 700;
+    /* Make button stand out */
+    background: #ffcc00; 
+    color: #2d72d9;
+    border: none;
+    text-transform: uppercase;
+}
+
+.btn-cta-large:hover {
+    background: #ffdb4d;
+    color: #2d72d9;
+}
+
+/* Media Query adjustment for smaller screens */
+@media (max-width: 600px) {
+    /* Final CTA */
+    .cta-final {
+        padding: 3rem 1rem; /* Reduced from 4rem */
+    }
+    .cta-final h2 {
+        font-size: 1.6rem; /* Reduced from 1.8rem */
+    }
+    .btn-cta-large {
+        padding: 0.8rem 1.5rem; /* Reduced from 1rem 2rem */
+        font-size: 1rem; /* Reduced from 1.1rem */
+    }
+
+    /* ADDED: Schedule Demo Mobile Styles */
+    .schedule-demo {
+        padding: 3rem 1rem; /* Tighter vertical and horizontal padding */
+    }
+
+    .schedule-grid {
+        padding: 1rem 0.5rem; /* Tighter internal padding */
+        gap: 5px; /* Reduced gap between blocks */
+    }
+
+    .schedule-header {
+        font-size: 0.85rem; /* Smaller header text */
+    }
+
+    .schedule-block {
+        padding: 0.5rem 0.1rem; /* Tighter padding in blocks */
+        font-size: 0.75rem; /* Smaller block main text */
+    }
+
+    .schedule-block span {
+        font-size: 0.65rem; /* Smaller time text */
+    }
+    
+    /* Ratings Panel adjustments */
+    .ratings-panel {
+        padding: 1.5rem 1rem;
+    }
+    
+    .ratings-summary {
+        flex-direction: column; /* Stack the rating boxes vertically */
+        gap: 1rem;
+    }
+    
+    .rating-box {
+        min-width: unset;
+        padding: 1rem;
+    }
+    
+    .rating-box h3 {
+        font-size: 1rem;
+    }
+    
+    .rating-value {
+        font-size: 1.2rem;
+    }
+
+    .reviews h3 {
+        font-size: 1.2rem;
+    }
+    /* END: ADDED Schedule Demo Mobile Styles */
+}
+/* === END: Final CTA Section === */
+
+
+/* === Footer === */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  background: #2d72d9;
+  color: white;
+  font-size: 0.9rem;
+}
+
+
+/* Responsive tweaks */
+@media (max-width: 900px) {
+  .team-card {
+    flex: 1 1 45%;
+  }
+}
+
+@media (max-width: 600px) {
+  .team-card {
+    flex: 1 1 100%;
+  }
+}
