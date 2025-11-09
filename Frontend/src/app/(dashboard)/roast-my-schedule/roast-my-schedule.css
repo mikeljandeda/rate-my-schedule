@@ -1,56 +1,154 @@
-
-
-main{
-    background-color: #EFF6FF;
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    font-size: 16px;
+/* roast-my-schedule.css */
+:root{
+  --bg: #EFF6FF;
+  --post-bg: #fff;
+  --icon-size: 2.2rem;
+  --gutter: 16px;
 }
 
+main {
+  background-color: var(--bg);
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-size: 16px;
+}
 
-
+/* Generic post container */
 .post{
-    min-height: 100vh; /* Takes 100% of the viewport height */
-    width: 70%; /* Example: Sets the width to 80% of its parent (body in this case) */
-    margin: 0 auto; /* Centers the section horizontally */
-    background-color: white; /* For visibility */
-    padding: 20px; /* Add some padding for content */
-    box-sizing: border-box; /* Include padding in the width calculation */
-    margin-bottom: 50px;
+  position: relative;             /* anchor for the absolute icon-container */
+  min-height: 60rem;              /* example height for demo; change as needed */
+  width: 70%;
+  margin: 0 auto 50px auto;
+  background-color: var(--post-bg);
+  padding: 20px;
+  box-sizing: border-box;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+  overflow: hidden;               /* keep absolutely positioned children clipped */
 }
 
-/*
-    Search bar
-*/
+.lastpost{
+    position: relative;             /* anchor for the absolute icon-container */
+    min-height: 50rem;              /* example height for demo; change as needed */
+    width: 70%;
+    margin: 0 auto 0 auto;
+    background-color: var(--post-bg);
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+    overflow: hidden;               /* keep absolutely positioned children clipped */
+}
+
+/* Make headings not wrap into icon area */
+.post h1,
+.lastpost h1 {
+  margin: 0 0 1rem 0;
+  padding-right: 4rem;            /* leave some space so text doesn't collide with icons */
+  font-size: 1.5rem;
+}
+
+/* Icon container pinned bottom-left INSIDE each post */
+.icon-container {
+  position: absolute;
+  bottom: var(--gutter);
+  left: var(--gutter);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 5;                     /* sit above content */
+  background: rgba(255,255,255,0.0); /* transparent background (change if you want pill) */
+  /* If you want a pill behind icons, uncomment lines below:
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 4px 10px rgba(2,6,23,0.08);
+  */
+}
+
+/* Icon as accessible button */
+.icon-button {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  line-height: 0;
+  transition: transform 140ms ease, filter 140ms ease;
+  border-radius: 6px;
+}
+
+/* Hover + focus */
+.icon-button:hover,
+.icon-button:focus {
+  transform: translateY(-3px);
+  outline: none;
+  filter: brightness(0.95);
+}
+
+/* The img inside the button */
+.icon-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Search bar (keeps your original styling) */
 .search-bar {
-    display: flex;
-    margin: 0 auto;
-    justify-content: center;
-    border-radius: 20px;
-    overflow: hidden;
-    width: 50%;
+  display: flex;
+  margin: 0 auto 1.25rem auto;
+  justify-content: center;
+  border-radius: 20px;
+  overflow: hidden;
+  width: 50%;
 }
 
 .search-input {
-    flex-grow: 1;
-    border: none;
-    height: 2.3rem;
-    padding: 0.5rem 0.5rem;
-    padding-left: 3%;
-    font-size: 1rem;
-    outline: none;
-    background-color: #E6EAEF;
-    font-size: 1vw;
+  flex-grow: 1;
+  border: none;
+  height: 2.3rem;
+  padding: 0.5rem 0.5rem;
+  padding-left: 3%;
+  font-size: 1rem;
+  outline: none;
+  background-color: #E6EAEF;
+  font-size: 1vw;
 }
 
 .search-input::placeholder {
-    color: black;
-    text-align: center;
-    font-size: 1vw;
-    padding-left: 0%;
+  color: black;
+  text-align: center;
+  font-size: 1vw;
+  padding-left: 0%;
 }
 
+/* Responsive: smaller screens */
+@media (max-width: 900px) {
+  .post,
+  .lastpost {
+    width: 92%;
+    min-height: auto;
+    padding: 16px;
+  }
 
+  .post h1,
+  .lastpost h1 {
+    font-size: 1.25rem;
+    padding-right: 3rem;
+  }
 
+  .icon-container {
+    bottom: 12px;
+    left: 12px;
+    gap: 8px;
+  }
+
+  :root {
+    --icon-size: 2rem;
+  }
+}
 
