@@ -1,8 +1,32 @@
+
+import './roast-my-schedule.css';
+
 export default function RoastMySchedulePage() {
   return (
-    <div>
-      <h1>Roast My Schedule 🔥</h1>
-      <p>Let’s see how messy your schedule really is.</p>
-    </div>
+
+    <main className="roast-my-schedule-container">
+
+      <div className="post">
+
+        <form className="search-bar">
+            <input type="search" name="q" placeholder="Search For Schedule" className="search-input"/>
+        </form>
+
+        <h1>
+            Here is the Post section!
+        </h1>
+
+      </div>
+
+
+      <div class="post">
+        <h1>
+          Here is another post!
+        </h1>
+      </div>
+
+
+
+    </main>
   );
 }
