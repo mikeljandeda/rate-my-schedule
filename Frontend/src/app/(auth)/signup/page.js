@@ -61,34 +61,24 @@ export default function SignupPage() {
 
 
   // 1. useEffect for CSRF Token Initialization (Runs once on mount)
-  useEffect(() => {
-    const fetchCsrfToken = async () => {
-      try {
-        // ⭐ FIX 1: Add credentials: 'include' to ensure the 'csrftoken' cookie is received and set
-        const res = await fetch('http://localhost:8000/csrf-token/', {
-            credentials: 'include' 
-        }); 
-        
-        if (!res.ok) {
-            throw new Error(`Failed to fetch CSRF token from API. Status: ${res.status}`);
-        }
-        const data = await res.json(); 
-        
-        if (data.csrfToken) {
-            setCsrfToken(data.csrfToken);
-            console.log("✅ CSRF Token successfully stored in state.");
-        } else {
-            console.error("Token key 'csrfToken' missing in response body. Check Django view.");
-        }
-      } catch (err) {
-        console.error("❌ Network or API Error during CSRF fetch:", err);
-      }
-    };
+// 1. Frontend fetches the token on load.
+useEffect(() => {
+  async function fetchToken() {
+    try {
+      const res = await fetch("/api/auth/csrf", {
+        credentials: "include",
+      });
+      const data = await res.json();
+      setCsrfToken(data.csrfToken);
+      console.log("✅ CSRF token fetched successfully:", data.csrfToken);
+    } catch (error) {
+      console.error("❌ Failed to fetch CSRF token:", error);
+    }
+  }
 
-    fetchCsrfToken();
-      
-  }, []); // Run only once on mount
-  
+  fetchToken();
+}, []);
+    
   // 💡 NEW HANDLER: Function to update username and prevent spaces
   const handleUsernameInputChange = (e) => {
     const inputValue = e.target.value;
@@ -112,7 +102,7 @@ export default function SignupPage() {
         return;
     }
     
-    const url = "http://localhost:8000/signup/";
+    const url = "/api/auth/signup";
     console.log("Using CSRF Token:", csrfToken); // Log the token from state
 
     const form = e.currentTarget;
