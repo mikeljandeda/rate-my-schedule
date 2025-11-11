@@ -1,13 +1,13 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import './dashboard.css';
+import "./dashboard.css";
 
-export default function DashboardPage({ username = "Bob" }) {
+export default function DashboardPage({ username = "Bob" }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
   const tabsRef = useRef(null);
 
-  // Slider positioning
+  // Slider positioning effect
   useEffect(() => {
     const tabsContainer = tabsRef.current;
     const activeButton = tabsContainer.querySelector(".tab-button.active");
@@ -19,15 +19,29 @@ export default function DashboardPage({ username = "Bob" }) {
     }
   }, [activeTab]);
 
-  const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA", "#F472B6", "#F59E0B"];
-  const colorIndex = username.charCodeAt(0) % colors.length;
-  const pfpColor = colors[colorIndex];
+  // Helper: get color based on first letter
+  function getColorForName(name) {
+    const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA", "#F472B6", "#F59E0B"];
+    const index = name.charCodeAt(0) % colors.length;
+    return colors[index];
+  }
+
+  // Remove friend handler
+  function handleRemoveFriend(name) {
+    console.log(`Remove friend: ${name}`);
+    // later: update state or call API to remove
+  }
+
+  const pfpColor = getColorForName(username);
 
   const tabs = [
     { key: "mySchedules", label: "My Schedules", icon: "/assets/book.svg" },
     { key: "friends", label: "Friends", icon: "/assets/sticker.svg" },
     { key: "settings", label: "Settings", icon: "/assets/settings.svg" },
   ];
+
+  // this would come from data base ********
+  const friends = ["Alice", "Bob", "Charlie", "Diana"];
 
   return (
     <main className="dashboard-container">
@@ -55,7 +69,7 @@ export default function DashboardPage({ username = "Bob" }) {
                   <Image src="/assets/sticker.svg" alt="Friends" width={20} height={20} />
                   Number of Friends
                 </span>
-                <b>2</b>
+                <b>{friends.length}</b>
               </p>
             </div>
           </div>
@@ -65,7 +79,7 @@ export default function DashboardPage({ username = "Bob" }) {
         <section className="main-content">
           {/* Tabs */}
           <div className="tabs" ref={tabsRef}>
-            {tabs.map(tab => (
+            {tabs.map((tab) => (
               <button
                 key={tab.key}
                 className={`tab-button ${activeTab === tab.key ? "active" : ""}`}
@@ -89,17 +103,51 @@ export default function DashboardPage({ username = "Bob" }) {
                     <option>Sort by Most Recent</option>
                   </select>
                 </div>
-                <div className="schedule-grid-placeholder">
-                  [Schedule Grid Content Area]
-                </div>
+                <div className="schedule-grid-placeholder">[Schedule Grid Content Area]</div>
               </div>
             )}
 
             {activeTab === "friends" && (
-              <div>
-                <h2>Friends List</h2>
-                <div className="schedule-grid-placeholder">
-                  [Friends List Content Area]
+              <div className="friends-section">
+                {/* Search + Add */}
+                <div className="friends-header">
+                  <input
+                    type="text"
+                    placeholder="Search for friends..."
+                    className="friend-search"
+                  />
+                  <button className="add-friend-btn">Add</button>
+                </div>
+
+                {/* Divider */}
+                <hr className="friends-divider" />
+
+                {/* Friends List */}
+                <div className="friends-list">
+                  {friends.map((friend, index) => {
+                    const color = getColorForName(friend);
+                    return (
+                      <div className="friend-card" key={index}>
+                        <div className="friend-avatar" style={{ backgroundColor: color }}>
+                          {friend[0].toUpperCase()}
+                        </div>
+                        <p className="friend-name" style={{ color }}>
+                          {friend}
+                        </p>
+                        <button
+                          className="remove-friend-btn"
+                          onClick={() => handleRemoveFriend(friend)}
+                        >
+                          <Image
+                            src="/assets/trash.svg"
+                            alt="Remove Friend"
+                            width={18}
+                            height={18}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -107,9 +155,7 @@ export default function DashboardPage({ username = "Bob" }) {
             {activeTab === "settings" && (
               <div>
                 <h2>Settings</h2>
-                <div className="schedule-grid-placeholder">
-                  [Settings Content Area]
-                </div>
+                <div className="schedule-grid-placeholder">[Settings Content Area]</div>
               </div>
             )}
           </div>
@@ -118,6 +164,7 @@ export default function DashboardPage({ username = "Bob" }) {
     </main>
   );
 }
+
 
 
 

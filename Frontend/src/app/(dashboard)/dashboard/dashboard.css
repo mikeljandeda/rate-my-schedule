@@ -224,6 +224,113 @@ body {
     font-style: italic;
 }
 
+
+.friends-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.friends-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.friend-search {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+.add-friend-btn {
+  background-color: #3b82f6;
+  color: white;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-weight: 500;
+}
+
+.add-friend-btn:hover {
+  background-color: #2563eb;
+}
+
+.friends-divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.friends-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.friend-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background-color: #f9fafb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  width: 250px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.friend-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.friend-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.friend-name {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+  flex: 1;
+}
+
+.remove-friend-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.remove-friend-btn:hover {
+  opacity: 1;
+}
+
+
+
+
+
+
+
+
+
 /* --- Responsive --- */
 @media (max-width: 900px) {
     .dashboard-body {
