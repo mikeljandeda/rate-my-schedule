@@ -1,36 +1,40 @@
 /* roast-my-schedule.css */
+
+/*Global variables*/
+
 :root{
-  --bg: #EFF6FF;
-  --post-bg: #fff;
-  --icon-size: 2.2rem;
-  --gutter: 16px;
+  /*These are the global variables; good for reusability*/
+  --bg: #EFF6FF; /* Set background color for the page */               
+  --post-bg: #fff;  /* Set background color for each post */
+  --icon-size: 2.2rem;  /* Set icon size */
+  --gutter: 16px; /* Space between the icon */
 }
 
 main {
-  background-color: var(--bg);
+  background-color: var(--bg);  /*set background color for the entire page*/
   margin: 0;
   padding: 0;
   min-height: 100%;
   font-size: 16px;
 }
 
-/* Generic post container */
 .post{
   position: relative;             /* anchor for the absolute icon-container */
   min-height: 60rem;              /* example height for demo; change as needed */
   width: 70%;
-  margin: 0 auto 50px auto;
-  background-color: var(--post-bg);
+  margin: 0 auto 50px auto;       /* set the bottom margin for each post to be 50px apart */
+  background-color: var(--post-bg); /* set post background color */
   padding: 20px;
   box-sizing: border-box;
-  box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06); /* set box shadow to highlight the post */
   overflow: hidden;               /* keep absolutely positioned children clipped */
 }
 
+/*The last post at the bottom of the page; just remove the bottom margin*/
 .lastpost{
-    position: relative;             /* anchor for the absolute icon-container */
-    min-height: 50rem;              /* example height for demo; change as needed */
-    width: 70%;
+    position: relative;             /* anchor for the absolute icon-container; allows absolutely positioned elements (like icons) to be placed inside this div using coordinates relative to it*/
+    min-height: 60rem;              /* example height for demo; change as needed */
+    width: 70%;                     
     margin: 0 auto 0 auto;
     background-color: var(--post-bg);
     padding: 20px;
@@ -49,11 +53,11 @@ main {
 
 /* Icon container pinned bottom-left INSIDE each post */
 .icon-container {
-  position: absolute;
-  bottom: var(--gutter);
-  left: var(--gutter);
-  display: flex;
-  gap: 12px;
+  position: absolute; /*fix the icon at the bottom left inside each post*/
+  bottom: var(--gutter);  /*set the bottom to be 16 px above the border*/
+  left: var(--gutter);    /*set the left to be 16px to the left of border*/
+  display: flex;  /*aligns icon horizontally*/
+  gap: 12px;  /*gap between 2 icons*/
   align-items: center;
   z-index: 5;                     /* sit above content */
   background: rgba(255,255,255,0.0); /* transparent background (change if you want pill) */
@@ -74,7 +78,7 @@ main {
   justify-content: center;
   border: none;
   background: transparent;
-  cursor: pointer;
+  cursor: pointer;  /*show pointer when hover over*/
   padding: 0;
   line-height: 0;
   transition: transform 140ms ease, filter 140ms ease;
@@ -87,7 +91,9 @@ main {
   transform: translateY(-3px);
   outline: none;
   filter: brightness(0.95);
+  background-color: var(--bg);
 }
+
 
 /* The img inside the button */
 .icon-button img {
@@ -99,12 +105,16 @@ main {
 
 /* Search bar (keeps your original styling) */
 .search-bar {
+  position: relative;
   display: flex;
+  align-items: center;
   margin: 0 auto 1.25rem auto;
   justify-content: center;
   border-radius: 20px;
   overflow: hidden;
   width: 50%;
+  background-color: #E6EAEF;
+
 }
 
 .search-input {
@@ -112,11 +122,12 @@ main {
   border: none;
   height: 2.3rem;
   padding: 0.5rem 0.5rem;
-  padding-left: 3%;
+  padding-left: 7%;
   font-size: 1rem;
   outline: none;
-  background-color: #E6EAEF;
   font-size: 1vw;
+  background-color: transparent; /* no need to repeat the same bg color */
+
 }
 
 .search-input::placeholder {
@@ -125,6 +136,21 @@ main {
   font-size: 1vw;
   padding-left: 0%;
 }
+
+.search-icon{
+  position: absolute;
+  left: 10px;
+  width: 1.2rem;
+  height: 1.2rem;
+  pointer-events: none;        /* lets you click input even over icon */
+  opacity: 0.8;
+}
+
+/* .search-input:not(:placeholder-shown) + .search-icon {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.9);
+} */
 
 /* Responsive: smaller screens */
 @media (max-width: 900px) {
