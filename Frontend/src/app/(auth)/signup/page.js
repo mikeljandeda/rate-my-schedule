@@ -149,8 +149,8 @@ useEffect(() => {
             const result = await response.json();
             alert("Sign-up Successful! " + result.message + " Redirecting to login page.");
             // Optionally redirect the user here
-          const redirectionUrl = "/login"
-          window.location.href = redirectionUrl;
+            const redirectionUrl = "/login"
+            window.location.href = redirectionUrl;
 
         } else {
             const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));

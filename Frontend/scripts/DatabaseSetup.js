@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 import db from '../lib/db.js';
 
-
+// to run, node scripts/DatabaseSetup.js
 // ---------- CONFIGURE YOUR MYSQL LOGIN HERE ----------
 const HOST = 'localhost';
 const USER = 'root';

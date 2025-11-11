@@ -64,4 +64,54 @@ export async function addClient(user_email, full_name, password, user_name = nul
     connection.release(); // release the connection back to the pool
     return flag;
   }
+ 
+}
+
+/**
+ * Check if email and password match a user in the database.
+ * @param {string} email
+ * @param {string} password - plain text password
+ * @returns {Promise<boolean>} true if valid, false otherwise
+ */
+export async function checkLogin(email, password) {
+  try {
+    const hashedPassword = hashPassword(password);
+
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(
+      "SELECT password FROM User WHERE user_email = ?",
+      [email]
+    );
+    connection.release();
+
+    if (rows.length === 0) return false; // user not found
+
+    const storedPassword = rows[0].password;
+    return storedPassword === hashedPassword; // true if match
+  } catch (err) {
+    console.error("Database error in checkLogin:", err);
+    return false;
+  }
+}
+
+/**
+ * Fetch username from database given an email
+ * @param {string} email - user's email
+ * @returns {Promise<string|null>} - returns username or null if not found
+ */
+export async function getUsernameByEmail(email) {
+  try {
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(
+      "SELECT user_name FROM User WHERE user_email = ?",
+      [email]
+    );
+    connection.release();
+
+    if (rows.length === 0) return null; // user not found
+    return rows[0].user_name;
+  } catch (err) {
+    console.error("Database error in getUsernameByEmail:", err);
+    return null;
+  }
 }

@@ -13,10 +13,10 @@ export async function POST(req) {
   }
 
   const body = await req.json();
-  const fullname = body.fullname;
-  const email = body.email;
-  const uname = body.username;
-  const password = body.password;
+  const fullname = body.fullname.trim();
+  const email = body.email.trim();
+  const uname = body.username.trim();
+  const password = body.password.trim();
   console.log(`${fullname}, ${email}, ${uname}, ${password}`)
 
   const status = await DB.addClient(email, fullname, password, uname, "client");
@@ -51,7 +51,7 @@ export async function POST(req) {
             message: "Account already exist or username duplicate"
         },
         {
-            status : 501,
+            status : 401,
         }
     )
   }
