@@ -1,33 +1,58 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import './dashboard.css';
 
-export default function DashboardPage() {
+export default function DashboardPage({ username = "Bob" }) {
   const [activeTab, setActiveTab] = useState("mySchedules");
+  const tabsRef = useRef(null);
+
+  // Slider positioning
+  useEffect(() => {
+    const tabsContainer = tabsRef.current;
+    const activeButton = tabsContainer.querySelector(".tab-button.active");
+    const slider = tabsContainer.querySelector(".tab-slider");
+
+    if (activeButton && slider) {
+      slider.style.width = `${activeButton.offsetWidth}px`;
+      slider.style.left = `${activeButton.offsetLeft}px`;
+    }
+  }, [activeTab]);
+
+  const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA", "#F472B6", "#F59E0B"];
+  const colorIndex = username.charCodeAt(0) % colors.length;
+  const pfpColor = colors[colorIndex];
+
+  const tabs = [
+    { key: "mySchedules", label: "My Schedules", icon: "/assets/book.svg" },
+    { key: "friends", label: "Friends", icon: "/assets/sticker.svg" },
+    { key: "settings", label: "Settings", icon: "/assets/settings.svg" },
+  ];
 
   return (
     <main className="dashboard-container">
       {/* Blue Header */}
       <div className="blue-header"></div>
 
-      {/* Body */}
       <div className="dashboard-body">
         {/* Sidebar */}
         <aside className="sidebar">
           <div className="sidebar-inner">
-            <div className="profile-picture"></div>
+            <div className="profile-picture" style={{ backgroundColor: pfpColor }}>
+              {username[0].toUpperCase()}
+            </div>
 
             <div className="stats-box">
               <p>
                 <span className="label">
-                  <img src="/assets/book.svg" className="icon" alt="Schedules" />
+                  <Image src="/assets/book.svg" alt="Schedules" width={20} height={20} />
                   Number of Schedules
                 </span>
                 <b>1</b>
               </p>
               <p>
                 <span className="label">
-                  <img src="/assets/sticker.svg" className="icon" alt="Friends" />
+                  <Image src="/assets/sticker.svg" alt="Friends" width={20} height={20} />
                   Number of Friends
                 </span>
                 <b>2</b>
@@ -39,28 +64,19 @@ export default function DashboardPage() {
         {/* Main Content */}
         <section className="main-content">
           {/* Tabs */}
-          <div className="tabs">
-            <button
-              className={`tab-button ${activeTab === "mySchedules" ? "active" : ""}`}
-              onClick={() => setActiveTab("mySchedules")}
-            >
-              <img src="/assets/book.svg" alt="Calendar" className="icon" />
-              My Schedules
-            </button>
-            <button
-              className={`tab-button ${activeTab === "friends" ? "active" : ""}`}
-              onClick={() => setActiveTab("friends")}
-            >
-              <img src="/assets/sticker.svg" alt="Friends" className="icon" />
-              Friends
-            </button>
-            <button
-              className={`tab-button ${activeTab === "settings" ? "active" : ""}`}
-              onClick={() => setActiveTab("settings")}
-            >
-              <img src="/assets/settings.svg" alt="Settings" className="icon" />
-              Settings
-            </button>
+          <div className="tabs" ref={tabsRef}>
+            {tabs.map(tab => (
+              <button
+                key={tab.key}
+                className={`tab-button ${activeTab === tab.key ? "active" : ""}`}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                <Image src={tab.icon} alt={tab.label} width={20} height={20} />
+                {tab.label}
+              </button>
+            ))}
+
+            <div className="tab-slider" />
           </div>
 
           {/* Tab Content */}
@@ -102,6 +118,12 @@ export default function DashboardPage() {
     </main>
   );
 }
+
+
+
+
+
+
 
 
 
