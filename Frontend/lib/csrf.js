@@ -1,9 +1,14 @@
-import crypto from "crypto";
+// lib/csrf.js
+import Tokens from "csrf";
 
-export function generateCSRFToken() {
-  return crypto.randomBytes(32).toString("hex");
+const tokens = new Tokens();
+const CSRF_SECRET = process.env.CSRF_SECRET || "your-secret-key"; // use env in production
+
+export function generateCsrfToken() {
+  const token = tokens.create(CSRF_SECRET);
+  return token;
 }
 
-export function validateCSRFToken(sent, expected) {
-  return sent && expected && sent === expected;
+export function verifyCsrfToken(tokenFromClient, tokenFromCookie) {
+  return tokens.verify(CSRF_SECRET, tokenFromClient) && tokenFromClient === tokenFromCookie;
 }
