@@ -1,37 +1,55 @@
 /* Some example code just to understand flow*/
-
-import { NextResponse } from 'next/server';
-import { verifyUser } from '../../../../../lib/auth';
-import { generateJWT } from '../../../../../lib/jwt';
-import db from '../../../../../lib/db'; // e.g., prisma client <-- we might wanna use this or probably sql2
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { verifyCsrfToken } from "@/lib/csrf";
+import * as DB from "@/lib/db";
+import { signToken } from "@/lib/jwt"; // updated import
 
 export async function POST(req) {
-  try {
-    const { email, password } = await req.json();
+  const cookieStore = await cookies(); // ✅ await here
+  const csrfCookie = cookieStore.get?.("csrfToken")?.value || cookieStore["csrfToken"]?.value;
+  const csrfHeader = req.headers.get("X-CSRFToken");
 
-    const user = await db.user.findUnique({ where: { email } });
-    if (!user) {
-      return NextResponse.json({ message: 'Invalid email or password' }, { status: 401 });
-    }
+  if (!csrfHeader || !verifyCsrfToken(csrfHeader, csrfCookie)) {
+    return NextResponse.json({ error: "Invalid CSRF token" }, { status: 403 });
+  }
+  const body = await req.json();
+  const email = body.email.trim();
+  const password = body.password;
 
-    const valid = await verifyUser(password, user.password);
-    if (!valid) {
-      return NextResponse.json({ message: 'Invalid email or password' }, { status: 401 });
-    }
+  console.log(`${email}, ${password}`);
 
-    const token = generateJWT({ id: user.id, email: user.email });
+  const status = await DB.checkLogin(email, password);
+  console.log(status)
+  if (status === true){
+    const uname = await DB.getUsernameByEmail(email);
+    console.log("credentials are true")
 
-    const res = NextResponse.json({ message: 'Login successful' });
-    res.cookies.set('auth', token, {
+    const token = signToken({user_email: email, username: uname}, "6w")   // setting the token valid for 6 weeks
+    const res = NextResponse.json(
+      { status: "success", message: "Login successful" },
+      { status: 200 }
+    );
+    // Set HttpOnly cookie
+    res.cookies.set("jwt", token, {
       httpOnly: true,
-      secure: true,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: 60 * 60 * 24
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 6 * 7 * 24 * 60 * 60, // 6 weeks in seconds
     });
     return res;
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+  }else{
+    return NextResponse.json(
+      {
+        status: 'Failed',
+        message: "Incorect Login Credentials"
+      },
+      {
+        status: 401
+      }
+    )
   }
+
+
 }

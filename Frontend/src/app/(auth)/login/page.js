@@ -18,35 +18,77 @@ export default function LoginPage() {
 
   // Fetch CSRF token on page load
   useEffect(() => {
-    fetch('/api/auth/csrf')
-      .then(res => res.json())
-      .then(data => setCsrfToken(data.csrfToken))
-      .catch(console.error);
+    async function fetchToken() {
+      try {
+        const res = await fetch("/api/auth/csrf", {
+          credentials: "include",
+        });
+        const data = await res.json();
+        setCsrfToken(data.csrfToken);
+        console.log("✅ CSRF token fetched successfully:", data.csrfToken);
+      } catch (error) {
+        console.error("❌ Failed to fetch CSRF token:", error);
+      }
+    }
+
+    fetchToken();
   }, []);
 
   async function handleLogin(e) {
     e.preventDefault();
-    setError('');
+    console.log('Login form submission initiated...');
+    
+    // Check if token is loaded
+    if (!csrfToken) {
+        console.error("❌ CSRF token is not available yet. Cannot submit.");
+        alert("Cannot submit: Security token is missing. Please try again.");
+        return;
+    }
+    
+    const url = "/api/auth/login";
+    console.log("Using CSRF Token:", csrfToken); // Log the token from state
+
+    const form = e.currentTarget;
+    const formDataRaw = new FormData(form);
+
+    // Convert FormData to a structured JavaScript object
+    const loginData = {};
+    for (const [key, value] of formDataRaw.entries()) {
+      loginData[key] = value;
+    }
+
+    // Prepare final payload
+    const formData = {
+        email: loginData.email,
+        password: loginData.password,
+    };
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const response = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'x-csrf-token': csrfToken,
+          'X-CSRFToken': csrfToken 
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
-      if (data.success) {
-        router.push('/dashboard'); // redirect to dashboard
+      if (response.ok) {
+        console.log("MOving to dashboard")
+        //router.push('/dashboard'); // redirect to dashboard (not working)
+        const redirectionUrl = "/dashboard"
+        window.location.href = redirectionUrl;
+
+
       } else {
-        setError(data.error || 'Login failed');
+        const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
+        alert("Sign-up failed: " + errorData.message);
+        console.error("Server Error:", errorData);
       }
-    } catch (err) {
-      console.error(err);
-      setError('An unexpected error occurred.');
+    } catch (error) {
+      console.error(error);
+        alert("An unexpected network error occurred during login. Check console for details.");
     }
   }
 
