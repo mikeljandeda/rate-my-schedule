@@ -1,14 +1,18 @@
 /* roast-my-schedule.css */
 
+
 /*Global variables*/
+
 
 :root{
   /*These are the global variables; good for reusability*/
-  --bg: #EFF6FF; /* Set background color for the page */               
+  --bg: #EFF6FF; /* Set background color for the page */              
   --post-bg: #fff;  /* Set background color for each post */
   --icon-size: 2.2rem;  /* Set icon size */
   --gutter: 16px; /* Space between the icon */
+  --commentbg: #497DBD;
 }
+
 
 main {
   background-color: var(--bg);  /*set background color for the entire page*/
@@ -17,6 +21,7 @@ main {
   min-height: 100%;
   font-size: 16px;
 }
+
 
 .post{
   position: relative;             /* anchor for the absolute icon-container */
@@ -30,11 +35,12 @@ main {
   overflow: hidden;               /* keep absolutely positioned children clipped */
 }
 
+
 /*The last post at the bottom of the page; just remove the bottom margin*/
 .lastpost{
     position: relative;             /* anchor for the absolute icon-container; allows absolutely positioned elements (like icons) to be placed inside this div using coordinates relative to it*/
     min-height: 60rem;              /* example height for demo; change as needed */
-    width: 70%;                     
+    width: 70%;                    
     margin: 0 auto 0 auto;
     background-color: var(--post-bg);
     padding: 20px;
@@ -43,6 +49,7 @@ main {
     overflow: hidden;               /* keep absolutely positioned children clipped */
 }
 
+
 /* Make headings not wrap into icon area */
 .post h1,
 .lastpost h1 {
@@ -50,6 +57,7 @@ main {
   padding-right: 4rem;            /* leave some space so text doesn't collide with icons */
   font-size: 1.5rem;
 }
+
 
 /* Icon container pinned bottom-left INSIDE each post */
 .icon-container {
@@ -69,6 +77,7 @@ main {
   */
 }
 
+
 /* Icon as accessible button */
 .icon-button {
   width: var(--icon-size);
@@ -85,14 +94,22 @@ main {
   border-radius: 6px;
 }
 
+
 /* Hover + focus */
 .icon-button:hover,
 .icon-button:focus {
-  transform: translateY(-3px);
+  /* transform: translateY(-3px); */
   outline: none;
   filter: brightness(0.95);
-  background-color: var(--bg);
 }
+
+.icon-button.active {
+  background-color: var(--bg);
+  filter: brightness(1.2);
+  border-radius: 8px;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+}
+
 
 
 /* The img inside the button */
@@ -102,6 +119,7 @@ main {
   object-fit: contain;
   display: block;
 }
+
 
 /* Search bar (keeps your original styling) */
 .search-bar {
@@ -115,7 +133,9 @@ main {
   width: 50%;
   background-color: #E6EAEF;
 
+
 }
+
 
 .search-input {
   flex-grow: 1;
@@ -128,7 +148,9 @@ main {
   font-size: 1vw;
   background-color: transparent; /* no need to repeat the same bg color */
 
+
 }
+
 
 .search-input::placeholder {
   color: black;
@@ -136,6 +158,7 @@ main {
   font-size: 1vw;
   padding-left: 0%;
 }
+
 
 .search-icon{
   position: absolute;
@@ -146,11 +169,28 @@ main {
   opacity: 0.8;
 }
 
-/* .search-input:not(:placeholder-shown) + .search-icon {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.9);
-} */
+
+
+
+.post .comment-section {
+  position: absolute;           /* position relative to .post (which is position: relative) */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* center exactly in the middle */
+  width: 80%;                   
+  height: 62%;
+  max-width: 720px;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background-color: var(--commentbg);
+  color: white;
+  z-index: 50;                  /* sit above icons/content */
+  box-shadow: 0 10px 30px rgba(2,6,23,0.18);
+}
+
+
+
 
 /* Responsive: smaller screens */
 @media (max-width: 900px) {
@@ -161,11 +201,13 @@ main {
     padding: 16px;
   }
 
+
   .post h1,
   .lastpost h1 {
     font-size: 1.25rem;
     padding-right: 3rem;
   }
+
 
   .icon-container {
     bottom: 12px;
@@ -173,8 +215,8 @@ main {
     gap: 8px;
   }
 
+
   :root {
     --icon-size: 2rem;
   }
 }
-
