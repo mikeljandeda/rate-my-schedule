@@ -38,26 +38,20 @@ export default function LoginPage() {
     e.preventDefault();
     console.log('Login form submission initiated...');
     
-    // Check if token is loaded
     if (!csrfToken) {
         console.error("❌ CSRF token is not available yet. Cannot submit.");
         alert("Cannot submit: Security token is missing. Please try again.");
         return;
     }
     
-    const url = "/api/auth/login";
-    console.log("Using CSRF Token:", csrfToken); // Log the token from state
-
     const form = e.currentTarget;
     const formDataRaw = new FormData(form);
 
-    // Convert FormData to a structured JavaScript object
     const loginData = {};
     for (const [key, value] of formDataRaw.entries()) {
       loginData[key] = value;
     }
 
-    // Prepare final payload
     const formData = {
         email: loginData.email,
         password: loginData.password,
@@ -75,22 +69,20 @@ export default function LoginPage() {
       });
 
       if (response.ok) {
-        console.log("MOving to dashboard")
-        //router.push('/dashboard'); // redirect to dashboard (not working)
-        const redirectionUrl = "/dashboard"
-        window.location.href = redirectionUrl;
-
-
+        console.log("Moving to dashboard");
+        router.push('/dashboard'); // ✅ updated redirect
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
-        alert("Sign-up failed: " + errorData.message);
+        alert("Login failed: " + errorData.message);
         console.error("Server Error:", errorData);
       }
     } catch (error) {
       console.error(error);
-        alert("An unexpected network error occurred during login. Check console for details.");
+      alert("An unexpected network error occurred during login. Check console for details.");
     }
-  }
+}
+
+
 
   return (
     <>
