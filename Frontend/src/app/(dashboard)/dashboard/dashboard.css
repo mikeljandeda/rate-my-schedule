@@ -27,6 +27,11 @@ body {
     width: 100%;
     box-shadow: var(--shadow);
     position: relative;
+
+    /* flex centering */
+    display: flex;
+    justify-content: center; /* horizontal center */
+    align-items: center;     /* vertical center */
 }
 
 /* --- Body Content (Sidebar and Main) --- */
@@ -347,6 +352,44 @@ body {
     .sidebar-inner {
         align-items: center;
     }
+}
+
+/* --- Greeting inside Blue Header --- */
+.header-greeting {
+    display: flex;
+    align-items: center; /* vertically center text and icon */
+    gap: 0.5rem;
+    color: black;
+}
+
+.wave-wrapper {
+    display: flex;           /* ensures proper flex alignment */
+    align-items: center;     /* vertical center with text */
+}
+
+
+.greeting-text {
+  font-size: 3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.wave-icon {
+    width: 50px;
+    height: 50px;
+    transform-origin: 70% 70%;
+    animation: wave 1.6s ease-in-out 1;
+}
+
+
+@keyframes wave {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(14deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+  60%, 100% { transform: rotate(0deg); }
 }
 
 

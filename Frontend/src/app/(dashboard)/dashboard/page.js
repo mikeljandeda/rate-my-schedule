@@ -46,7 +46,22 @@ export default function DashboardPage({ username = "Bob" }) { // this has a defa
   return (
     <main className="dashboard-container">
       {/* Blue Header */}
-      <div className="blue-header"></div>
+      <div className="blue-header">
+        <div className="header-greeting">
+          <h1 className="greeting-text">Hello {username}</h1>
+          <div className="wave-wrapper">
+            <Image
+              src="/assets/wave.svg"
+              alt="Waving hand"
+              width={34}
+              height={34}
+              className="wave-icon"
+            />
+          </div>
+        </div>
+      </div>
+
+
 
       <div className="dashboard-body">
         {/* Sidebar */}
