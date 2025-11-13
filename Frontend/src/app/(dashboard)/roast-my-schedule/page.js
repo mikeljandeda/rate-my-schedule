@@ -1,32 +1,123 @@
-
+"use client";
 import './roast-my-schedule.css';
+import { useState } from "react";
+
+import Comment from "./comment";
+import CommentForm from "./commentForm";
+import CommentList from './commentList';
+
+/* Function use to display all the comments */
+function CommentPage(){
+  return <CommentList />;
+}
+
 
 export default function RoastMySchedulePage() {
-  return (
 
+
+  const [query, setQuery] = useState("");
+
+
+  const [show, setShow] = useState(false);
+  const onShowClick = () => {
+    if(show == false){
+      setShow(true);
+    } else setShow(false);
+  };
+
+
+  return (
     <main className="roast-my-schedule-container">
 
-      <div className="post">
 
+      <div className="post">
         <form className="search-bar">
-            <input type="search" name="q" placeholder="Search For Schedule" className="search-input"/>
+          {/* <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon"/> */}
+
+
+          <input
+            type="search"
+            name="q"
+            placeholder="Search For Schedule"
+            className="search-input"
+
+
+            value={query}
+
+
+            /* hide the search icon when taking input */
+            onChange={(e) => setQuery(e.target.value)}
+          />
+
+
+          {query === "" && (
+            <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon"
+            />
+          )}
+
+
         </form>
 
-        <h1>
-            Here is the Post section!
-        </h1>
+
+        <h1>Here is the Post section!</h1>
+
+
+        {/* Icon container pinned inside this post (bottom-left) */}
+        <div className="icon-container" aria-hidden={false}>
+
+
+          <button
+            className="icon-button"
+            aria-label="book icon"
+            title="Book"
+            onClick={() => console.log('book clicked')}
+          >
+            <img src="/assets/book.svg" alt=""/>
+          </button>
+
+
+          <button className={`icon-button ${show ? "active" : ""}`} aria-label="comment post" title="Comment" onClick={onShowClick}>
+              <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
+          </button>
+
+        </div>
+        {show && <CommentPage></CommentPage>}
 
       </div>
 
 
-      <div class="post">
-        <h1>
-          Here is another post!
-        </h1>
+      <div className="post">
+        <h1>Here is another post!</h1>
+
+
+        <div className="icon-container">
+          <button className="icon-button" aria-label="Book">
+            <img src="/assets/book.svg" alt="" />
+          </button>
+
+
+          <button className="icon-button" aria-label="Comment">
+            <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
+          </button>
+        </div>
       </div>
 
 
+      <div className="lastpost">
+        <h1>Here is the last post!</h1>
 
+
+        <div className="icon-container">
+          <button className="icon-button" aria-label="Book">
+            <img src="/assets/book.svg" alt="" />
+          </button>
+
+
+          <button className="icon-button" aria-label="Comment">
+            <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
+          </button>
+        </div>
+      </div>
     </main>
   );
 }
