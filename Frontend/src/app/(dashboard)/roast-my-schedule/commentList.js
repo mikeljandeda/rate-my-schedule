@@ -7,7 +7,7 @@ export default function CommentList() {
   const [comments, setComments] = useState([]);
 
   const addComment = (newComment) => {
-    setComments([newComment, ...comments]); // newest on top
+    setComments((prev) => [newComment, ...prev]); // newest on top
   };
 
   return (

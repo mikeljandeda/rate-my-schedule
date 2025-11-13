@@ -220,3 +220,59 @@ main {
     --icon-size: 2rem;
   }
 }
+
+
+
+.comment-list-section {
+  margin-top: 1rem;
+  background-color: var(--commentbg);
+  padding: 1rem;
+  border-radius: 12px;
+  color: white;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.comment-form input,
+.comment-form textarea {
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.comment-form button {
+  align-self: flex-end;
+  background-color: #2858a2;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.comment-form button:hover {
+  background-color: #1f4a8a;
+}
+
+.comment {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.comment-header {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 0.25rem;
+}
+
+.comment-text {
+  margin: 0;
+}

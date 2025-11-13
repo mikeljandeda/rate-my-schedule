@@ -3,40 +3,59 @@ import { useState } from "react";
 
 export default function CommentForm( { onAddComment } ){
 
-    const [overall, setOverall] = useState('');
-    const [difficulty, setDifficulty] = useState('');
-    const [workload, setworkload] = useState('');
-    const [comment, setComment] = useState();
+    const [overall, setOverall] = useState("");
+    const [difficulty, setDifficulty] = useState("");
+    const [workload, setWorkload] = useState("");
+    const [comment, setComment] = useState("");
 
     const handleSubmit = (e) => {
 
         e.preventDefault();  
 
+        if (comment.trim() === "") return;
+
+
         const newComment = {
-            id: username,
-            overallRating,
-            difficultyRating,
-            workloadRating,
-            commentBody,
+            // id,
+            // overallRating,
+            // difficultyRating,
+            // workloadRating,
+            // commentBody,
+
+            id: Date.now(), // simple unique id
+            overall: overall === "" ? null : Number(overall),
+            difficulty: difficulty === "" ? null : Number(difficulty),
+            workload: workload === "" ? null : Number(workload),
+            comment: comment.trim(),
+            date: new Date().toLocaleString(),
         };
         onAddComment(newComment);
-        setOverall('');
-        setDifficulty('');
-        setworkload('');
-        setComment('');
+        setOverall("");
+        setDifficulty("");
+        setWorkload("");
+        setComment("");
     };
     
     return(
         <form className="comment-form" onSubmit={handleSubmit}>
-            <input type="number" placeholder="0" value={overallRating} onChange={(e) => setOverall(e.target.value)}/>
+            <label>
+                Overall Rating:
+                <input type="number" min="0" max="5" placeholder="Overall (0-5)" value={overall} onChange={(e) => setOverall(e.target.value)}/>
+            </label>
 
-            <input type="number" placeholder="0" value={difficultyRating} onChange={(e) => setDifficulty(e.target.value)}/>
+            <label>
+                Difficulty Rating:
+                <input type="number" min="0" max="5" placeholder="Difficulty (0-5)" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}/>
+            </label>
 
-            <input type="number" placeholder="0" value={workloadRating} onChange={(e) => setworkload(e.target.value)}/>
+            <label>
+                workload Rating:
+                <input type="number" min="0" max="5" placeholder="Workload (0-5)" value={workload} onChange={(e) => setWorkload(e.target.value)}/>
+            </label>
 
             <textarea
                 placeholder="Write your comment..."
-                value={commentBody}
+                value={comment}
                 onChange={(e) => setComment(e.target.value)}
             />
 

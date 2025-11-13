@@ -2,18 +2,13 @@
 import './roast-my-schedule.css';
 import { useState } from "react";
 
+import Comment from "./comment";
+import CommentForm from "./commentForm";
+import CommentList from './commentList';
 
-
-function MyComment(){
-
-
-  return(
-    <div className="comment-section">
-      <div>Comment 1</div>
-      <div>Comment 2</div>
-      <div>Comment 3</div>
-    </div>
-  );
+/* Function use to display all the comments */
+function CommentPage(){
+  return <CommentList />;
 }
 
 
@@ -56,10 +51,7 @@ export default function RoastMySchedulePage() {
 
 
           {query === "" && (
-            <img
-              src="/assets/search-svgrepo-com.svg"
-              alt="search icon"
-              className="search-icon"
+            <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon"
             />
           )}
 
@@ -88,17 +80,8 @@ export default function RoastMySchedulePage() {
               <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
           </button>
 
-
-          {/* <button
-            className="icon-button"
-            aria-label="comment post"
-            title="Comment"
-            onClick={MyComment}
-          >
-            <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
-          </button> */}
         </div>
-        {show && <MyComment></MyComment>}
+        {show && <CommentPage></CommentPage>}
 
       </div>
 
