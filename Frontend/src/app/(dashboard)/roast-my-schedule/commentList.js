@@ -1,0 +1,27 @@
+// CommentList.jsx
+import { useState } from "react";
+import Comment from "./comment";
+import CommentForm from "./commentForm";
+
+export default function CommentList() {
+  const [comments, setComments] = useState([]);
+
+  const addComment = (newComment) => {
+    setComments([newComment, ...comments]); // newest on top
+  };
+
+  return (
+    <div className="comment-list-section">
+      <h2>Comments</h2>
+      <CommentForm onAddComment={addComment} />
+
+      <div className="comments-container">
+        {comments.length === 0 ? (
+          <p className="no-comments">No comments yet.</p>
+        ) : (
+          comments.map((c) => <Comment key={c.id} comment={c} />)
+        )}
+      </div>
+    </div>
+  );
+}
