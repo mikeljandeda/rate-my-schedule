@@ -1,0 +1,88 @@
+-- User Table
+CREATE TABLE User (
+  user_email VARCHAR(255) NOT NULL PRIMARY KEY,
+  full_name VARCHAR(255) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  user_name VARCHAR(255),
+  account_type VARCHAR(255)
+);
+
+-- Admin Table
+CREATE TABLE Admin (
+  user_email VARCHAR(255) NOT NULL PRIMARY KEY,
+  FOREIGN KEY (user_email) REFERENCES User(user_email)
+);
+
+-- Client Table
+CREATE TABLE Client (
+  user_email VARCHAR(255) NOT NULL PRIMARY KEY,
+  FOREIGN KEY (user_email) REFERENCES User(user_email)
+);
+
+-- Friends Table
+CREATE TABLE Friends (
+  friends_id INT AUTO_INCREMENT PRIMARY KEY,
+  user1 VARCHAR(255) NOT NULL,
+  user2 VARCHAR(255) NOT NULL,
+  status VARCHAR(255),
+  FOREIGN KEY (user1) REFERENCES Client(user_email),
+  FOREIGN KEY (user2) REFERENCES Client(user_email)
+);
+
+-- Schedule Table
+CREATE TABLE Schedule (
+  schedule_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_email VARCHAR(255) NOT NULL,
+  FOREIGN KEY (user_email) REFERENCES Client(user_email)
+);
+
+-- Courses Table
+CREATE TABLE Courses (
+  course_id INT AUTO_INCREMENT PRIMARY KEY,
+  course_title VARCHAR(255),
+  course_code VARCHAR(255),
+  institutions VARCHAR(255),
+  section VARCHAR(255),
+  time VARCHAR(255),
+  year_semester VARCHAR(255)
+);
+
+-- Tutorials Table
+CREATE TABLE Tutorials (
+  tutorial_id INT AUTO_INCREMENT PRIMARY KEY,
+  time VARCHAR(255),
+  section VARCHAR(255),
+  course_id INT NOT NULL,
+  FOREIGN KEY (course_id) REFERENCES Courses(course_id)
+);
+
+-- Schedule_and_Courses Table (many-to-many)
+CREATE TABLE Schedule_and_Courses (
+  course_id INT NOT NULL,
+  schedule_id INT NOT NULL,
+  PRIMARY KEY (course_id, schedule_id),
+  FOREIGN KEY (course_id) REFERENCES Courses(course_id),
+  FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id)
+);
+
+-- Reviews Table
+CREATE TABLE Reviews (
+  reviews_id INT AUTO_INCREMENT PRIMARY KEY,
+  workload_ratings INT,
+  difficulty_ratings INT,
+  comments VARCHAR(255),
+  schedule_id INT,
+  user_email VARCHAR(255),
+  FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id),
+  FOREIGN KEY (user_email) REFERENCES Client(user_email)
+);
+
+-- Reviews_Control Table
+CREATE TABLE Reviews_Control (
+  admin_email VARCHAR(255) NOT NULL,
+  review_id INT NOT NULL,
+  action VARCHAR(255),
+  PRIMARY KEY (admin_email, review_id),
+  FOREIGN KEY (admin_email) REFERENCES Admin(user_email),
+  FOREIGN KEY (review_id) REFERENCES Reviews(reviews_id)
+);
