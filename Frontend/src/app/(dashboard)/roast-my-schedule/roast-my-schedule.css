@@ -1,56 +1,279 @@
+/* roast-my-schedule.css */
 
 
-main{
-    background-color: #EFF6FF;
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    font-size: 16px;
+/*Global variables*/
+
+
+:root{
+  /*These are the global variables; good for reusability*/
+  --bg: #EFF6FF; /* Set background color for the page */              
+  --post-bg: #fff;  /* Set background color for each post */
+  --icon-size: 2.2rem;  /* Set icon size */
+  --gutter: 16px; /* Space between the icon */
+  --commentbg: #497DBD;
 }
 
+
+main {
+  background-color: var(--bg);  /*set background color for the entire page*/
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-size: 16px;
+}
 
 
 .post{
-    min-height: 100vh; /* Takes 100% of the viewport height */
-    width: 70%; /* Example: Sets the width to 80% of its parent (body in this case) */
-    margin: 0 auto; /* Centers the section horizontally */
-    background-color: white; /* For visibility */
-    padding: 20px; /* Add some padding for content */
-    box-sizing: border-box; /* Include padding in the width calculation */
-    margin-bottom: 50px;
+  position: relative;             /* anchor for the absolute icon-container */
+  min-height: 60rem;              /* example height for demo; change as needed */
+  width: 70%;
+  margin: 0 auto 50px auto;       /* set the bottom margin for each post to be 50px apart */
+  background-color: var(--post-bg); /* set post background color */
+  padding: 20px;
+  box-sizing: border-box;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06); /* set box shadow to highlight the post */
+  overflow: hidden;               /* keep absolutely positioned children clipped */
 }
 
-/*
-    Search bar
-*/
-.search-bar {
-    display: flex;
-    margin: 0 auto;
-    justify-content: center;
-    border-radius: 20px;
-    overflow: hidden;
-    width: 50%;
+
+/*The last post at the bottom of the page; just remove the bottom margin*/
+.lastpost{
+    position: relative;             /* anchor for the absolute icon-container; allows absolutely positioned elements (like icons) to be placed inside this div using coordinates relative to it*/
+    min-height: 60rem;              /* example height for demo; change as needed */
+    width: 70%;                    
+    margin: 0 auto 0 auto;
+    background-color: var(--post-bg);
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+    overflow: hidden;               /* keep absolutely positioned children clipped */
 }
+
+
+/* Make headings not wrap into icon area */
+.post h1,
+.lastpost h1 {
+  margin: 0 0 1rem 0;
+  padding-right: 4rem;            /* leave some space so text doesn't collide with icons */
+  font-size: 1.5rem;
+}
+
+
+/* Icon container pinned bottom-left INSIDE each post */
+.icon-container {
+  position: absolute; /*fix the icon at the bottom left inside each post*/
+  bottom: var(--gutter);  /*set the bottom to be 16 px above the border*/
+  left: var(--gutter);    /*set the left to be 16px to the left of border*/
+  display: flex;  /*aligns icon horizontally*/
+  gap: 12px;  /*gap between 2 icons*/
+  align-items: center;
+  z-index: 5;                     /* sit above content */
+  background: rgba(255,255,255,0.0); /* transparent background (change if you want pill) */
+  /* If you want a pill behind icons, uncomment lines below:
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 4px 10px rgba(2,6,23,0.08);
+  */
+}
+
+
+/* Icon as accessible button */
+.icon-button {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;  /*show pointer when hover over*/
+  padding: 0;
+  line-height: 0;
+  transition: transform 140ms ease, filter 140ms ease;
+  border-radius: 6px;
+}
+
+
+/* Hover + focus */
+.icon-button:hover,
+.icon-button:focus {
+  /* transform: translateY(-3px); */
+  outline: none;
+  filter: brightness(0.95);
+}
+
+.icon-button.active {
+  background-color: var(--bg);
+  filter: brightness(1.2);
+  border-radius: 8px;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+}
+
+
+
+/* The img inside the button */
+.icon-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+
+/* Search bar (keeps your original styling) */
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 auto 1.25rem auto;
+  justify-content: center;
+  border-radius: 20px;
+  overflow: hidden;
+  width: 50%;
+  background-color: #E6EAEF;
+
+
+}
+
 
 .search-input {
-    flex-grow: 1;
-    border: none;
-    height: 2.3rem;
-    padding: 0.5rem 0.5rem;
-    padding-left: 3%;
-    font-size: 1rem;
-    outline: none;
-    background-color: #E6EAEF;
-    font-size: 1vw;
+  flex-grow: 1;
+  border: none;
+  height: 2.3rem;
+  padding: 0.5rem 0.5rem;
+  padding-left: 7%;
+  font-size: 1rem;
+  outline: none;
+  font-size: 1vw;
+  background-color: transparent; /* no need to repeat the same bg color */
+
+
 }
+
 
 .search-input::placeholder {
-    color: black;
-    text-align: center;
-    font-size: 1vw;
-    padding-left: 0%;
+  color: black;
+  text-align: center;
+  font-size: 1vw;
+  padding-left: 0%;
+}
+
+
+.search-icon{
+  position: absolute;
+  left: 10px;
+  width: 1.2rem;
+  height: 1.2rem;
+  pointer-events: none;        /* lets you click input even over icon */
+  opacity: 0.8;
 }
 
 
 
 
+.post .comment-section {
+  position: absolute;           /* position relative to .post (which is position: relative) */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* center exactly in the middle */
+  width: 80%;                   
+  height: 62%;
+  max-width: 720px;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background-color: var(--commentbg);
+  color: white;
+  z-index: 50;                  /* sit above icons/content */
+  box-shadow: 0 10px 30px rgba(2,6,23,0.18);
+}
+
+
+
+
+/* Responsive: smaller screens */
+@media (max-width: 900px) {
+  .post,
+  .lastpost {
+    width: 92%;
+    min-height: auto;
+    padding: 16px;
+  }
+
+
+  .post h1,
+  .lastpost h1 {
+    font-size: 1.25rem;
+    padding-right: 3rem;
+  }
+
+
+  .icon-container {
+    bottom: 12px;
+    left: 12px;
+    gap: 8px;
+  }
+
+
+  :root {
+    --icon-size: 2rem;
+  }
+}
+
+
+/*Comment Section*/
+
+.comment-list-section {
+  margin-top: 1rem;
+  background-color: var(--commentbg);
+  padding: 1rem;
+  border-radius: 12px;
+  color: white;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.comment-form input,
+.comment-form textarea {
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.comment-form button {
+  align-self: flex-end;
+  background-color: #2858a2;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.comment-form button:hover {
+  background-color: #1f4a8a;
+}
+
+.comment {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.comment-header {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 0.25rem;
+}
+
+.comment-text {
+  margin: 0;
+}
