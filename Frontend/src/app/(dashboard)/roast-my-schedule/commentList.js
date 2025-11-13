@@ -1,4 +1,3 @@
-// CommentList.jsx
 import { useState } from "react";
 import Comment from "./comment";
 import CommentForm from "./commentForm";
@@ -12,15 +11,15 @@ export default function CommentList() {
 
   return (
     <div className="comment-list-section">
-      <h2>Comments</h2>
-      <CommentForm onAddComment={addComment} />
+        <h1 id="comment-section-header">Roast My Schedule🔥</h1>
+        <CommentForm onAddComment={addComment} />
 
-      <div className="comments-container">
-        {comments.length === 0 ? (
-          <p className="no-comments">No comments yet.</p>
-        ) : (
-          comments.map((c) => <Comment key={c.id} comment={c} />)
-        )}
+        <div className="comments-container">
+            {comments.length === 0 ? (
+            <p className="no-comments">No comments yet.</p>
+            ) : (
+            comments.map((c) => <Comment key={c.id} comment={c} />)
+            )}
       </div>
     </div>
   );

@@ -49,12 +49,12 @@ export default function CommentForm( { onAddComment } ){
             </label>
 
             <label>
-                workload Rating:
+                Workload Rating:
                 <input type="number" min="0" max="5" placeholder="Workload (0-5)" value={workload} onChange={(e) => setWorkload(e.target.value)}/>
             </label>
 
             <textarea
-                placeholder="Write your comment..."
+                placeholder="Rate This Schedule..."
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
             />
@@ -65,4 +65,5 @@ export default function CommentForm( { onAddComment } ){
         </form>
     );
 }
+
 
