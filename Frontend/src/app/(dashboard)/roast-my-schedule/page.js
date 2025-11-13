@@ -81,7 +81,7 @@ export default function RoastMySchedulePage() {
           </button>
 
         </div>
-        {show && <CommentPage></CommentPage>}
+        {show && <CommentList></CommentList>}
 
       </div>
 
