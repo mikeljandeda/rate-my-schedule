@@ -6,7 +6,7 @@ import * as DB from "@/lib/db";
 import { signToken } from "@/lib/jwt"; // updated import
 
 export async function POST(req) {
-  const cookieStore = await cookies(); // ✅ await here
+  const cookieStore = await cookies(); // await here
   const csrfCookie = cookieStore.get?.("csrfToken")?.value || cookieStore["csrfToken"]?.value;
   const csrfHeader = req.headers.get("X-CSRFToken");
 
