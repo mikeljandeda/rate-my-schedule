@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import './login.css';
+import Image from "next/image";
 
 // export const metadata = {
 //   title: 'Login - Rate My Schedule',
@@ -70,7 +71,7 @@ export default function LoginPage() {
 
       if (response.ok) {
         console.log("Moving to dashboard");
-        router.push('/dashboard'); // ✅ updated redirect
+        router.push('/dashboard'); // updated redirect
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
         alert("Login failed: " + errorData.message);
@@ -89,7 +90,13 @@ export default function LoginPage() {
       {/* --- HEADER --- */}
       <header className="navbar">
         <div className="logo">
-          <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo" />
+          <Image
+            src="/assets/logo.png"
+            alt="Logo"
+            width={120}
+            height={60}
+            className="header-logo"
+          />
         </div>
         <nav className="nav-menu" id="nav-menu">
           <ul>

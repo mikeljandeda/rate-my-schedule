@@ -14,38 +14,51 @@ body {
   background: #ffffff;
 }
 
-/* Navbar */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2.5rem;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 8px 32px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  height: 75px;
+  box-sizing: border-box;
+
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 20;
 }
 
 .logo {
-  font-weight: 700;
-  font-size: 1.3rem;
-  color: #2d72d9;
+  width: 120px;
+  height: 60px;
+  position: relative;
 }
 
-#header-logo {
-  height: 60px; 
-  width: auto; 
-  margin: 0; 
-  display: block; 
+.header-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
-/* CHANGED selector from .navbar ul to .nav-menu ul, and added mobile specific styles */
+.nav-menu {
+  display: flex;
+  justify-content: flex-end; /* push links to the right */
+  align-items: center;
+  flex: 1;                   /* take remaining space */
+}
+
 .nav-menu ul {
   list-style: none;
   display: flex;
-  gap: 1.5rem;
+  gap: 24px;
+  margin: 0;                 /* reset any default ul margin */
+  padding: 0;                /* reset any default ul padding */
 }
+
 
 .navbar a {
   text-decoration: none;
