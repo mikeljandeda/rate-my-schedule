@@ -1,12 +1,53 @@
 "use client"; 
 
+import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 // Assuming your global CSS is imported here or in _app.js
 import './index.css' 
+import { useRouter } from 'next/navigation';
 
 import Image from "next/image";
 
 export default function LandingPage() {
+  const router = useRouter();
+  const [checked, setChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  // check for cookie
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/verify', { credentials: 'include' });
+
+        if (res.ok) {
+          setAuthenticated(true); // JWT is valid
+          
+
+
+        } else {
+          setAuthenticated(false);
+        }
+
+      } catch (err) {
+        console.error(err);
+        setAuthenticated(false);
+        const path = window.location.pathname;
+
+      } finally {
+        setChecked(true);
+      }
+    }
+
+    checkAuth();
+  }, [router]);
+
+  useEffect(() =>{
+    if (authenticated){
+      router.push('/dashboard')
+    }
+
+  }, [router, authenticated])
+
 
   // Function to close the menu (used by nav links)
   const closeMenu = (e) => {

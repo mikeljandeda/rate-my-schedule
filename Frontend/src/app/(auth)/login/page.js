@@ -17,6 +17,45 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+
+  const [checked, setChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  // check for cookie
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/verify', { credentials: 'include' });
+
+        if (res.ok) {
+          setAuthenticated(true); // JWT is valid
+          
+
+
+        } else {
+          setAuthenticated(false);
+        }
+
+      } catch (err) {
+        console.error(err);
+        setAuthenticated(false);
+        const path = window.location.pathname;
+
+      } finally {
+        setChecked(true);
+      }
+    }
+
+    checkAuth();
+  }, [router]);
+
+  useEffect(() =>{
+    if (authenticated){
+      router.push('/dashboard')
+    }
+
+  }, [router, authenticated])
+
   // Fetch CSRF token on page load
   useEffect(() => {
     async function fetchToken() {

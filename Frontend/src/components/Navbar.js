@@ -7,6 +7,7 @@ import Image from "next/image";
 import "./Navbar.css"; // Import CSS
 
 export default function Navbar() {
+  const router = useRouter();
   const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -65,7 +66,24 @@ export default function Navbar() {
         </button>
         {dropdownOpen && (
           <div className="dropdown">
-            <button onClick={() => alert("Sign out clicked!")}>Sign Out</button>
+            <button onClick={ async() => {
+
+              try {
+                const res = await fetch('/api/auth/logout', {
+                  method: 'POST',
+                });
+
+                if (res.ok) {
+                  // Optional: redirect to login page or homepage
+                  alert("logout Succesful! Redirecting to Index page")
+                  router.push('/');
+                } else {
+                  console.error('Logout failed');
+                }
+          } catch (err) {
+            console.error('Error logging out:', err);
+          }
+          }}>Sign Out</button>
           </div>
         )}
       </div>

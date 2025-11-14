@@ -116,6 +116,7 @@ async function createTables(connection) {
       comments VARCHAR(255),
       schedule_id INT,
       user_email VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
       FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
     );

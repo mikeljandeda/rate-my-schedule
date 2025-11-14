@@ -5,12 +5,14 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 
 // Import the CSS file (assumes signup.css is in the same directory or accessible)
 import './signup.css'; 
 
 export default function SignupPage() {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // State variable for the CSRF token
   const [csrfToken, setCsrfToken] = useState(null); 
@@ -21,6 +23,45 @@ export default function SignupPage() {
   // Refs to target the elements needed for the click-outside logic
   const navRef = useRef(null);
   const hamburgerRef = useRef(null);
+
+
+  const [checked, setChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  // check for cookie
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/verify', { credentials: 'include' });
+
+        if (res.ok) {
+          setAuthenticated(true); // JWT is valid
+          
+
+
+        } else {
+          setAuthenticated(false);
+        }
+
+      } catch (err) {
+        console.error(err);
+        setAuthenticated(false);
+        const path = window.location.pathname;
+
+      } finally {
+        setChecked(true);
+      }
+    }
+
+    checkAuth();
+  }, [router]);
+
+  useEffect(() =>{
+    if (authenticated){
+      router.push('/dashboard')
+    }
+
+  }, [router, authenticated])
 
   // Memoized functions for navigation
   const closeMenu = useCallback(() => {
