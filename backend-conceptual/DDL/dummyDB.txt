@@ -1,0 +1,42 @@
+INSERT INTO User (user_email, full_name, password, user_name, account_type) VALUES
+('admin@ucalgary.ca', 'System Admin', 'adminpass', 'admin1', 'admin'),
+('jane@ucalgary.ca', 'Jane Doe', 'janepass', 'jdoe', 'client'),
+('john@ucalgary.ca', 'John Smith', 'johnpass', 'jsmith', 'client');
+
+INSERT INTO Admin (user_email) VALUES
+('admin@ucalgary.ca');
+
+INSERT INTO Client (user_email) VALUES
+('jane@ucalgary.ca'),
+('john@ucalgary.ca');
+
+INSERT INTO Friends (user1, user2, status) VALUES
+('jane@ucalgary.ca', 'john@ucalgary.ca', 'accepted');
+
+INSERT INTO Schedule (user_email) VALUES
+('jane@ucalgary.ca'),
+('john@ucalgary.ca');
+
+INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
+('Intro to Computer Science', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-11:00', '2025 Winter'),
+('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'),
+('Data Structures', 'CPSC 319', 'UCalgary', 'L01', 'MWF 13:00-14:00', '2025 Winter');
+
+INSERT INTO Tutorials (time, section, course_id) VALUES
+('Friday 12:00-13:00', 'T01', 1),
+('Thursday 16:00-17:00', 'T02', 2),
+('Tuesday 11:00-12:00', 'T01', 3);
+
+INSERT INTO Schedule_and_Courses (course_id, schedule_id) VALUES
+(1, 1),
+(2, 1),
+(1, 2),
+(3, 2);
+
+INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email) VALUES
+(3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca'),
+(4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca');
+
+INSERT INTO Reviews_Control (admin_email, review_id, action) VALUES
+('admin@ucalgary.ca', 1, 'approved'),
+('admin@ucalgary.ca', 2, 'approved');
