@@ -7,81 +7,56 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-
 // Import the CSS file (assumes signup.css is in the same directory or accessible)
 import './signup.css'; 
 
 export default function SignupPage() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // State variable for the CSRF token
   const [csrfToken, setCsrfToken] = useState(null); 
-  
-  // 💡 NEW STATE: State for the username input value
   const [username, setUsername] = useState('');
-  
-  // Refs to target the elements needed for the click-outside logic
   const navRef = useRef(null);
   const hamburgerRef = useRef(null);
-
-
   const [checked, setChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
 
-  // check for cookie
+  // Check for cookie / authentication
   useEffect(() => {
     async function checkAuth() {
       try {
         const res = await fetch('/api/auth/verify', { credentials: 'include' });
-
         if (res.ok) {
-          setAuthenticated(true); // JWT is valid
-          
-
-
+          setAuthenticated(true);
         } else {
           setAuthenticated(false);
         }
-
       } catch (err) {
         console.error(err);
         setAuthenticated(false);
-        const path = window.location.pathname;
-
       } finally {
         setChecked(true);
       }
     }
-
     checkAuth();
   }, [router]);
 
-  useEffect(() =>{
+  useEffect(() => {
     if (authenticated){
       router.push('/dashboard')
     }
+  }, [router, authenticated]);
 
-  }, [router, authenticated])
-
-  // Memoized functions for navigation
-  const closeMenu = useCallback(() => {
-    setIsMenuOpen(false);
-  }, []);
-
+  // Hamburger / navigation handlers
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
   const handleHamburgerClick = (e) => {
-    e.stopPropagation(); 
-    setIsMenuOpen(prev => !prev); 
+    e.stopPropagation();
+    setIsMenuOpen(prev => !prev);
   };
+  const handleNavLinkClick = () => closeMenu();
 
-  const handleNavLinkClick = () => {
-    closeMenu();
-  };
-
-
-  // useEffect Hook for "click outside" logic
+  // Click outside nav to close
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Check if menu is open and click is outside both nav and hamburger
       if (
         isMenuOpen &&
         navRef.current && 
@@ -92,121 +67,80 @@ export default function SignupPage() {
         closeMenu();
       }
     };
-
     document.addEventListener('click', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('click', handleClickOutside);
-    };
+    return () => document.removeEventListener('click', handleClickOutside);
   }, [isMenuOpen, closeMenu]);
 
-
-  // 1. useEffect for CSRF Token Initialization (Runs once on mount)
-// 1. Frontend fetches the token on load.
-useEffect(() => {
-  async function fetchToken() {
-    try {
-      const res = await fetch("/api/auth/csrf", {
-        credentials: "include",
-      });
-      const data = await res.json();
-      setCsrfToken(data.csrfToken);
-      console.log("✅ CSRF token fetched successfully:", data.csrfToken);
-    } catch (error) {
-      console.error("❌ Failed to fetch CSRF token:", error);
+  // CSRF token fetch
+  useEffect(() => {
+    async function fetchToken() {
+      try {
+        const res = await fetch("/api/auth/csrf", { credentials: "include" });
+        const data = await res.json();
+        setCsrfToken(data.csrfToken);
+        console.log("✅ CSRF token fetched successfully:", data.csrfToken);
+      } catch (error) {
+        console.error("❌ Failed to fetch CSRF token:", error);
+      }
     }
-  }
+    fetchToken();
+  }, []);
 
-  fetchToken();
-}, []);
-    
-  // 💡 NEW HANDLER: Function to update username and prevent spaces
+  // Username input handler
   const handleUsernameInputChange = (e) => {
-    const inputValue = e.target.value;
-    
-    // Replace all whitespace characters (/\s/g) with an empty string ('')
-    const noSpacesValue = inputValue.replace(/\s/g, '');
-    
+    const noSpacesValue = e.target.value.replace(/\s/g, '');
     setUsername(noSpacesValue);
   };
 
-
-  // Handle form submission (prevents default HTML form submit)
+  // Form submission
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    console.log('Signup form submission initiated...');
-    
-    // Check if token is loaded
     if (!csrfToken) {
-        console.error("❌ CSRF token is not available yet. Cannot submit.");
-        alert("Cannot submit: Security token is missing. Please try again.");
-        return;
+      alert("Cannot submit: Security token is missing. Please try again.");
+      return;
     }
-    
-    const url = "/api/auth/signup";
-    console.log("Using CSRF Token:", csrfToken); // Log the token from state
 
     const form = e.currentTarget;
     const formDataRaw = new FormData(form);
-
-    // Convert FormData to a structured JavaScript object
     const signupData = {};
-    for (const [key, value] of formDataRaw.entries()) {
-      signupData[key] = value;
-    }
+    for (const [key, value] of formDataRaw.entries()) signupData[key] = value;
 
-    // Prepare final payload
-    const formData = {
-        fullname: signupData.fullname,
-        email: signupData.email,
-        password: signupData.password,
-        // 💡 CHANGE: Use the controlled state variable for username
-        username: username 
-    };
-    
-    // Small validation check to ensure state reflects a valid username (no spaces)
     if (username.includes(' ') || username === '') {
-        alert("Username cannot be empty or contain spaces.");
-        return;
+      alert("Username cannot be empty or contain spaces.");
+      return;
     }
 
+    const formData = {
+      fullname: signupData.fullname,
+      email: signupData.email,
+      password: signupData.password,
+      username
+    };
 
     try {
-        // Send data using Fetch API
-        const response = await fetch(url, {
-            method: 'POST',
-            // ⭐ FIX 2: Add credentials: 'include' to ensure the 'csrftoken' cookie is sent
-            credentials: 'include', 
-            headers: {
-                'Content-Type': 'application/json',
-                // Use the state variable for the token
-                'X-CSRFToken': csrfToken 
-            },
-            body: JSON.stringify(formData)
-        });
+      const response = await fetch("/api/auth/signup", {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify(formData)
+      });
 
-        // Handle response
-        if (response.ok) {
-            const result = await response.json();
-            alert("Sign-up Successful! " + result.message + " Redirecting to login page.");
-            // Optionally redirect the user here
-            const redirectionUrl = "/login"
-            window.location.href = redirectionUrl;
-
-        } else {
-            const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
-            alert("Sign-up failed: " + errorData.message);
-            console.error("Server Error:", errorData);
-        }
+      if (response.ok) {
+        const result = await response.json();
+        alert("Sign-up Successful! " + result.message + " Redirecting to login page.");
+        window.location.href = "/login";
+      } else {
+        const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
+        alert("Sign-up failed: " + errorData.message);
+      }
     } catch (error) {
-        console.error('Network or Submission Error:', error);
-        alert("An unexpected network error occurred during sign-up. Check console for details.");
+      console.error(error);
+      alert("An unexpected network error occurred during sign-up. Check console for details.");
     }
   };
 
-
   return (
-    <>
+    <div className="signup-page">
       {/* --- HEADER (Navbar) --- */}
       <header className={`navbar`}>
         <div className={`logo`}>
@@ -241,6 +175,7 @@ useEffect(() => {
           <span></span>
         </div>
       </header>
+
       {/* --- Two-Panel Signup Section --- */}
       <section className={`signup-wrapper`}>
         <div className={`left-panel`}>
@@ -251,6 +186,7 @@ useEffect(() => {
             </p>
           </div>
         </div>
+
         {/* Right Panel (Signup Form) */}
         <div className={`right-panel`}>
           <div className={`signup-card`}>
@@ -265,21 +201,17 @@ useEffect(() => {
 
               <div className={`form-group`}>
                 <label htmlFor="username">Username</label>
-                {/* 💡 CHANGES HERE: Use value and onChange to filter spaces */}
                 <input 
-                    type="text" 
-                    id="username" 
-                    name="username" 
-                    placeholder="Your Mighty Username" 
-                    required 
-                    value={username} 
-                    onChange={handleUsernameInputChange}
-                    // Keep pattern for client-side validation as a fallback, 
-                    // but the JS handler is the main guard.
-                    pattern="\S*"
+                  type="text" 
+                  id="username" 
+                  name="username" 
+                  placeholder="Your Mighty Username" 
+                  required 
+                  value={username} 
+                  onChange={handleUsernameInputChange}
+                  pattern="\S*"
                 />
               </div>
-
 
               <div className={`form-group`}>
                 <label htmlFor="email">University Email</label>
@@ -300,10 +232,11 @@ useEffect(() => {
           </div>
         </div>
       </section>
+
       {/* --- Footer --- */}
       <footer>
         <p>© 2025 Rate My Schedule — University of Calgary SENG 513 Project</p>
       </footer>
-    </>
+    </div>
   );
 }

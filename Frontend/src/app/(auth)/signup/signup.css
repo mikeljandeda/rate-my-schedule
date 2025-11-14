@@ -1,12 +1,12 @@
 /* Reset & Base */
-* {
+.signup-page * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: "Inter", sans-serif;
 }
 
-body {
+.signup-page body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -15,51 +15,64 @@ body {
 }
 
 /* Navbar (unchanged) */
-.navbar {
+.signup-page .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2.5rem;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 8px 32px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  height: 75px;
+  box-sizing: border-box;
+
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 20;
 }
 
-.logo {
-  font-weight: 700;
-  font-size: 1.3rem;
-  color: #2d72d9;
+.signup-page .logo {
+  width: 120px;
+  height: 60px;
+  position: relative;
 }
 
-#header-logo {
-  height: 60px; 
-  width: auto; 
-  margin: 0; 
-  display: block; 
+.signup-page #header-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
+.signup-page .nav-menu {
+  display: flex;
+  justify-content: flex-end; /* push links to the right */
+  align-items: center;
+  flex: 1;                   /* take remaining space */
+}
 
-.nav-menu ul {
+.signup-page .nav-menu ul {
   list-style: none;
   display: flex;
-  gap: 1.5rem;
+  gap: 24px;
+  margin: 0;                 /* reset any default ul margin */
+  padding: 0;                /* reset any default ul padding */
 }
 
-.nav-menu a {
+.signup-page .nav-menu a {
   text-decoration: none;
   color: #333;
   font-weight: 500;
   transition: color 0.2s ease;
 }
 
-.nav-menu a:hover {
+.signup-page .nav-menu a:hover {
   color: #2d72d9;
 }
 
 /* HAMBURGER MENU (unchanged) */
-.hamburger {
+.signup-page .hamburger {
   display: none;
   flex-direction: column;
   justify-content: space-between;
@@ -68,7 +81,7 @@ body {
   cursor: pointer;
 }
 
-.hamburger span {
+.signup-page .hamburger span {
   display: block;
   width: 100%;
   height: 3px;
@@ -77,19 +90,19 @@ body {
   transition: all 0.3s ease;
 }
 
-.hamburger.active span:nth-child(1) {
+.signup-page .hamburger.active span:nth-child(1) {
   transform: rotate(45deg) translateY(8px);
 }
-.hamburger.active span:nth-child(2) {
+.signup-page .hamburger.active span:nth-child(2) {
   opacity: 0;
 }
-.hamburger.active span:nth-child(3) {
+.signup-page .hamburger.active span:nth-child(3) {
   transform: rotate(-45deg) translateY(-8px);
 }
 
 /* MOBILE NAV (unchanged) */
 @media (max-width: 900px) {
-  .nav-menu {
+  .signup-page .nav-menu {
     position: fixed;
     top: -20vh; 
     left: 0; 
@@ -105,31 +118,31 @@ body {
     z-index: 999;
   }
 
-  .nav-menu.active {
+  .signup-page .nav-menu.active {
     top: 0;
   }
 
-  .nav-menu ul {
+  .signup-page .nav-menu ul {
     flex-direction: column;
     gap: 1.8rem;
     padding-top: 2rem; 
   }
 
-  .hamburger {
+  .signup-page .hamburger {
     display: flex;
     z-index: 1000; 
   }
 }
 
-/* Two-Panel Layout (unchanged) */
-.signup-wrapper {
+/* Two-Panel Layout */
+.signup-page .signup-wrapper {
   display: flex;
   flex: 1;
   min-height: calc(100vh - 70px);
 }
 
-/* Left Panel (unchanged) */
-.left-panel {
+/* Left Panel */
+.signup-page .left-panel {
   flex: 1;
   background: linear-gradient(145deg, #eaf2ff, #dce9ff);
   display: flex;
@@ -140,13 +153,12 @@ body {
   position: relative;
 }
 
-.left-content {
+.signup-page .left-content {
   max-width: 420px;
 }
 
 /* --- H1 FIX (Fluid Shrinking, No Wrap on Desktop) --- */
-.left-content h1 {
-  /* This is kept nowrap as per your first request for the H1 */
+.signup-page .left-content h1 {
   font-size: clamp(1.8rem, 2.5vw, 2.4rem); 
   font-weight: 700;
   color: #2d72d9;
@@ -156,17 +168,15 @@ body {
 }
 
 /* 💥 P TAG FIX (Fluid Shrinking, Normal Wrapping) 💥 */
-.left-content p {
-  /* Scales font size between 0.9rem (min) and 1.05rem (max) */
+.signup-page .left-content p {
   font-size: clamp(0.9rem, 1.2vw, 1.05rem); 
   color: #333;
   margin-bottom: 2rem;
   line-height: 1.6;
-  /* 🛑 Removed white-space: nowrap; to allow normal wrapping */
 }
-/* ----------------------------------------------------- */
 
-.left-content img {
+/* Left Panel Image */
+.signup-page .left-content img {
   width: 100%;
   max-width: 300px;
   opacity: 0.9;
@@ -174,8 +184,8 @@ body {
   display: block;
 }
 
-/* Right Panel (unchanged) */
-.right-panel {
+/* Right Panel */
+.signup-page .right-panel {
   flex: 1;
   display: flex;
   justify-content: center;
@@ -184,8 +194,8 @@ body {
   padding: 3rem 2rem;
 }
 
-/* Signup Card (unchanged) */
-.signup-card {
+/* Signup Card */
+.signup-page .signup-card {
   background: rgba(255, 255, 255, 0.95);
   border-radius: 20px;
   box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
@@ -207,38 +217,38 @@ body {
   }
 }
 
-.signup-card h2 {
+.signup-page .signup-card h2 {
   color: #2d72d9;
   font-size: 1.9rem;
   margin-bottom: 0.5rem;
 }
 
-.subtitle {
+.signup-page .subtitle {
   color: #555;
   font-size: 1rem;
   margin-bottom: 2rem;
   line-height: 1.4;
 }
 
-/* Form (unchanged) */
-.signup-form {
+/* Form */
+.signup-page .signup-form {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
 }
 
-.form-group {
+.signup-page .form-group {
   text-align: left;
 }
 
-.form-group label {
+.signup-page .form-group label {
   display: block;
   font-weight: 600;
   color: #333;
   margin-bottom: 0.4rem;
 }
 
-.form-group input {
+.signup-page .form-group input {
   width: 100%;
   padding: 0.9rem 1rem;
   border-radius: 12px;
@@ -248,15 +258,15 @@ body {
   transition: all 0.25s ease;
 }
 
-.form-group input:focus {
+.signup-page .form-group input:focus {
   border-color: #2d72d9;
   background: #fff;
   box-shadow: 0 0 0 4px rgba(45, 114, 217, 0.1);
   outline: none;
 }
 
-/* Button (unchanged) */
-.btn-primary {
+/* Button */
+.signup-page .btn-primary {
   margin-top: 0.5rem;
   background: linear-gradient(135deg, #2d72d9, #3b82f6);
   color: white;
@@ -270,30 +280,30 @@ body {
   box-shadow: 0 6px 18px rgba(45, 114, 217, 0.25);
 }
 
-.btn-primary:hover {
+.signup-page .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(45, 114, 217, 0.35);
 }
 
-/* Redirect (unchanged) */
-.redirect {
+/* Redirect */
+.signup-page .redirect {
   font-size: 0.95rem;
   margin-top: 1rem;
   color: #555;
 }
 
-.redirect a {
+.signup-page .redirect a {
   color: #2d72d9;
   font-weight: 600;
   text-decoration: none;
 }
 
-.redirect a:hover {
+.signup-page .redirect a:hover {
   text-decoration: underline;
 }
 
-/* Footer (unchanged) */
-footer {
+/* Footer */
+.signup-page footer {
   text-align: center;
   padding: 1rem;
   background: #2d72d9;
@@ -303,44 +313,43 @@ footer {
 
 /* Responsive Design */
 @media (max-width: 900px) {
-  .signup-wrapper {
+  .signup-page .signup-wrapper {
     flex-direction: column;
   }
 
-  .left-panel {
+  .signup-page .left-panel {
     padding: 2.5rem 1.5rem;
   }
 
-  /* Reset H1 and P for mobile view */
-  .left-content h1 {
+  .signup-page .left-content h1 {
     font-size: 2rem;
     white-space: normal; 
   }
-  
-  .left-content p {
-    font-size: 1.05rem; /* Revert to original fixed size */
+
+  .signup-page .left-content p {
+    font-size: 1.05rem; 
     white-space: normal;
   }
 
-  .right-panel {
+  .signup-page .right-panel {
     padding: 2.5rem 1.5rem;
   }
 }
 
 @media (max-width: 500px) {
-  .signup-card {
+  .signup-page .signup-card {
     padding: 2rem 1.2rem;
   }
 
-  .signup-card h2 {
+  .signup-page .signup-card h2 {
     font-size: 1.6rem;
   }
 
-  .btn-primary {
+  .signup-page .btn-primary {
     font-size: 0.95rem;
   }
 
-  .form-group input {
+  .signup-page .form-group input {
     padding: 0.85rem;
   }
 }
