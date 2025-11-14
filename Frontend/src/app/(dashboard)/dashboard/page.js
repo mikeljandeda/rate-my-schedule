@@ -61,8 +61,6 @@ export default function DashboardPage({ username = "Bob" }) { // this has a defa
         </div>
       </div>
 
-
-
       <div className="dashboard-body">
         {/* Sidebar */}
         <aside className="sidebar">
@@ -100,7 +98,9 @@ export default function DashboardPage({ username = "Bob" }) { // this has a defa
                 className={`tab-button ${activeTab === tab.key ? "active" : ""}`}
                 onClick={() => setActiveTab(tab.key)}
               >
-                <Image src={tab.icon} alt={tab.label} width={20} height={20} />
+                <div className="icon-wrapper">
+                  <Image src={tab.icon} alt={tab.label} width={20} height={20} />
+                </div>
                 {tab.label}
               </button>
             ))}
@@ -134,8 +134,10 @@ export default function DashboardPage({ username = "Bob" }) { // this has a defa
                   <button className="add-friend-btn">Add</button>
                 </div>
 
-                {/* Divider */}
-                <hr className="friends-divider" />
+                {/* Divider wrapped for stable layout */}
+                <div className="friends-divider-wrapper">
+                  <hr className="friends-divider" />
+                </div>
 
                 {/* Friends List */}
                 <div className="friends-list">
@@ -179,6 +181,7 @@ export default function DashboardPage({ username = "Bob" }) { // this has a defa
     </main>
   );
 }
+
 
 
 
