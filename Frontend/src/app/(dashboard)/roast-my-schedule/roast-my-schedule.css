@@ -280,7 +280,6 @@ main {
 
 
 
-
 /* Comment section container */
 .comment-list-section {
   width: 100%;
@@ -293,14 +292,18 @@ main {
   box-sizing: border-box;
   box-shadow: 0 8px 30px rgba(2,6,23,0.12);
   border: 1px solid rgba(255,255,255,0.15);
+  display: flex;
+  flex-direction: column;
+  height: 777px;  
 }
 
 /* header title */
-.comment-list-section > h2 {
+.comment-list-section > h1 {
   text-align: center;
   margin: 6px 0 14px;
   font-size: 1.35rem;
   font-weight: 700;
+  color: white;
 }
 
 /* individual comment card */
@@ -406,10 +409,35 @@ main {
   cursor: pointer;
 }
 
+
+.comments-scroll-area {
+  /* allow this area to take remaining space and scroll when content overflows */
+  flex: 1 1 auto;          /* grow/shrink; take available vertical space */
+  overflow-y: auto;        /* vertical scrollbar when needed */
+  padding-right: 8px;      /* prevents content from hiding under scrollbar */
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+/* optional: smoother scrolling on supported browsers */
+.comments-scroll-area {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable both-edges; /* avoids layout shift when scrollbar appears */
+}
+
+/* optional: custom scrollbar for WebKit browsers (Chrome/Safari) */
+.comments-scroll-area::-webkit-scrollbar { width: 10px; }
+.comments-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 /* small responsive adjustments */
 @media (max-width: 760px) {
   .comment-ratings { display: none; } /* hide badges on small screens */
-  .comment-list-section { padding: 14px; }
+  .comment-list-section { height:420px; padding: 14px; }
   .comment-card { padding: 12px; }
   .comment-cta { width: 100%; }
 }

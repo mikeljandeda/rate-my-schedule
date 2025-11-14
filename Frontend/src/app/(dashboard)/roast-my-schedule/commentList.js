@@ -33,9 +33,9 @@ export default function CommentList() {
   };
 
   return (
-    <section className="comment-list-section">
+    <section>
       <div className="comment-list-section">
-        <h2 id="comment-section-header">Roast My Schedule🔥</h2>
+        <h1>Roast My Schedule🔥</h1>
 
         {/* Calling component CommentForm to display input for adding in new comment */}
         <CommentForm onAddComment={addComment} />
@@ -49,13 +49,18 @@ export default function CommentList() {
         </div> */}
 
         {/* Dynamically generate all the comments from the list */}
-        <div>
-          {comments.map((c, idx) => (
+        <div className="comments-scroll-area">
+
+          {comments.length === 0 ? (
+            <p>No comment yet.</p>
+          ) : (
+            comments.map((c, idx) => (
             <div key={c.id}>
               <Comment comment={c} />
               {idx !== comments.length - 1 && <div className="comment-divider" />}
             </div>
-          ))}
+          )))}
+
         </div>
 
       </div>
