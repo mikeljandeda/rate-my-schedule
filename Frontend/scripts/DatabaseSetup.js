@@ -117,6 +117,7 @@ async function createTables(connection) {
       schedule_id INT,
       user_email VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      report_flag BOOLEAN DEFAULT FALSE,  
       FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
       FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
     );
