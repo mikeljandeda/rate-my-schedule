@@ -2,9 +2,8 @@
 import './roast-my-schedule.css';
 import { useState } from "react";
 
-import Comment from "./comment";
-import CommentForm from "./commentForm";
 import CommentList from './commentList';
+
 
 /* Function use to display all the comments */
 function CommentPage(){
