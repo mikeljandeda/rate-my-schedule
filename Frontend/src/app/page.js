@@ -1,10 +1,12 @@
-'use client'; 
+"use client"; 
 
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 // Assuming your global CSS is imported here or in _app.js
 import './index.css' 
 import { useRouter } from 'next/navigation';
+
+import Image from "next/image";
 
 export default function LandingPage() {
   const router = useRouter();
@@ -69,7 +71,13 @@ export default function LandingPage() {
       <header className="navbar">
         <div className="logo">
           {/* Note: In a production app, replace raw <img> with Next's <Image> for optimization */}
-          <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo" />
+          <Image
+            src="/assets/logo.png"
+            alt="Logo"
+            width={120}
+            height={60}
+            className="header-logo"
+          />
         </div>
 
         <nav className="nav-menu" id="nav-menu">

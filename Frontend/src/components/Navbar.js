@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouter } from 'next/navigation';
+import Image from "next/image";
 import "./Navbar.css"; // Import CSS
 
 export default function Navbar() {
@@ -26,7 +28,15 @@ export default function Navbar() {
     <header className="navbar">
       {/* Left: Logo */}
       <div className="logo">
-        <img src="/assets/logo.png" alt="Logo" />
+        <div className="logo-wrapper">
+          <Image
+            src="/assets/logo.png"
+            alt="Logo"
+            width={120}
+            height={60}
+            className="logo-img"
+          />
+        </div>
       </div>
 
       {/* Center: Links */}
@@ -45,7 +55,15 @@ export default function Navbar() {
       {/* Right: User icon + dropdown */}
       <div className="user-menu" ref={dropdownRef}>
         <button className="user-icon" onClick={() => setDropdownOpen(!dropdownOpen)}>
-          <img src="/assets/user.svg" alt="User" />
+          <div className="user-wrapper">
+            <Image
+              src="/assets/user.svg"
+              alt="User"
+              width={40}
+              height={40}
+              className="user-img"
+            />
+          </div>
         </button>
         {dropdownOpen && (
           <div className="dropdown">
@@ -73,4 +91,5 @@ export default function Navbar() {
     </header>
   );
 }
+
 

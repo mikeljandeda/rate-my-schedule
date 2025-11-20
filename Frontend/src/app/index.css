@@ -15,44 +15,53 @@ body {
 /* === Navbar === */
 .navbar {
   display: flex;
-  /* Use space-between to push logo, menu (centered), and auth links to their spots */
-  justify-content: space-between; 
+  justify-content: space-between;
   align-items: center;
-  padding: 1.2rem 3rem;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 8px 32px; 
+  background-color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  height: 75px;
+  box-sizing: border-box;
+
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 20;
 }
 
 .logo {
-  font-weight: 700;
-  font-size: 1.3rem;
-  color: #2d72d9;
+  width: 120px;
+  height: 60px;
+  position: relative;
 }
 
-#header-logo {
-  height: 70px; 
-  width: auto; 
-  margin: 0; 
-  display: block; 
+.header-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
-/* Centering the Navigation Menu on Desktop */
+
 .nav-menu {
-    /* Allows the nav menu to take up available space */
-    flex-grow: 1; 
     display: flex;
-    /* Centers the actual <ul> within the expanded .nav-menu block */
-    justify-content: center; 
+    justify-content: center; /* center the links */
+    align-items: center;
+    flex-grow: 0; /* no stretching */
 }
+
 
 .nav-menu ul {
-  list-style: none;
-  display: flex;
-  gap: 2rem;
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
+
 
 .nav-menu a {
   text-decoration: none;

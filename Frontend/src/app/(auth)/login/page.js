@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import './login.css';
+import Image from "next/image";
 
 // export const metadata = {
 //   title: 'Login - Rate My Schedule',
@@ -16,7 +17,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-
   const [checked, setChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
 
@@ -28,9 +28,6 @@ export default function LoginPage() {
 
         if (res.ok) {
           setAuthenticated(true); // JWT is valid
-          
-
-
         } else {
           setAuthenticated(false);
         }
@@ -39,7 +36,6 @@ export default function LoginPage() {
         console.error(err);
         setAuthenticated(false);
         const path = window.location.pathname;
-
       } finally {
         setChecked(true);
       }
@@ -48,12 +44,11 @@ export default function LoginPage() {
     checkAuth();
   }, [router]);
 
-  useEffect(() =>{
+  useEffect(() => {
     if (authenticated){
-      router.push('/dashboard')
+      router.push('/dashboard');
     }
-
-  }, [router, authenticated])
+  }, [router, authenticated]);
 
   // Fetch CSRF token on page load
   useEffect(() => {
@@ -78,9 +73,9 @@ export default function LoginPage() {
     console.log('Login form submission initiated...');
     
     if (!csrfToken) {
-        console.error("❌ CSRF token is not available yet. Cannot submit.");
-        alert("Cannot submit: Security token is missing. Please try again.");
-        return;
+      console.error("❌ CSRF token is not available yet. Cannot submit.");
+      alert("Cannot submit: Security token is missing. Please try again.");
+      return;
     }
     
     const form = e.currentTarget;
@@ -92,8 +87,8 @@ export default function LoginPage() {
     }
 
     const formData = {
-        email: loginData.email,
-        password: loginData.password,
+      email: loginData.email,
+      password: loginData.password,
     };
 
     try {
@@ -109,7 +104,7 @@ export default function LoginPage() {
 
       if (response.ok) {
         console.log("Moving to dashboard");
-        router.push('/dashboard'); // ✅ updated redirect
+        router.push('/dashboard');
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
         alert("Login failed: " + errorData.message);
@@ -119,16 +114,20 @@ export default function LoginPage() {
       console.error(error);
       alert("An unexpected network error occurred during login. Check console for details.");
     }
-}
-
-
+  }
 
   return (
-    <>
+    <div className="login-page">
       {/* --- HEADER --- */}
       <header className="navbar">
         <div className="logo">
-          <img src="assets/logo.png" alt="Rate My Schedule Logo" id="header-logo" />
+          <Image
+            src="/assets/logo.png"
+            alt="Logo"
+            width={120}
+            height={60}
+            className="header-logo"
+          />
         </div>
         <nav className="nav-menu" id="nav-menu">
           <ul>
@@ -238,6 +237,7 @@ export default function LoginPage() {
           `,
         }}
       />
-    </>
+    </div>
   );
 }
+
