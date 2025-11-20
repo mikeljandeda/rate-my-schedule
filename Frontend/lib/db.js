@@ -115,3 +115,58 @@ export async function getUsernameByEmail(email) {
     return null;
   }
 }
+
+/**
+ * Searches the User table for usernames matching a given keyword.
+ * The search is case-insensitive and checks if the keyword is present anywhere
+ * in the username (e.g., 'taco' matches 'tacocat', 'mytaco', and 'taco_bell').
+ *
+ * @param {string} searchKeyword The string to search for in usernames.
+ * @returns {Promise<Array<Object>>} A promise that resolves to an array of user objects.
+ */
+export async function searchUsersByUsername(searchKeyword) {
+  if (!searchKeyword || searchKeyword.trim() === '') {
+    return []; // Return empty array if the keyword is empty
+  }
+
+
+  // 1. Prepare the search term for LIKE operator
+  //    - .trim() removes leading/trailing spaces.
+  //    - We wrap it in % to match the keyword anywhere in the username.
+  //    - It is crucial to use db.escape() or a prepared statement to prevent SQL injection.
+  const searchTerm = `%${searchKeyword.trim()}%`;
+
+  // 2. Define the SQL query
+  //    - We search in the 'User' table.
+  //    - We use `LOWER(user_name)` to make the search case-insensitive.
+
+  const sql = `
+    SELECT
+        user_email,
+        user_name
+
+    FROM
+        User
+    WHERE
+        user_name LIKE ? AND account_type = 'client'
+    ORDER BY
+        user_name ASC;
+  `;
+
+  try {
+    // 3. Execute the query using a prepared statement (safer and cleaner)
+    //    The 'searchTerm' variable is automatically escaped and inserted by mysql2/promise.
+    //const [rows] = await db.query(sql, [searchTerm]);
+
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(sql, [searchTerm]);
+    connection.release()
+    // The query returns rows which are the matching users
+    //console.log(rows);    // just to test the output
+    return rows;
+  } catch (error) {
+    console.error('Error searching for users by username:', error);
+    // Depending on your application, you might re-throw the error or return an empty array
+    throw new Error('Database search failed.');
+  }
+}
