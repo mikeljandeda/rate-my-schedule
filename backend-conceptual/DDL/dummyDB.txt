@@ -1,0 +1,68 @@
+INSERT INTO User (user_email, full_name, password, user_name, account_type)
+VALUES 
+'admin1@ucalgary.ca', 'System Admin', hashed("adminpass"), 'admin1', 'admin',
+'jane@ucalgary.ca', 'Jane Doe', hashed("janepass"), 'jdoe', 'client',
+'john@ucalgary.ca', 'John Smith', hashed("johnpass"), 'jsmith', 'client',
+'jack@ucalgary.ca', 'Jack Black', hashed("jackpass"), 'jblack', 'client',
+
+INSERT INTO Admin (user_email) VALUES
+('admin@ucalgary.ca');
+
+INSERT INTO Client (user_email) VALUES
+('jane@ucalgary.ca'),
+('john@ucalgary.ca'),
+('jack@ucalgary.ca');
+
+INSERT INTO Friends (user1, user2, status) VALUES
+('jane@ucalgary.ca', 'john@ucalgary.ca', 'accepted'),
+('jack@ucalgary.ca', 'john@ucalgary.ca', 'accepted');
+
+INSERT INTO Schedule (user_email) VALUES
+('jane@ucalgary.ca'),
+('john@ucalgary.ca'),
+('jack@ucalgary.ca'),
+
+INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
+('Intro to Computer Science 1', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'),
+('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'),
+('Data Structures', 'CPSC 331', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15', '2025 Winter'),
+('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
+('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter'),
+('Theoretical Foundations of Computer Science 1', 'CPSC 251', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
+('Theoretical Foundations of Computer Science 2', 'CPSC 351', 'UCalgary', 'L01', 'MWF 15:00-15:50', '2025 Winter'),
+('Data base Management Systems', 'CPSC 471', 'UCalgary', 'L01', 'TR 16:00-17:15', '2025 Winter'),
+('Intro to Computer Science 2', 'CPSC 233', 'UCalgary', 'L01', 'MWF 11:00-11:50', '2025 Winter'),
+('History of Computation', 'CPSC 409', 'UCalgary', 'L01', 'TR 14:00-15:15', '2025 Winter');
+
+
+INSERT INTO Tutorials (time, section, course_id) VALUES
+('Friday 12:00-13:00', 'T01', 1),
+('Thursday 16:00-17:00', 'T02', 2),
+('Tuesday 11:00-12:00', 'T01', 3);
+
+INSERT INTO Schedule_and_Courses (tutorial_id, course_id, schedule_id) VALUES
+(1, 1, 1),
+(2, 2, 1),
+(NULL, 9, 1),
+(NULL, 8, 1),
+(NULL, 1, 2),
+(3, 3, 2),
+(NULL, 5, 2),
+(NULL, 6, 3),
+(NULL, 7, 3),
+(NULL, 11, 3);
+
+INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email) VALUES
+(3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca'),
+(4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca'),
+(2, 3, 'Good school life balance.', 3, 'jack@ucalgary.ca');
+
+
+INSERT INTO Reviews_Control (admin_email, review_id, action) VALUES
+('admin1@ucalgary.ca', 1, 'approved'),
+('admin1@ucalgary.ca', 2, 'approved'),
+('admin1@ucalgary.ca', 3, 'approved');
