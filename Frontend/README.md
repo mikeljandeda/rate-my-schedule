@@ -13,7 +13,7 @@ This section covers the requiremenets needed to successfully setup the database 
 - Javascript Libraries:
     - mysql2
 
-### Required Source Code and Script:
+### Required Source Code and Scripts:
 - lib/db.js
 - scripts/DatabaseSetup.js
 - scripts/PopulateDB.js
