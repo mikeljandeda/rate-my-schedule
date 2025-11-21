@@ -1,0 +1,115 @@
+import db from '../lib/db.js';
+import {hashPassword} from '../lib/db.js';
+
+// to run, node scripts/PopulateDB.js
+
+//---- mySQL information ----//
+const DB_NAME = 'seng513project';
+//--------------------------//
+
+async function populateDatabase() {
+  try {
+    await db.query(`USE \`${DB_NAME}\`;`);
+
+    console.log('Populating the database...');
+
+    const hashedPasswordJane = (await hashPassword('janepass')).trim();
+    const hashedPasswordJohn = (await hashPassword('johnpass')).trim();
+    console.log('Jane hashed = ', hashedPasswordJane);
+
+    // Users
+    await db.query(
+        `INSERT INTO User (user_email, full_name, password, user_name, account_type)
+        VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)`,
+        [
+            'admin@ucalgary.ca', 'System Admin', 'adminpass', 'admin1', 'admin',
+            'jane@ucalgary.ca', 'Jane Doe', hashedPasswordJane, 'jdoe', 'client',
+            'john@ucalgary.ca', 'John Smith', hashedPasswordJohn, 'jsmith', 'client'
+        ]
+    );
+
+
+    // assigning user roles
+    await db.query(`
+        INSERT INTO Admin (user_email) VALUES
+        ('admin@ucalgary.ca');
+        `);
+
+    await db.query(`
+        INSERT INTO Client (user_email) VALUES
+        ('jane@ucalgary.ca'),
+        ('john@ucalgary.ca');
+        `);
+
+    // Friends setup
+    await db.query(`
+        INSERT INTO Friends (user1, user2, status) VALUES
+        ('jane@ucalgary.ca', 'john@ucalgary.ca', 'accepted');
+        `);
+
+    // Schedule indexing
+    await db.query(`
+      INSERT INTO Schedule (user_email) VALUES
+      ('jane@ucalgary.ca'),
+      ('john@ucalgary.ca');
+    `);
+
+    // Courses
+    await db.query(`
+      INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
+      ('Intro to Computer Science', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'),
+      ('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'),
+      ('Data Structures', 'CPSC 319', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+      ('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+      ('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+      ('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+      ('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15', '2025 Winter'),
+      ('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
+      ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter');
+    `);
+
+    // Tutorials
+    await db.query(`
+      INSERT INTO Tutorials (time, section, course_id) VALUES
+      ('Friday 12:00-13:00', 'T01', 1),
+      ('Thursday 16:00-17:00', 'T02', 2),
+      ('Tuesday 11:00-12:00', 'T01', 3);
+    `);
+
+    // Pre assigning courses to user schedules
+    await db.query(`
+      INSERT INTO Schedule_and_Courses (course_id, schedule_id) VALUES
+      (1, 1),
+      (2, 1),
+      (9, 1),
+      (8, 1),
+      (1, 2),
+      (3, 2),
+      (5, 2);
+    `);
+
+    // Pre assigning reviews
+    await db.query(`
+      INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email) VALUES
+      (3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca'),
+      (4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca');
+    `);
+
+    // Reviews Control
+    await db.query(`
+      INSERT INTO Reviews_Control (admin_email, review_id, action) VALUES
+      ('admin@ucalgary.ca', 1, 'approved'),
+      ('admin@ucalgary.ca', 2, 'approved');
+    `);
+
+    console.log('\n---------------------------------\nDummy data inserted successfully\n---------------------------------');
+
+    } catch (error) {
+      console.error('Error populating the database with dummy data: ', error);
+    } finally {
+      db.end();
+      // Close the database connection
+    }
+}
+
+populateDatabase();
