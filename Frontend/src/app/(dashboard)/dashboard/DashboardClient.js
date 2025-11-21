@@ -63,30 +63,32 @@ export default function DashboardClient({ username }) { // this has a default us
 
       <div className="dashboard-body">
         {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-inner">
-            <div className="profile-picture" style={{ backgroundColor: pfpColor }}>
-              {username[0].toUpperCase()}
-            </div>
+        <div className="sidebar-container">
+            <aside className="sidebar">
+              <div className="sidebar-inner">
+                <div className="profile-picture" style={{ backgroundColor: pfpColor }}>
+                  {username[0].toUpperCase()}
+                </div>
 
-            <div className="stats-box">
-              <p>
-                <span className="label">
-                  <Image src="/assets/book.svg" alt="Schedules" width={20} height={20} />
-                  Number of Schedules
-                </span>
-                <b>1</b>
-              </p>
-              <p>
-                <span className="label">
-                  <Image src="/assets/sticker.svg" alt="Friends" width={20} height={20} />
-                  Number of Friends
-                </span>
-                <b>{friends.length}</b>
-              </p>
-            </div>
-          </div>
-        </aside>
+                <div className="stats-box">
+                  <p>
+                    <span className="label">
+                      <Image src="/assets/book.svg" alt="Schedules" width={20} height={20} />
+                      Number of Schedules
+                    </span>
+                    <b>1</b>
+                  </p>
+                  <p>
+                    <span className="label">
+                      <Image src="/assets/sticker.svg" alt="Friends" width={20} height={20} />
+                      Number of Friends
+                    </span>
+                    <b>{friends.length}</b>
+                  </p>
+                </div>
+              </div>
+            </aside>
+        </div>
 
         {/* Main Content */}
         <section className="main-content">
@@ -171,7 +173,9 @@ export default function DashboardClient({ username }) { // this has a default us
 
             {activeTab === "settings" && (
               <div>
-                <h2>Settings</h2>
+                <div className="section-header">
+                  <h2>Settings</h2>
+                </div>
                 <div className="schedule-grid-placeholder">[Settings Content Area]</div>
               </div>
             )}
