@@ -20,12 +20,12 @@ INSERT INTO Schedule (user_email) VALUES
 INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
 ('Intro to Computer Science', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'),
 ('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'),
-('Data Structures', 'CPSC 319', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter');
-('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter');
-('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter');
-('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter');
-('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15:', '2025 Winter');
-('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter');
+('Data Structures', 'CPSC 319', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
+('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15:', '2025 Winter'),
+('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
 ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter');
 
 
