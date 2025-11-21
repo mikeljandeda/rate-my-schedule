@@ -101,9 +101,11 @@ async function createTables(connection) {
     CREATE TABLE IF NOT EXISTS Schedule_and_Courses (
       course_id INT NOT NULL,
       schedule_id INT NOT NULL,
+      tutorial_id INT,
       PRIMARY KEY (course_id, schedule_id),
       FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE,
-      FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE
+      FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
+      FOREIGN KEY (tutorial_id) REFERENCES Tutorials(tutorial_id) ON DELETE CASCADE
     );
     `,
 
