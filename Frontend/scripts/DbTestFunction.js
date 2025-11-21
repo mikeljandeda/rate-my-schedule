@@ -11,7 +11,7 @@ async function runSearchTest() {
         console.log(`Starting search for username: "%${searchKeyword}%"...`);
         
         // Accessing the named export function:
-        SearchUserName = await DB.searchUsersByUsername(searchKeyword);
+        SearchUserName = await DB.searchUsersByUsername_Client(searchKeyword);
         
         console.log('\n✅ Search completed successfully. Results:');
         console.log(SearchUserName);

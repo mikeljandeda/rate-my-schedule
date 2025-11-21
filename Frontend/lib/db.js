@@ -53,7 +53,7 @@ export async function addClient(user_email, full_name, password, user_name = nul
     await connection.rollback();
 
     if (err.code === "ER_DUP_ENTRY") { // duplicate entry
-      console.log(`⚠️ Duplicate entry, or user already exist`);
+      console.log(`⚠️ Duplicate entry, or user already exist. Or Username already exist`);
       flag = "exist";
     } else {
       console.log(`❌ Database error: ${err.message}`);
@@ -124,7 +124,7 @@ export async function getUsernameByEmail(email) {
  * @param {string} searchKeyword The string to search for in usernames.
  * @returns {Promise<Array<Object>>} A promise that resolves to an array of user objects.
  */
-export async function searchUsersByUsername(searchKeyword) {
+export async function searchUsersByUsername_Client(searchKeyword) {
   if (!searchKeyword || searchKeyword.trim() === '') {
     return []; // Return empty array if the keyword is empty
   }
@@ -168,5 +168,52 @@ export async function searchUsersByUsername(searchKeyword) {
     console.error('Error searching for users by username:', error);
     // Depending on your application, you might re-throw the error or return an empty array
     throw new Error('Database search failed.');
+  }
+}
+
+/**
+ * Add friends to a user account
+ * The logic relies on User1 follows User2 (but not vice versa)
+ * 
+ *
+ * @param {string} User1 A string of user1 username
+ * @param {string} User2 A string of user2 username
+ * @returns {boolean} True for success, False for Fail
+ */
+export async function AddFriend_Client(User1, User2){
+  User1 = User1.trim();
+  User2 = User2.trim();
+  const User1Email = await GetUserEmailByUsername(User1);
+  const User2Email = await GetUserEmailByUsername(User2);
+
+  if (User1Email === null || User2Email === null){
+    return false;
+  }
+
+  // NEED TO COMPLETE
+
+}
+
+
+// ----------------- DATABASE HELPER FUNCTION -----------------
+/**
+ * Search user email based on username
+ * @param {string} username
+ * @returns {string} A string of user email
+ */
+async function GetUserEmailByUsername(username) {
+    try {
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(
+      "SELECT user_email FROM User WHERE user_name = ?",
+      [username]
+    );
+    connection.release();
+
+    if (rows.length === 0) return null; // user not found
+    return rows[0].user_email;
+  } catch (err) {
+    console.error("Database error in getEmailByUsername:", err);
+    return null;
   }
 }
