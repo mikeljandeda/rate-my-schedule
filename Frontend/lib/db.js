@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
 import crypto from "crypto";
+import { use } from 'react';
 // Create a connection pool
 const db = mysql.createPool({
   host: 'localhost',      // or '127.0.0.1'
@@ -311,11 +312,69 @@ export async function RemoveFriend_Client(User1, User2){
     }
   }
 }
+
+/**
+ * Retrieves the list of usernames that the specified user is actively following.
+ * This looks for all relationships where the input user is the 'user1' (follower).
+ * @param {string} user The username of the follower.
+ * @returns {Array<string>} List of usernames that the user follows, or an empty array.
+ */
+export async function GetFriends_Client(user){
+  user = user.trim();
+
+  // 1. Get User Email (This must be done outside the connection block as it's a prerequisite)
+  // Assuming GetUserEmailByUsername is available via import or scope.
+  const UserEmail = await GetUserEmailByUsername(user); 
+
+  if (UserEmail === null) {
+    console.error(`Error: User '${user}' not found. Cannot retrieve following list.`);
+    return []; 
+  }
+
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Query the Friends table: 
+    //    - WHERE F.user1 = ?: Filters for relationships where the current user is the FOLLOWER.
+    //    - JOIN User AS U2 ON F.user2 = U2.user_email: Gets the username of the FOLLOWED user.
+    const [rows] = await connection.query(
+      `
+      SELECT 
+          U2.user_name AS followed_username
+      FROM Friends AS F
+      JOIN User AS U2 ON F.user2 = U2.user_email  -- Join on the user2 email to get the username of the followed person
+      WHERE F.user1 = ? 
+      `,
+      // Parameter: The current user's email is used for the user1 filter
+      [UserEmail] 
+    );
+
+    // 4. Process results: Extract usernames and ensure uniqueness
+    const followedUsernames = rows
+        .map(row => row.followed_username)
+        .filter(name => name !== null); 
+
+    // Use a Set to ensure no duplicates, then return as an array
+    return Array.from(new Set(followedUsernames));
+
+  } catch (error) {
+    console.error('Database error in GetFriends_Client:', error);
+    return [];
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username
  * @param {string} username
- * @returns {string} A string of user email
+ * @returns {Array<string>} A string of user email
  */
 async function GetUserEmailByUsername(username) {
     try {

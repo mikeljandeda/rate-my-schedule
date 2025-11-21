@@ -148,7 +148,62 @@ async function runRemoveFriendTest() {
     }
 }
 
+/**
+ * Executes the GetFriends_Client function for specific test users and prints the results.
+ * This test assumes necessary test users and relationships exist in the database.
+ */
+async function runGetFriendsTest() {
+    // --- Define Test Users ---
+    const userA = "root1"; // User expected to have friends (B)
+    const nonExistentUsername = "ghostUser"; // User that should not exist
+    
+    console.log(`\n--- Starting GetFriends_Client Execution Test ---`);
+
+    // --- Execution 1: Test User A ---
+    console.log(`\n[EXECUTION 1] Attempting to retrieve friends (following) list for: ${userA}`);
+    try {
+        const results = await DB.GetFriends_Client(userA);
+        
+        console.log(`✅ Results for ${userA}:`);
+        if (results.length > 0) {
+            console.log(`  User A is following: [${results.join(', ')}]`);
+        } else {
+            console.log(`  User A is not currently following anyone.`);
+        }
+        
+    } catch (error) {
+        console.error(`❌ ERROR: Function call for ${userA} failed: ${error.message}`);
+    }
+    
+    // --- Execution 2: Non-Existent User ---
+    console.log(`\n[EXECUTION 2] Attempting to retrieve friends list for non-existent user: ${nonExistentUsername}`);
+    try {
+        const results = await DB.GetFriends_Client(nonExistentUsername);
+        
+        console.log(`✅ Results for ${nonExistentUsername}:`);
+        if (results.length === 0) {
+            console.log(`  Correctly returned an empty list (User not found).`);
+        } else {
+            console.log(`  Unexpected results for ghost user: [${results.join(', ')}]`);
+        }
+        
+    } catch (error) {
+        console.error(`❌ ERROR: Function call for ${nonExistentUsername} failed: ${error.message}`);
+    }
+
+    // --- CLEANUP ---
+    try {
+        // CRITICAL: Ensure the pool is closed
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    } catch (e) {
+        console.error('Error during final pool closure:', e.message);
+    }
+}
+
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
-runRemoveFriendTest();
+//runRemoveFriendTest();
+runGetFriendsTest();
