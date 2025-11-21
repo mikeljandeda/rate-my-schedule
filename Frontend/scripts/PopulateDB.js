@@ -13,18 +13,21 @@ async function populateDatabase() {
 
     console.log('Populating the database...');
 
+    const hashedPasswordAdmin = (await hashPassword('adminpass')).trim();
     const hashedPasswordJane = (await hashPassword('janepass')).trim();
     const hashedPasswordJohn = (await hashPassword('johnpass')).trim();
+    const hashedPasswordJack = (await hashPassword('jackpass')).trim();
     console.log('Jane hashed = ', hashedPasswordJane);
 
     // Users
     await db.query(
         `INSERT INTO User (user_email, full_name, password, user_name, account_type)
-        VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)`,
+        VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)`,
         [
-            'admin@ucalgary.ca', 'System Admin', 'adminpass', 'admin1', 'admin',
+            'admin1@ucalgary.ca', 'System Admin', hashedPasswordAdmin, 'admin1', 'admin',
             'jane@ucalgary.ca', 'Jane Doe', hashedPasswordJane, 'jdoe', 'client',
-            'john@ucalgary.ca', 'John Smith', hashedPasswordJohn, 'jsmith', 'client'
+            'john@ucalgary.ca', 'John Smith', hashedPasswordJohn, 'jsmith', 'client',
+            'jack@ucalgary.ca', 'Jack Black', hashedPasswordJack, 'jblack', 'client',
         ]
     );
 
@@ -32,40 +35,48 @@ async function populateDatabase() {
     // assigning user roles
     await db.query(`
         INSERT INTO Admin (user_email) VALUES
-        ('admin@ucalgary.ca');
+        ('admin1@ucalgary.ca');
         `);
 
     await db.query(`
         INSERT INTO Client (user_email) VALUES
         ('jane@ucalgary.ca'),
-        ('john@ucalgary.ca');
+        ('john@ucalgary.ca'),
+        ('jack@ucalgary.ca');
         `);
 
     // Friends setup
     await db.query(`
         INSERT INTO Friends (user1, user2, status) VALUES
-        ('jane@ucalgary.ca', 'john@ucalgary.ca', 'accepted');
-        `);
+        ('jane@ucalgary.ca', 'john@ucalgary.ca', 'accepted'),
+        ('jack@ucalgary.ca', 'john@ucalgary.ca', 'accepted');
+    `);
 
     // Schedule indexing
     await db.query(`
       INSERT INTO Schedule (user_email) VALUES
       ('jane@ucalgary.ca'),
-      ('john@ucalgary.ca');
+      ('john@ucalgary.ca'),
+      ('jack@ucalgary.ca');
     `);
-
     // Courses
+    // currently not accounting for prerequisites or antirequisites
     await db.query(`
       INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
-      ('Intro to Computer Science', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'),
+      ('Intro to Computer Science 1', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'),
       ('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'),
-      ('Data Structures', 'CPSC 319', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
+      ('Data Structures', 'CPSC 331', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
       ('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'),
       ('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
       ('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'),
       ('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15', '2025 Winter'),
       ('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
-      ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter');
+      ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter'),
+      ('Theoretical Foundations of Computer Science 1', 'CPSC 251', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'),
+      ('Theoretical Foundations of Computer Science 2', 'CPSC 351', 'UCalgary', 'L01', 'MWF 15:00-15:50', '2025 Winter'),
+      ('Data base Management Systems', 'CPSC 471', 'UCalgary', 'L01', 'TR 16:00-17:15', '2025 Winter'),
+      ('Intro to Computer Science 2', 'CPSC 233', 'UCalgary', 'L01', 'MWF 11:00-11:50', '2025 Winter'),
+      ('History of Computation', 'CPSC 409', 'UCalgary', 'L01', 'TR 14:00-15:15', '2025 Winter');
     `);
 
     // Tutorials
@@ -77,15 +88,22 @@ async function populateDatabase() {
     `);
 
     // Pre assigning courses to user schedules
+    // Note: Some courses do not have tutorials, hence tutorial_id is NULL
+    // Jane: CPSC 231 (with tutorial), SENG 300 (with tutorial), CPSC 329 (no tutorial), CPSC 457 (no tutorial)
+    // John: CPSC 233 (no tutorial), CPSC 331 (with tutorial), CPSC 359 (no tutorial)
+    // Jack: CPSC 441 (no tutorial), CPSC 449 (no tutorial), CPSC 351 (no tutorial)
     await db.query(`
-      INSERT INTO Schedule_and_Courses (course_id, schedule_id) VALUES
-      (1, 1),
-      (2, 1),
-      (9, 1),
-      (8, 1),
-      (1, 2),
-      (3, 2),
-      (5, 2);
+      INSERT INTO Schedule_and_Courses (tutorial_id, course_id, schedule_id) VALUES
+      (1, 1, 1),
+      (2, 2, 1),
+      (NULL, 9, 1),
+      (NULL, 8, 1),
+      (NULL, 1, 2),
+      (3, 3, 2),
+      (NULL, 5, 2),
+      (NULL, 6, 3),
+      (NULL, 7, 3),
+      (NULL, 11, 3);
     `);
 
     // Pre assigning reviews
