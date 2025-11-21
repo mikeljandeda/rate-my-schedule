@@ -16,7 +16,7 @@ const db = mysql.createPool({
 export default db;
 
 // ----------------- HELPER FUNCTION -----------------
-function hashPassword(password) {
+export function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
