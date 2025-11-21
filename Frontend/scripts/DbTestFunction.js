@@ -78,6 +78,76 @@ async function runAddFriendTest() {
     }
 }
 
+async function runRemoveFriendTest() {
+    // --- Define Test Users ---
+    // These users MUST exist in your 'User' and 'Client' tables for the test to succeed.
+    const userA = "testUserA"; // Follower/Unfollower
+    const userB = "testUserB"; // Followed/Unfollowed
+    const nonExistentUsername = "ghostUser";
+    
+    console.log(`\n--- Starting RemoveFriend_Client Test Suite ---`);
+    console.log(`Follower: ${userA}, Followed: ${userB}`);
+
+    try {
+        // --- PRE-TEST SETUP: Ensure a relationship exists for removal ---
+        console.log('\n[SETUP] Ensuring clean slate and creating A -> B relationship...');
+        
+        // 1. Clean up any existing relationship between A and B
+        // (We call RemoveFriend_Client, expecting it to return true/false, just to ensure removal)
+        await DB.RemoveFriend_Client(userA, userB);
+        
+        // 2. Establish the relationship A -> B for the first test
+        const setupSuccess = await DB.AddFriend_Client(userA, userB);
+        if (!setupSuccess) {
+            throw new Error(`Setup failed: Could not establish follow relationship A -> B.`);
+        }
+        console.log(`[SETUP] A -> B relationship successfully established.`);
+
+
+        // --- Test 1: Successful Unfollow ---
+        console.log('\n[TEST 1] Testing successful removal (A unfollows B)...');
+        const success1 = await DB.RemoveFriend_Client(userA, userB);
+        
+        if (success1) {
+            console.log(`\n✅ Success: A -> B relationship successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Unfollow attempt returned false.`);
+        }
+        
+        // --- Test 2: Unfollow When Relationship Doesn't Exist ---
+        console.log('\n[TEST 2] Testing unfollow of non-existent relationship (A unfollows B again)...');
+        const success2 = await DB.RemoveFriend_Client(userA, userB);
+
+        if (success2) {
+             console.log(`\n✅ Success: Unfollow of non-existent relationship correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Unfollow of non-existent relationship incorrectly returned false.`);
+        }
+
+        // --- Test 3: Attempting Unfollow with Non-Existent User ---
+        console.log(`\n[TEST 3] Testing unfollow attempt with non-existent user (${nonExistentUsername})...`);
+        const success3 = await DB.RemoveFriend_Client(userA, nonExistentUsername);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Invalid unfollow attempt (non-existent user) correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Invalid unfollow attempt returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- FINAL CLEANUP: Close the Connection Pool ---
+        // Accessing the default export (the pool) when using 'import * as DB'
+        console.log('\nClosing database connection pool...');
+        // Ensure final cleanup in case the test failed early (e.g., test 1 failed to remove)
+        await DB.RemoveFriend_Client(userA, userB); 
+        
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+
 // Execute the test function
 runAddFriendTest();
 //runSearchTest()

@@ -246,7 +246,71 @@ export async function AddFriend_Client(User1, User2){
     }
   }
 }
+/**
+ * Remove friends to a user account
+ * The logic relies on User1 unfollows User2 (but not vice versa)
+ * *
+ * @param {string} User1 A string of user1 username (The Unfollower)
+ * @param {string} User2 A string of user2 username (The Unfollowed)
+ * @returns {boolean} True for success, False for Fail
+ * 
+ * False if One or both usernames are invalid/non-existent. The function cannot proceed because it failed to retrieve a required user_email from the User table. This prevents the execution of the DELETE query.
+ *  False if The follower and followed usernames are the same
+ * False if An unrecoverable technical error occurred during the execution of the database commands (e.g., the connection failed, SQL syntax was wrong, or a timeout occurred).
+ */
+export async function RemoveFriend_Client(User1, User2){
+  User1 = User1.trim();
+  User2 = User2.trim();
 
+  // 1. Get Emails
+  const User1Email = await GetUserEmailByUsername(User1);
+  const User2Email = await GetUserEmailByUsername(User2);
+
+  if (User1Email === null || User2Email === null || User1Email === User2Email){
+    // Fail if one or both users don't exist, or if trying to remove self.
+    return false;
+  }
+  
+  // Initialize connection variable outside try block
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Delete the one-way follow relationship (User1 unfollows User2)
+    // We only delete the record where user1 is the follower (User1Email) 
+    // and user2 is the followed (User2Email).
+    const [result] = await connection.query(
+      `
+      DELETE FROM Friends 
+      WHERE user1 = ? AND user2 = ?
+      `,
+      [User1Email, User2Email]
+    );
+
+    // 4. Check results: 
+    // A successful removal means affectedRows is 1 (relationship existed and was deleted)
+    // or 0 (relationship did not exist, but the goal—that they are no longer following—is met).
+    if (result.affectedRows >= 0) {
+      console.log(`Unfollow complete: ${User1} no longer follows ${User2}. Affected rows: ${result.affectedRows}`);
+      return true;
+    } else {
+      // This path should ideally not be reached if the query executes successfully
+      return false;
+    }
+
+  } catch (error) {
+    console.error('Database error in RemoveFriend_Client:', error);
+    return false;
+  } finally {
+    // 5. IMPORTANT: Release the connection back to the pool
+    if (connection) {
+      connection.release();
+      console.log('Connection released back to the pool.');
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username

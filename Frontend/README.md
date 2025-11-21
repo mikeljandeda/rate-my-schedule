@@ -33,7 +33,7 @@ It is recommended to structure the project folder as follows:
 │   │   ├── DatabaseSetup.js
 │   │   ├── PopulateDB.js
 │   │   └── ......
-│   ├── src
+│   └── src
 ├── backend-conceptual
 └── backend-django
 
