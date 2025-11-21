@@ -166,6 +166,7 @@ export async function searchUsersByUsername_Client(searchKeyword) {
     return rows;
   } catch (error) {
     console.error('Error searching for users by username:', error);
+    connection.release();
     // Depending on your application, you might re-throw the error or return an empty array
     throw new Error('Database search failed.');
   }
@@ -183,17 +184,68 @@ export async function searchUsersByUsername_Client(searchKeyword) {
 export async function AddFriend_Client(User1, User2){
   User1 = User1.trim();
   User2 = User2.trim();
+
+  // 1. Get Emails
   const User1Email = await GetUserEmailByUsername(User1);
   const User2Email = await GetUserEmailByUsername(User2);
 
-  if (User1Email === null || User2Email === null){
+  if (User1Email === null || User2Email === null || User1Email === User2Email){
+    // Fail if one or both users don't exist, or if trying to follow self.
     return false;
   }
+  
+  // Initialize connection variable outside try block
+  let connection;
+  
+  try {
+    // === START MANUAL CONNECTION MANAGEMENT ===
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
 
-  // NEED TO COMPLETE
+    // 3. Check for Existing Follow Relationship (User1 follows User2)
+    const [existing] = await connection.query( // Use 'connection.query'
+      `
+      SELECT friends_id 
+      FROM Friends 
+      WHERE user1 = ? AND user2 = ? 
+      `,
+      [User1Email, User2Email]
+    );
 
+    if (existing.length > 0) {
+      console.log(`${User1} is already following ${User2}.`);
+      return true; 
+    }
+
+    // 4. Insert New Follow Relationship (User1 follows User2)
+    const [result] = await connection.query( // Use 'connection.query'
+      `
+      INSERT INTO Friends (user1, user2, status)
+      VALUES (?, ?, 'Active')
+      `,
+      [User1Email, User2Email]
+    );
+
+    // Check if the insertion was successful
+    if (result.affectedRows === 1) {
+      console.log(`${User1} is now following ${User2}.`);
+      return true;
+    } else {
+      return false;
+    }
+
+  } catch (error) {
+    console.error('Database error in AddFriend_Client:', error);
+    return false;
+  } finally {
+    // === END MANUAL CONNECTION MANAGEMENT ===
+    // 5. IMPORTANT: Release the connection back to the pool
+    if (connection) {
+      connection.release();
+      console.log('Connection released back to the pool.');
+    }
+  }
 }
-
 
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
