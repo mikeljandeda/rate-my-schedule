@@ -1,122 +1,73 @@
 "use client";
-import './roast-my-schedule.css';
+import "./roast-my-schedule.css";
 import { useState } from "react";
 
-import CommentList from './commentList';
+import Post from "./post";
+import PostForm from "./postForm";
 
-
-/* Function use to display all the comments */
-function CommentPage(){
-  return <CommentList />;
-}
-
+// initial sample posts
+const initialPosts = [
+  {
+    id: 1,
+    name: "Bob",
+    title: "Here is the Post section!",
+    caption: "This is the example first post's caption. It shows how a real post looks.",
+    schedule: "Mon: 9-11 Study\nTue: 10-12 Gym",
+    date: "Nov 20, 2025"
+  },
+  {
+    id: 2,
+    name: "John",
+    title: "Another post",
+    caption: "Second sample caption for the feed.",
+    schedule: "",
+    date: "Nov 19, 2025"
+  }
+];
 
 export default function RoastMySchedulePage() {
+  const [posts, setPosts] = useState(initialPosts);
 
+  // open/close post form button
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const openForm = () => setIsFormOpen(true);
+  const closeForm = () => setIsFormOpen(false);
 
-  const [query, setQuery] = useState("");
-
-
-  const [show, setShow] = useState(false);
-  const onShowClick = () => {
-    if(show == false){
-      setShow(true);
-    } else setShow(false);
+  // add new post at the top
+  const handleAddPost = (newPost) => {
+    setPosts((prev) => [newPost, ...prev]);
   };
-
 
   return (
     <main className="roast-my-schedule-container">
-
-
-      <div className="post">
-        <form className="search-bar">
-          {/* <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon"/> */}
-
-
+      {/* Search bar */}
+      <div>
+        <form className="search-bar" onSubmit={(e) => e.preventDefault()}>
           <input
             type="search"
             name="q"
             placeholder="Search For Schedule"
             className="search-input"
-
-
-            value={query}
-
-
-            /* hide the search icon when taking input */
-            onChange={(e) => setQuery(e.target.value)}
           />
-
-
-          {query === "" && (
-            <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon"
-            />
-          )}
-
-
+          <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon" />
         </form>
-
-
-        <h1>Here is the Post section!</h1>
-
-
-        {/* Icon container pinned inside this post (bottom-left) */}
-        <div className="icon-container" aria-hidden={false}>
-
-
-          <button
-            className="icon-button"
-            aria-label="book icon"
-            title="Book"
-            onClick={() => console.log('book clicked')}
-          >
-            <img src="/assets/book.svg" alt=""/>
-          </button>
-
-
-          <button className={`icon-button ${show ? "active" : ""}`} aria-label="comment post" title="Comment" onClick={onShowClick}>
-              <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
-          </button>
-
-        </div>
-        {show && <CommentList></CommentList>}
-
       </div>
 
-
-      <div className="post">
-        <h1>Here is another post!</h1>
-
-
-        <div className="icon-container">
-          <button className="icon-button" aria-label="Book">
-            <img src="/assets/book.svg" alt="" />
-          </button>
-
-
-          <button className="icon-button" aria-label="Comment">
-            <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
-          </button>
-        </div>
+      {/* Feed: map posts array to Post components */}
+      <div className="feed-grid">
+        {posts.map((p, idx) => {
+          const isLast = idx === posts.length - 1; // check if it is the last post
+          return <Post key={p.id} post={p} isLast={isLast} />;
+        })}
       </div>
 
+      {/* Floating Add Post button (bottom-right) */}
+      <button onClick={openForm} title="New Post" className="floating-add-post">
+        + New Post
+      </button>
 
-      <div className="lastpost">
-        <h1>Here is the last post!</h1>
-
-
-        <div className="icon-container">
-          <button className="icon-button" aria-label="Book">
-            <img src="/assets/book.svg" alt="" />
-          </button>
-
-
-          <button className="icon-button" aria-label="Comment">
-            <img src="/assets/comment-2-svgrepo-com.svg" alt="" />
-          </button>
-        </div>
-      </div>
+      {/* Post form modal */}
+      {isFormOpen && <PostForm onAddPost={handleAddPost} onClose={closeForm} />}
     </main>
   );
 }

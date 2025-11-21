@@ -40,14 +40,6 @@ export default function CommentList() {
         {/* Calling component CommentForm to display input for adding in new comment */}
         <CommentForm onAddComment={addComment} />
 
-        {/* <div className="comments-container">
-            {comments.length === 0 ? (
-            <p className="no-comments">No comments yet.</p>
-            ) : (
-            comments.map((c) => <Comment key={c.id} comment={c} />)
-            )}
-        </div> */}
-
         {/* Dynamically generate all the comments from the list */}
         <div className="comments-scroll-area">
 
