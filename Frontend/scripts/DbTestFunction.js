@@ -81,8 +81,8 @@ async function runAddFriendTest() {
 async function runRemoveFriendTest() {
     // --- Define Test Users ---
     // These users MUST exist in your 'User' and 'Client' tables for the test to succeed.
-    const userA = "testUserA"; // Follower/Unfollower
-    const userB = "testUserB"; // Followed/Unfollowed
+    const userA = "root1"; // Follower/Unfollower
+    const userB = "root2"; // Followed/Unfollowed
     const nonExistentUsername = "ghostUser";
     
     console.log(`\n--- Starting RemoveFriend_Client Test Suite ---`);
@@ -149,5 +149,6 @@ async function runRemoveFriendTest() {
 }
 
 // Execute the test function
-runAddFriendTest();
+//runAddFriendTest();
 //runSearchTest()
+runRemoveFriendTest();
