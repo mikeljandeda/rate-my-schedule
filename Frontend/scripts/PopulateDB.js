@@ -17,7 +17,7 @@ async function populateDatabase() {
     const hashedPasswordJane = (await hashPassword('janepass')).trim();
     const hashedPasswordJohn = (await hashPassword('johnpass')).trim();
     const hashedPasswordJack = (await hashPassword('jackpass')).trim();
-    console.log('Jane hashed = ', hashedPasswordJane);
+    //console.log('Jane hashed = ', hashedPasswordJane);
 
     // Users
     await db.query(
@@ -64,21 +64,19 @@ async function populateDatabase() {
     await db.query(`
       INSERT INTO Courses (course_title, course_code, institutions, section, time, year_semester) VALUES
       ('Intro to Computer Science 1', 'CPSC 231', 'UCalgary', 'L01', 'MWF 10:00-10:50', '2025 Winter'), -- ID1
-
       ('Software Engineering Principles', 'SENG 300', 'UCalgary', 'L02', 'TR 14:00-15:15', '2025 Winter'), -- ID2
       ('Data Structures', 'CPSC 331', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'), -- ID3
       ('Computer Machinery 1', 'CPSC 355', 'UCalgary', 'L01', 'MWF 13:00-13:50', '2025 Winter'), -- ID4
-      ('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'), --ID5
-      ('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'), --ID6
-      ('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15', '2025 Winter'), --ID7
-      ('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'), --ID8
-      ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter'), --ID9
-      ('Theoretical Foundations of Computer Science 1', 'CPSC 251', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'), --ID10
-      ('Theoretical Foundations of Computer Science 2', 'CPSC 351', 'UCalgary', 'L01', 'MWF 15:00-15:50', '2025 Winter'), --ID11
-      ('Data base Management Systems', 'CPSC 471', 'UCalgary', 'L01', 'TR 16:00-17:15', '2025 Winter'), --ID12
-      ('Intro to Computer Science 2', 'CPSC 233', 'UCalgary', 'L01', 'MWF 11:00-11:50', '2025 Winter'), --ID13
-      ('History of Computation', 'CPSC 409', 'UCalgary', 'L01', 'TR 14:00-15:15', '2025 Winter'); --ID14
-    `);
+      ('Computer Machinery 2', 'CPSC 359', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'), -- ID5
+      ('Computer Networks', 'CPSC 441', 'UCalgary', 'L01', 'TR 12:30-13:45', '2025 Winter'), -- ID6
+      ('Programming Paradigms', 'CPSC 449', 'UCalgary', 'L01', 'TR 10:00-11:15', '2025 Winter'), -- ID7
+      ('Operating Systems', 'CPSC 457', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'), -- ID8
+      ('Information Security and Privacy', 'CPSC 329', 'UCalgary', 'L01', 'MWF 12:00-12:50', '2025 Winter'), -- ID9
+      ('Theoretical Foundations of Computer Science 1', 'CPSC 251', 'UCalgary', 'L01', 'MWF 9:00-9:50', '2025 Winter'), -- ID10
+      ('Theoretical Foundations of Computer Science 2', 'CPSC 351', 'UCalgary', 'L01', 'MWF 15:00-15:50', '2025 Winter'), -- ID11
+      ('Database Management Systems', 'CPSC 471', 'UCalgary', 'L01', 'TR 16:00-17:15', '2025 Winter'), -- ID12
+      ('Intro to Computer Science 2', 'CPSC 233', 'UCalgary', 'L01', 'MWF 11:00-11:50', '2025 Winter'), -- ID13
+      ('History of Computation', 'CPSC 409', 'UCalgary', 'L01', 'TR 14:00-15:15', '2025 Winter'); -- ID14    `);
 
     // Tutorials
     await db.query(`
@@ -103,7 +101,7 @@ async function populateDatabase() {
       (NULL, 1, 2),
       (3, 3, 2),
       (NULL, 5, 2),
-      (2, 2, 2)
+      (2, 2, 2),
 
       (NULL, 6, 3),
       (NULL, 7, 3),

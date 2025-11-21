@@ -2,7 +2,7 @@
 
 
 ## Requirements:
-This section covers the requiremenets needed to successfully setup the database schema and populate the database tables with the initial data needed to run the web based app. However, this requirements does not solely cover the entire dependencies needed to run the full app. The scope is just limited to setting the database tables and its relation, alongside with some initial data.
+This section covers the requirements needed to successfully setup the database schema and populate the database tables with the initial data needed to run the web based app. However, this requirements does not solely cover the entire dependencies needed to run the full app. The scope is just limited to setting the database tables and its relation, along with some initial data.
 
 ### Required Dependencies & Environment:
 - MySQL Server
@@ -13,7 +13,7 @@ This section covers the requiremenets needed to successfully setup the database 
 - Javascript Libraries:
     - mysql2
 
-### Required Source Code and Script:
+### Required Source Code and Scripts:
 - lib/db.js
 - scripts/DatabaseSetup.js
 - scripts/PopulateDB.js
@@ -33,7 +33,7 @@ It is recommended to structure the project folder as follows:
 │   │   ├── DatabaseSetup.js
 │   │   ├── PopulateDB.js
 │   │   └── ......
-│   ├── src
+│   └── src
 ├── backend-conceptual
 └── backend-django
 
