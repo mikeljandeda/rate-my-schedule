@@ -110,14 +110,16 @@ async function populateDatabase() {
     await db.query(`
       INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email) VALUES
       (3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca'),
-      (4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca');
+      (4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca'),
+      (2, 3, 'Good school life balance.', 3, 'jack@ucalgary.ca');
     `);
 
     // Reviews Control
     await db.query(`
       INSERT INTO Reviews_Control (admin_email, review_id, action) VALUES
-      ('admin@ucalgary.ca', 1, 'approved'),
-      ('admin@ucalgary.ca', 2, 'approved');
+      ('admin1@ucalgary.ca', 1, 'approved'),
+      ('admin1@ucalgary.ca', 2, 'approved'),
+      ('admin1@ucalgary.ca', 3, 'approved');
     `);
 
     console.log('\n---------------------------------\nDummy data inserted successfully\n---------------------------------');
