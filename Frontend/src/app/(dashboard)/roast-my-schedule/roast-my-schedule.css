@@ -169,8 +169,6 @@ main {
 }
 
 
-
-
 .post .comment-section {
   position: absolute;           /* position relative to .post (which is position: relative) */
   top: 50%;
@@ -187,6 +185,14 @@ main {
   z-index: 50;                  /* sit above icons/content */
   box-shadow: 0 10px 30px rgba(2,6,23,0.18);
 }
+
+
+
+/* keep small screens usable */
+@media (max-width: 900px) {
+  .comment-modal { width: 92%; height: 70%; }
+}
+
 
 
 
@@ -277,6 +283,45 @@ main {
   margin: 0;
 }
 
+
+
+/* overlay that covers viewport and centers modal */
+.comment-overlay {
+  position: fixed;
+  inset: 0;                          /* top:0; right:0; bottom:0; left:0; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.35);      /* dim the page behind modal */
+  z-index: 9999;                     /* sit above everything */
+  padding: 24px;                     /* prevents modal touching edges on small screens */
+}
+
+/* modal inner panel that holds the comment list */
+.comment-modal {
+  width: 90%;
+  max-width: 1000px;
+  height: 77%;
+  background: var(--commentbg);      /* keep your blue */
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(2,6,23,0.18);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 18px;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable both-edges; /* avoids layout shift when scrollbar appears */
+}
+
+
+/* optional: custom scrollbar for WebKit browsers (Chrome/Safari) */
+.comment-modal::-webkit-scrollbar { width: 10px; }
+.comment-modal::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
 
 
 /* Comment section container */

@@ -2,6 +2,7 @@
 "use client";
 import { useState } from "react";
 import CommentList from "./commentList";
+import Modal from "./modal";
 
 export default function Post({ post, isLast = false }) {
   // use to toggle the comments on and off
@@ -39,7 +40,8 @@ export default function Post({ post, isLast = false }) {
       </div>
 
       {/* Comment list for this post (mounted when toggled) */}
-      {showComments && <CommentList />}
+
+      {showComments && (<Modal onClose={toggleComments}> <CommentList /> </Modal> )}
     </div>
   );
 }
