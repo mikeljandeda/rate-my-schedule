@@ -269,7 +269,7 @@ body {
     font-style: italic;
 }
 
-/* --- Friends Section --- */
+/* --- Friends Section ------------------------------------------------------------------------- */
 .friends-section {
   display: flex;
   flex-direction: column;
@@ -368,6 +368,13 @@ body {
   opacity: 1;
 }
 
+
+
+/* End of friends section css -------------------------------------------------------------------------*/
+
+
+
+
 /* --- Responsive --- */
 @media (max-width: 900px) {
     .dashboard-body {
@@ -460,3 +467,96 @@ body {
   50% { transform: rotate(10deg); }
   60%, 100% { transform: rotate(0deg); }
 }
+
+/* ------------------------------------------------------------- */
+
+/* Container relative to input */
+.friends-header {
+  position: relative;
+  width: 100%;
+  max-width: 400px; /* optional, constrain width */
+  margin-bottom: 1rem;
+}
+
+/* Input */
+.friend-search {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.friend-search:focus {
+  border-color: #3b82f6; /* bright blue focus */
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* Dropdown */
+.search-results-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 250px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0; /* soft gray border */
+  border-radius: 8px;
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.08); /* subtle, realistic shadow */
+  z-index: 50;
+  margin-top: 6px;
+  padding: 4px 0;
+  list-style: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+}
+
+/* Dropdown items */
+.search-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  border-radius: 6px;
+}
+
+.search-result-item:hover {
+  background-color: #f1f5f9; /* light gray hover */
+  transform: translateX(2px);
+}
+
+/* Add button inside dropdown */
+.add-friend-btn {
+  background-color: #3b82f6; /* blue */
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.add-friend-btn:hover {
+  background-color: #2563eb; /* darker blue */
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Optional: small "loading" indicator */
+.search-loading {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #6b7280; /* gray text */
+  font-style: italic;
+}
+

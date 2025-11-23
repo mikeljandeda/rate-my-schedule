@@ -2,9 +2,14 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import "./dashboard.css";
+import { addFriend, removeFriend, searchUsers } from "./actions"; // safe database functions that runs server side
 
-export default function DashboardClient({ username }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
+export default function DashboardClient({ username, friends: initialFriends }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
+  const [friends, setFriends] = useState(initialFriends); // current friends list
+  const [searchTerm, setSearchTerm] = useState(""); // input value
+  const [searchResults, setSearchResults] = useState([]); // live search results
+  const [isSearching, setIsSearching] = useState(false); // optional loading state
   const tabsRef = useRef(null);
 
   // Slider positioning effect
@@ -27,10 +32,44 @@ export default function DashboardClient({ username }) { // this has a default us
   }
 
   // Remove friend handler
-  function handleRemoveFriend(name) {
-    console.log(`Remove friend: ${name}`);
-    // later: update state or call API to remove
+  async function handleRemoveFriend(name) {
+    const success = await removeFriend(username, name);
+    if (success) setFriends(friends.filter(f => f !== name));
   }
+
+  // Add friend handler
+  async function handleAddFriend(name) {
+    const success = await addFriend(username, name);
+    if (success) {
+      setFriends([...friends, name]);
+      setSearchTerm("");
+      setSearchResults([]);
+    }
+  }
+
+  // Search input handler
+  async function handleSearchChange(e) {
+    const query = e.target.value;
+    setSearchTerm(query);
+
+    if (!query.trim()) {
+      setSearchResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const results = await searchUsers(query); // server action
+      // Filter out users already friends **and yourself**
+      const filtered = results
+        .map(r => r.user_name)
+        .filter(name => name !== username && !friends.includes(name));
+      setSearchResults(filtered);
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
 
   const pfpColor = getColorForName(username);
 
@@ -39,9 +78,6 @@ export default function DashboardClient({ username }) { // this has a default us
     { key: "friends", label: "Friends", icon: "/assets/sticker.svg" },
     { key: "settings", label: "Settings", icon: "/assets/settings.svg" },
   ];
-
-  // this would come from data base ********
-  const friends = ["Alice", "Bob", "Charlie", "Diana"];
 
   return (
     <main className="dashboard-container">
@@ -132,10 +168,26 @@ export default function DashboardClient({ username }) { // this has a default us
                     type="text"
                     placeholder="Search for friends..."
                     className="friend-search"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
                   />
-                  <button className="add-friend-btn">Add</button>
+                  {isSearching && <span className="search-loading">Searching...</span>}
+                  {searchResults.length > 0 && (
+                    <ul className="search-results-dropdown">
+                      {searchResults.map((result, index) => (
+                        <li key={index} className="search-result-item">
+                          <span>{result}</span>
+                          <button
+                            className="add-friend-btn"
+                            onClick={() => handleAddFriend(result)}
+                          >
+                            Add
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-
                 {/* Divider wrapped for stable layout */}
                 <div className="friends-divider-wrapper">
                   <hr className="friends-divider" />
