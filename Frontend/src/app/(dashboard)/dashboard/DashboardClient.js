@@ -164,14 +164,27 @@ export default function DashboardClient({ username, friends: initialFriends }) {
               <div className="friends-section">
                 {/* Search + Add */}
                 <div className="friends-header">
-                  <input
-                    type="text"
-                    placeholder="Search for friends..."
-                    className="friend-search"
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                  />
+
+                  <div className="search-bar-wrapper">
+                    <Image
+                      src="/assets/search-svgrepo-com.svg"
+                      alt="Search"
+                      width={18}
+                      height={18}
+                      className="search-icon"
+                    />
+
+                    <input
+                      type="text"
+                      placeholder="Search for friends..."
+                      className="friend-search"
+                      value={searchTerm}
+                      onChange={handleSearchChange}
+                    />
+                  </div>
+
                   {isSearching && <span className="search-loading">Searching...</span>}
+
                   {searchResults.length > 0 && (
                     <ul className="search-results-dropdown">
                       {searchResults.map((result, index) => (
@@ -188,6 +201,7 @@ export default function DashboardClient({ username, friends: initialFriends }) {
                     </ul>
                   )}
                 </div>
+
                 {/* Divider wrapped for stable layout */}
                 <div className="friends-divider-wrapper">
                   <hr className="friends-divider" />

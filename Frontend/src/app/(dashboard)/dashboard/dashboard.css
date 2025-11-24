@@ -273,49 +273,156 @@ body {
 .friends-section {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem; /* slightly tighter than 1.5rem */
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  max-width: 800px;
+  margin: 0;
+  padding: 1rem;
+  box-sizing: border-box;
 }
 
+/* Container relative to input */
 .friends-header {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0.5rem; /* tighter than 1rem */
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem; /* smaller for cleaner look */
+}
+
+/* Search input */
+.friend-search {
+  width: 100%;
+  padding: 12px 16px;
+  padding-left: 36px;
+  font-size: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+/* Wrap icon + input */
+.search-bar-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  width: 100%;
 }
 
-.friend-search {
-  flex: 1;
-  padding: 0.6rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  font-size: 1rem;
+/* The search icon */
+.search-icon {
+  width: 18px;        /* MUST match <Image width={18} height={18} /> */
+  height: 18px;
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;   /* click-through so input works */
 }
 
+
+
+.friend-search:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* Search results dropdown */
+.search-results-dropdown {
+  position: absolute;
+  top: calc(100% + 4px); /* slightly closer to input */
+  left: 0;
+  width: 100%;
+  max-height: 280px; /* slightly smaller for better containment */
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  z-index: 50;
+  padding: 4px 0;
+  list-style: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* Individual search item */
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.1s;
+  border-radius: 8px;
+}
+
+.search-result-item:hover {
+  background-color: #f9fafb;
+  transform: translateX(2px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+
+/* Add friend button inside dropdown */
 .add-friend-btn {
   background-color: #3b82f6;
   color: white;
-  padding: 0.6rem 1rem;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  font-size: 13px;
   font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
 }
 
 .add-friend-btn:hover {
   background-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Loading indicator */
+.search-loading {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Divider line */
+.friends-divider-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 0; /* remove extra wrapper margin */
 }
 
 .friends-divider {
   border: none;
   border-top: 1px solid #e5e7eb;
+  width: 100%;
+  margin: 0.75rem 0; /* slightly tighter than 1rem */
 }
 
 .friends-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 1rem;
+  padding-right: 1.5rem; /* slightly smaller on right */
   padding-top: 0.5rem;
+  box-sizing: border-box;
 }
+
+
 
 .friend-card {
   display: flex;
@@ -323,21 +430,27 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background-color: #f9fafb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  width: 250px;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+
+  width: 100%; 
+  max-width: 100%; 
+
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+
 
 .friend-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
 }
 
+/* Friend avatar */
 .friend-avatar {
-  width: 45px;
-  height: 45px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   font-size: 1.25rem;
   color: white;
@@ -346,27 +459,58 @@ body {
   justify-content: center;
   font-weight: bold;
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  transition: transform 0.1s ease;
 }
 
+.friend-card:hover .friend-avatar {
+  transform: scale(1.05);
+}
+
+/* Friend name */
 .friend-name {
   font-weight: 600;
   font-size: 1rem;
   margin: 0;
   flex: 1;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/* Remove friend button */
 .remove-friend-btn {
   background: none;
   border: none;
   cursor: pointer;
   padding: 0.3rem;
   opacity: 0.7;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.1s ease;
 }
 
 .remove-friend-btn:hover {
   opacity: 1;
+  transform: scale(1.1);
 }
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .friends-section {
+    padding: 0.5rem;
+    max-width: 100%;
+  }
+
+  .friend-card {
+    width: 100%;
+  }
+
+  .search-results-dropdown {
+    max-height: 200px;
+  }
+}
+
+
 
 
 
@@ -470,93 +614,4 @@ body {
 
 /* ------------------------------------------------------------- */
 
-/* Container relative to input */
-.friends-header {
-  position: relative;
-  width: 100%;
-  max-width: 400px; /* optional, constrain width */
-  margin-bottom: 1rem;
-}
-
-/* Input */
-.friend-search {
-  width: 100%;
-  padding: 10px 14px;
-  font-size: 14px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.friend-search:focus {
-  border-color: #3b82f6; /* bright blue focus */
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
-/* Dropdown */
-.search-results-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  max-height: 250px;
-  overflow-y: auto;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0; /* soft gray border */
-  border-radius: 8px;
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.08); /* subtle, realistic shadow */
-  z-index: 50;
-  margin-top: 6px;
-  padding: 4px 0;
-  list-style: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-}
-
-/* Dropdown items */
-.search-result-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s;
-  border-radius: 6px;
-}
-
-.search-result-item:hover {
-  background-color: #f1f5f9; /* light gray hover */
-  transform: translateX(2px);
-}
-
-/* Add button inside dropdown */
-.add-friend-btn {
-  background-color: #3b82f6; /* blue */
-  color: white;
-  font-size: 13px;
-  font-weight: 500;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 10px;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
-}
-
-.add-friend-btn:hover {
-  background-color: #2563eb; /* darker blue */
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-/* Optional: small "loading" indicator */
-.search-loading {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 12px;
-  color: #6b7280; /* gray text */
-  font-style: italic;
-}
 
