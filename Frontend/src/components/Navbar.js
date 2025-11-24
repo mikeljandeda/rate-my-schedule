@@ -11,6 +11,7 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   // Close dropdown when clicking outside
@@ -24,9 +25,35 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Close mobile menu on resize above 768px
+  useEffect(() => {
+    function handleResize() {
+      if (window.innerWidth > 768) {
+        setMobileMenuOpen(false);
+      }
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <header className="navbar">
-      {/* Left: Logo */}
+      {/* ------------------------ */}
+      {/* Hamburger menu button - Mobile only */}
+      {/* ------------------------ */}
+      <button
+        className={`hamburger ${mobileMenuOpen ? "open" : ""}`}
+        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        aria-label="Toggle menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      {/* ------------------------ */}
+      {/* Logo */}
+      {/* ------------------------ */}
       <div className="logo">
         <div className="logo-wrapper">
           <Image
@@ -39,20 +66,24 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Center: Links */}
-      <nav className="nav-links">
-        <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}>
+      {/* ------------------------ */}
+      {/* Nav links */}
+      {/* ------------------------ */}
+      <nav className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
+        <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""} onClick={() => setMobileMenuOpen(false)}>
           Dashboard
         </Link>
-        <Link href="/create-schedule" className={pathname === "/create-schedule" ? "active" : ""}>
+        <Link href="/create-schedule" className={pathname === "/create-schedule" ? "active" : ""} onClick={() => setMobileMenuOpen(false)}>
           Create Schedule
         </Link>
-        <Link href="/roast-my-schedule" className={pathname === "/roast-my-schedule" ? "active" : ""}>
+        <Link href="/roast-my-schedule" className={pathname === "/roast-my-schedule" ? "active" : ""} onClick={() => setMobileMenuOpen(false)}>
           Roast My Schedule
         </Link>
       </nav>
 
-      {/* Right: User icon + dropdown */}
+      {/* ------------------------ */}
+      {/* User icon + dropdown */}
+      {/* ------------------------ */}
       <div className="user-menu" ref={dropdownRef}>
         <button className="user-icon" onClick={() => setDropdownOpen(!dropdownOpen)}>
           <div className="user-wrapper">
@@ -67,27 +98,31 @@ export default function Navbar() {
         </button>
         {dropdownOpen && (
           <div className="dropdown">
-            <button onClick={ async() => {
-
-              try {
-                const res = await fetch('/api/auth/logout', {
-                  method: 'POST',
-                });
-
-                if (res.ok) {
-                  // Optional: redirect to login page or homepage
-                  alert("logout Succesful! Redirecting to Index page")
-                  router.push('/');
-                } else {
-                  console.error('Logout failed');
+            <button
+              onClick={ async() => {
+                try {
+                  const res = await fetch('/api/auth/logout', { method: 'POST' });
+                  if (res.ok) {
+                    alert("Logout Successful! Redirecting to Index page");
+                    router.push('/');
+                  } else {
+                    console.error('Logout failed');
+                  }
+                } catch (err) {
+                  console.error('Error logging out:', err);
                 }
-          } catch (err) {
-            console.error('Error logging out:', err);
-          }
-          }}>Sign Out</button>
+              }}
+            >
+              Sign Out
+            </button>
           </div>
         )}
       </div>
+
+      {/* ------------------------ */}
+      {/* Mobile backdrop */}
+      {/* ------------------------ */}
+      {mobileMenuOpen && <div className="mobile-backdrop" onClick={() => setMobileMenuOpen(false)} />}
     </header>
   );
 }
