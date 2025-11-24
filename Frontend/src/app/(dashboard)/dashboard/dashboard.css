@@ -37,29 +37,29 @@ body {
 /* --- Body Content (Sidebar and Main) --- */
 .dashboard-body {
     display: flex;
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    gap: 40px;
-    padding: 0 20px 40px;
+    width: 100%;      /* full width */
+    margin: 0;        /* remove auto centering */
+    gap: 40px;        /* gap between sidebar container and main content */
+    padding: 0 60px 40px;
     box-sizing: border-box;
 }
 
-/* --- Sidebar --- */
+/* Sidebar itself */
 .sidebar {
-    width: 350px;           
-    min-width: 350px;       
-    max-width: 350px;       
-    height: 600px;          
-    min-height: 600px;
-    max-height: 600px;
-    flex-shrink: 0;
+    width: 350px;            /* actual sidebar width */
+    height: 600px;
     display: flex;
     flex-direction: column;
-    align-items: center;    
-    padding: 0 15px;
-    box-sizing: border-box;
+    align-items: center;
 }
+
+/* Left "sidebar container" that flexes */
+.sidebar-container {
+    width: 500px;             /* total left area */
+    display: flex;
+    justify-content: center;  /* center sidebar */
+}
+
 
 .sidebar-inner {
     width: 100%;            
@@ -372,7 +372,7 @@ body {
 @media (max-width: 900px) {
     .dashboard-body {
         flex-direction: column;
-        gap: 20px;
+        gap: 10px; /* reduce space between sidebar and main */
         margin: 0 auto;
     }
 
@@ -380,6 +380,9 @@ body {
         width: 100%;
         min-width: unset;
         max-width: unset;
+        height: auto;       /* let sidebar height adjust to content */
+        min-height: unset;
+        max-height: unset;
         padding: 0 20px;
     }
 
@@ -387,6 +390,39 @@ body {
         align-items: center;
         width: 100%;
     }
+
+    .header-greeting {
+        display: flex;
+        align-items: center;       
+        gap: 0.25rem;
+        margin-top: -65px;         
+        justify-content: center;
+    }
+
+    .greeting-text {
+        font-size: 2rem;           
+        margin: 0;                 
+    }
+
+    .wave-icon {
+        width: 34px;
+        height: 34px;
+        align-self: flex-start;    
+        margin-top: 6px;           
+    }
+
+    .profile-picture {
+        width: 150px;
+        height: 150px;
+        font-size: 80px;
+        margin-top: -75px;         
+    }
+
+    .sidebar-container {
+      width: 100%;             /* total left area */
+      display: flex;
+      justify-content: center;  /* center sidebar */
+}
 }
 
 /* --- Greeting inside Blue Header --- */
@@ -424,19 +460,3 @@ body {
   50% { transform: rotate(10deg); }
   60%, 100% { transform: rotate(0deg); }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

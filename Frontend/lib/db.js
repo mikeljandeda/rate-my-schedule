@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
 import crypto from "crypto";
+import { use } from 'react';
 // Create a connection pool
 const db = mysql.createPool({
   host: 'localhost',      // or '127.0.0.1'
@@ -16,7 +17,7 @@ const db = mysql.createPool({
 export default db;
 
 // ----------------- HELPER FUNCTION -----------------
-function hashPassword(password) {
+export function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
@@ -53,7 +54,7 @@ export async function addClient(user_email, full_name, password, user_name = nul
     await connection.rollback();
 
     if (err.code === "ER_DUP_ENTRY") { // duplicate entry
-      console.log(`⚠️ Duplicate entry, or user already exist`);
+      console.log(`⚠️ Duplicate entry, or user already exist. Or Username already exist`);
       flag = "exist";
     } else {
       console.log(`❌ Database error: ${err.message}`);
@@ -112,6 +113,282 @@ export async function getUsernameByEmail(email) {
     return rows[0].user_name;
   } catch (err) {
     console.error("Database error in getUsernameByEmail:", err);
+    return null;
+  }
+}
+
+/**
+ * Searches the User table for usernames matching a given keyword.
+ * The search is case-insensitive and checks if the keyword is present anywhere
+ * in the username (e.g., 'taco' matches 'tacocat', 'mytaco', and 'taco_bell').
+ *
+ * @param {string} searchKeyword The string to search for in usernames.
+ * @returns {Promise<Array<Object>>} A promise that resolves to an array of user objects.
+ */
+export async function searchUsersByUsername_Client(searchKeyword) {
+  if (!searchKeyword || searchKeyword.trim() === '') {
+    return []; // Return empty array if the keyword is empty
+  }
+
+
+  // 1. Prepare the search term for LIKE operator
+  //    - .trim() removes leading/trailing spaces.
+  //    - We wrap it in % to match the keyword anywhere in the username.
+  //    - It is crucial to use db.escape() or a prepared statement to prevent SQL injection.
+  const searchTerm = `%${searchKeyword.trim()}%`;
+
+  // 2. Define the SQL query
+  //    - We search in the 'User' table.
+  //    - We use `LOWER(user_name)` to make the search case-insensitive.
+
+  const sql = `
+    SELECT
+        user_email,
+        user_name
+
+    FROM
+        User
+    WHERE
+        user_name LIKE ? AND account_type = 'client'
+    ORDER BY
+        user_name ASC;
+  `;
+
+  try {
+    // 3. Execute the query using a prepared statement (safer and cleaner)
+    //    The 'searchTerm' variable is automatically escaped and inserted by mysql2/promise.
+    //const [rows] = await db.query(sql, [searchTerm]);
+
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(sql, [searchTerm]);
+    connection.release()
+    // The query returns rows which are the matching users
+    //console.log(rows);    // just to test the output
+    return rows;
+  } catch (error) {
+    console.error('Error searching for users by username:', error);
+    connection.release();
+    // Depending on your application, you might re-throw the error or return an empty array
+    throw new Error('Database search failed.');
+  }
+}
+
+/**
+ * Add friends to a user account
+ * The logic relies on User1 follows User2 (but not vice versa)
+ * 
+ *
+ * @param {string} User1 A string of user1 username
+ * @param {string} User2 A string of user2 username
+ * @returns {boolean} True for success, False for Fail
+ */
+export async function AddFriend_Client(User1, User2){
+  User1 = User1.trim();
+  User2 = User2.trim();
+
+  // 1. Get Emails
+  const User1Email = await GetUserEmailByUsername(User1);
+  const User2Email = await GetUserEmailByUsername(User2);
+
+  if (User1Email === null || User2Email === null || User1Email === User2Email){
+    // Fail if one or both users don't exist, or if trying to follow self.
+    return false;
+  }
+  
+  // Initialize connection variable outside try block
+  let connection;
+  
+  try {
+    // === START MANUAL CONNECTION MANAGEMENT ===
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Check for Existing Follow Relationship (User1 follows User2)
+    const [existing] = await connection.query( // Use 'connection.query'
+      `
+      SELECT friends_id 
+      FROM Friends 
+      WHERE user1 = ? AND user2 = ? 
+      `,
+      [User1Email, User2Email]
+    );
+
+    if (existing.length > 0) {
+      console.log(`${User1} is already following ${User2}.`);
+      return true; 
+    }
+
+    // 4. Insert New Follow Relationship (User1 follows User2)
+    const [result] = await connection.query( // Use 'connection.query'
+      `
+      INSERT INTO Friends (user1, user2, status)
+      VALUES (?, ?, 'Active')
+      `,
+      [User1Email, User2Email]
+    );
+
+    // Check if the insertion was successful
+    if (result.affectedRows === 1) {
+      console.log(`${User1} is now following ${User2}.`);
+      return true;
+    } else {
+      return false;
+    }
+
+  } catch (error) {
+    console.error('Database error in AddFriend_Client:', error);
+    return false;
+  } finally {
+    // === END MANUAL CONNECTION MANAGEMENT ===
+    // 5. IMPORTANT: Release the connection back to the pool
+    if (connection) {
+      connection.release();
+      console.log('Connection released back to the pool.');
+    }
+  }
+}
+/**
+ * Remove friends to a user account
+ * The logic relies on User1 unfollows User2 (but not vice versa)
+ * *
+ * @param {string} User1 A string of user1 username (The Unfollower)
+ * @param {string} User2 A string of user2 username (The Unfollowed)
+ * @returns {boolean} True for success, False for Fail
+ * 
+ * False if One or both usernames are invalid/non-existent. The function cannot proceed because it failed to retrieve a required user_email from the User table. This prevents the execution of the DELETE query.
+ *  False if The follower and followed usernames are the same
+ * False if An unrecoverable technical error occurred during the execution of the database commands (e.g., the connection failed, SQL syntax was wrong, or a timeout occurred).
+ */
+export async function RemoveFriend_Client(User1, User2){
+  User1 = User1.trim();
+  User2 = User2.trim();
+
+  // 1. Get Emails
+  const User1Email = await GetUserEmailByUsername(User1);
+  const User2Email = await GetUserEmailByUsername(User2);
+
+  if (User1Email === null || User2Email === null || User1Email === User2Email){
+    // Fail if one or both users don't exist, or if trying to remove self.
+    return false;
+  }
+  
+  // Initialize connection variable outside try block
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Delete the one-way follow relationship (User1 unfollows User2)
+    // We only delete the record where user1 is the follower (User1Email) 
+    // and user2 is the followed (User2Email).
+    const [result] = await connection.query(
+      `
+      DELETE FROM Friends 
+      WHERE user1 = ? AND user2 = ?
+      `,
+      [User1Email, User2Email]
+    );
+
+    // 4. Check results: 
+    // A successful removal means affectedRows is 1 (relationship existed and was deleted)
+    // or 0 (relationship did not exist, but the goal—that they are no longer following—is met).
+    if (result.affectedRows >= 0) {
+      console.log(`Unfollow complete: ${User1} no longer follows ${User2}. Affected rows: ${result.affectedRows}`);
+      return true;
+    } else {
+      // This path should ideally not be reached if the query executes successfully
+      return false;
+    }
+
+  } catch (error) {
+    console.error('Database error in RemoveFriend_Client:', error);
+    return false;
+  } finally {
+    // 5. IMPORTANT: Release the connection back to the pool
+    if (connection) {
+      connection.release();
+      console.log('Connection released back to the pool.');
+    }
+  }
+}
+
+/**
+ * Retrieves the list of usernames that the specified user is actively following.
+ * This looks for all relationships where the input user is the 'user1' (follower).
+ * @param {string} user The username of the follower.
+ * @returns {Array<string>} List of usernames that the user follows, or an empty array.
+ */
+export async function GetFriends_Client(user){
+  user = user.trim();
+
+  // 1. Get User Email (This must be done outside the connection block as it's a prerequisite)
+  // Assuming GetUserEmailByUsername is available via import or scope.
+  const UserEmail = await GetUserEmailByUsername(user); 
+
+  if (UserEmail === null) {
+    console.error(`Error: User '${user}' not found. Cannot retrieve following list.`);
+    return []; 
+  }
+
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Query the Friends table: 
+    //    - WHERE F.user1 = ?: Filters for relationships where the current user is the FOLLOWER.
+    //    - JOIN User AS U2 ON F.user2 = U2.user_email: Gets the username of the FOLLOWED user.
+    const [rows] = await connection.query(
+      `
+      SELECT 
+          U2.user_name AS followed_username
+      FROM Friends AS F
+      JOIN User AS U2 ON F.user2 = U2.user_email  -- Join on the user2 email to get the username of the followed person
+      WHERE F.user1 = ? 
+      `,
+      // Parameter: The current user's email is used for the user1 filter
+      [UserEmail] 
+    );
+
+    // 4. Process results: Extract usernames and ensure uniqueness
+    const followedUsernames = rows
+        .map(row => row.followed_username)
+        .filter(name => name !== null); 
+
+    // Use a Set to ensure no duplicates, then return as an array
+    return Array.from(new Set(followedUsernames));
+
+  } catch (error) {
+    console.error('Database error in GetFriends_Client:', error);
+    return [];
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+// ----------------- DATABASE HELPER FUNCTION -----------------
+/**
+ * Search user email based on username
+ * @param {string} username
+ * @returns {Array<string>} A string of user email
+ */
+async function GetUserEmailByUsername(username) {
+    try {
+    const connection = await db.getConnection();
+    const [rows] = await connection.execute(
+      "SELECT user_email FROM User WHERE user_name = ?",
+      [username]
+    );
+    connection.release();
+
+    if (rows.length === 0) return null; // user not found
+    return rows[0].user_email;
+  } catch (err) {
+    console.error("Database error in getEmailByUsername:", err);
     return null;
   }
 }

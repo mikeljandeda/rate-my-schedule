@@ -1,0 +1,16 @@
+.
+├── Frontend
+│   ├── lib
+│   │   ├── ......
+│   │   ├── db.js
+│   │   └── ......
+│   ├── public
+│   ├── scripts
+│   │   ├── ......
+│   │   ├── DatabaseSetup.js
+│   │   ├── PopulateDB.js
+│   │   └── ......
+│   ├── src
+├── backend-conceptual
+└── backend-django
+
