@@ -8,7 +8,7 @@
   /*These are the global variables; good for reusability*/
   --bg: #EFF6FF; /* Set background color for the page */              
   --post-bg: #fff;  /* Set background color for each post */
-  --icon-size: 2.2rem;  /* Set icon size */
+  --icon-size: 40px;  /* Set icon size */
   --gutter: 16px; /* Space between the icon */
   --commentbg: #497DBD;
 }
@@ -20,6 +20,7 @@ main {
   padding: 0;
   min-height: 100%;
   font-size: 16px;
+  font-family: "Inter", Arial, sans-serif;
 }
 
 

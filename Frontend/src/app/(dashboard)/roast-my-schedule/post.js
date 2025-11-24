@@ -3,6 +3,8 @@
 import { useState } from "react";
 import CommentList from "./commentList";
 import Modal from "./modal";
+import Image from "next/image";
+
 
 export default function Post({ post, isLast = false }) {
   // use to toggle the comments on and off
@@ -30,12 +32,12 @@ export default function Post({ post, isLast = false }) {
 
         {/*Book Icon for saving the Post*/}
         <button className="icon-button" title="Book" onClick={() => console.log("book clicked")}>
-          <img src="/assets/book.svg" alt="book icon" />
+          <Image src="/assets/book.svg" alt="book icon" width={40} height={40}/>
         </button>
 
         {/*Comment Icon for commenting */}
         <button className={`icon-button ${showComments ? "active" : ""}`} title="Comment" onClick={toggleComments}>
-          <img src="/assets/comment-2-svgrepo-com.svg" alt="comment icon" />
+          <Image src="/assets/comment-2-svgrepo-com.svg" alt="comment icon" width={40} height={40} />
         </button>
       </div>
 
