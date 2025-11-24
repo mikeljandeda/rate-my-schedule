@@ -1,0 +1,328 @@
+/************************************
+ * GENERAL PAGE LAYOUT
+ ************************************/
+.cs-page {
+  background: #eef3ff;
+  min-height: 100vh;
+  padding: 20px 0 40px;
+}
+
+/* Hero banner */
+.cs-hero {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border-radius: 16px;
+  padding: 24px 32px;
+  color: white;
+  text-align: center;
+}
+
+.cs-hero h1 {
+  font-size: 24px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.cs-hero p {
+  font-size: 14px;
+}
+
+/* Main two-column layout */
+.cs-main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Left column (cards) */
+.cs-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Right column (schedule card) */
+.cs-right {
+  width: 100%;
+}
+
+/************************************
+ * CARD STYLING
+ ************************************/
+.cs-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.cs-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/************************************
+ * FORM FIELDS
+ ************************************/
+.cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.cs-field input,
+.cs-field select {
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.cs-field input:focus,
+.cs-field select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+  outline: none;
+}
+
+/************************************
+ * POPULAR / SELECTED COURSES
+ ************************************/
+.cs-subheading {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0 6px;
+}
+
+.cs-course-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-course-chip {
+  width: 100%;
+  text-align: left;
+  border-radius: 10px;
+  padding: 8px 10px;
+  border: none;
+  cursor: pointer;
+  background: #e0ecff;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.cs-course-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.cs-course-code {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.cs-course-name {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.cs-selected-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-selected-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f9fafb;
+  font-size: 12px;
+}
+
+.cs-remove-btn {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/************************************
+ * SCHEDULE CARD HEADER / FOOTER
+ ************************************/
+.cs-schedule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-schedule-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cs-schedule-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-instructions {
+  font-size: 12px;
+  background: #eff6ff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #1f2933;
+}
+
+.cs-schedule-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/************************************
+ * BUTTONS
+ ************************************/
+.cs-btn-primary {
+  background: #2563eb;
+  color: white;
+  border-radius: 999px;
+  border: none;
+  padding: 8px 18px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cs-btn-secondary {
+  background: white;
+  color: #2563eb;
+  border-radius: 999px;
+  border: 1px solid #2563eb;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cs-btn-danger {
+  background: #ef4444;
+  color: white;
+  border-radius: 999px;
+  border: none;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/************************************
+ * WEEKLY GRID (RateMySchedule style)
+ ************************************/
+.cs-schedule-wrapper {
+  margin-top: 10px;
+}
+
+.cs-schedule-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(5, 1fr); /* time + 5 days */
+  grid-template-rows: 40px repeat(14, 60px);  /* header + 14 hours */
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  overflow: hidden;
+  background: white;
+}
+
+/* Generic cell styling */
+.cs-schedule-grid > div {
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+}
+
+/* Top-left empty cell */
+.cs-header-empty {
+  background: #f9fafb;
+}
+
+/* Day headers */
+.cs-day-header {
+  background: #f9fafb;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Time labels */
+.cs-time-cell {
+  font-size: 12px;
+  color: #4b5563;
+  padding-left: 8px;
+  display: flex;
+  align-items: center;
+}
+
+/* Empty schedule slot (middle cells) */
+.cs-slot-cell {
+  background: #ffffff;
+}
+
+/* Class blocks */
+.cs-class-block {
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Course block text */
+.cs-class-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.cs-class-time {
+  font-size: 11px;
+}
+
+.cs-class-location {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* Block colours */
+.cs-blue   { background: #dbeafe; }
+.cs-green  { background: #dcfce7; }
+.cs-yellow { background: #fef9c3; }
+.cs-purple { background: #ede9fe; }
+.cs-red    { background: #fee2e2; }
+
+/* Responsive: stack columns on smaller screens */
+@media (max-width: 900px) {
+  .cs-main {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-left {
+    order: 2;
+  }
+
+  .cs-right {
+    order: 1;
+  }
+}

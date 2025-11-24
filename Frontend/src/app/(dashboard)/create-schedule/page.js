@@ -1,23 +1,319 @@
 "use client";
 
-import Schedule from "../../../components/Schedule";
-import { useState } from "react";
+import React, { useState } from "react";
+import "./create-schedule.css";
 
+/* ---------- Helpers for the grid ---------- */
 
-export default function CreateSchedulePage() {
-  
-  const courses = [
-    { course: "CPSC 231", day: "Monday", start: "09:00", end: "10:00", location: "ICT 122", color: "blue" },
-    { course: "MATH 265", day: "Monday", start: "11:00", end: "12:00", location: "MS 160", color: "green" },
-    { course: "CHEM 201", day: "Thursday", start: "14:00", end: "15:00", location: "SB 103", color: "yellow" },
-  ];
+const DAY_TO_COLUMN = {
+  Monday: 2,
+  Tuesday: 3,
+  Wednesday: 4,
+  Thursday: 5,
+  Friday: 6,
+};
+
+function timeToRow(timeStr) {
+  const [hour] = timeStr.split(":").map(Number);
+  const base = 8; // 8:00 AM is first row
+  return (hour - base) + 2; // +2 because row 1 is day header
+}
+
+const COLOR_POOL = ["blue", "green", "yellow", "purple", "red", "orange"];
+
+function assignColor(existingCourses) {
+  const usedColors = existingCourses.map(c => c.color);
+  const available = COLOR_POOL.filter(c => !usedColors.includes(c));
+
+  // If all 6 colors used, recycle (or you can pick random)
+  if (available.length === 0) return COLOR_POOL[Math.floor(Math.random() * COLOR_POOL.length)];
+
+  return available[0]; // use first free color
+}
+
+/* ---------- Weekly schedule grid component ---------- */
+
+function WeeklySchedule({ courses }) {
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const hours = Array.from({ length: 14 }, (_, i) => 8 + i); // 8am–9pm
 
   return (
-    <div>
-      <h1>Create My Schedule</h1>
-      <p>Build your weekly schedule here.</p>
+    <div className="cs-schedule-wrapper">
+      <div className="cs-schedule-grid">
+        {/* Top-left empty header cell */}
+        <div className="cs-header-empty" />
 
-      <Schedule courses={courses} />
+        {/* Day headers */}
+        {days.map((day, index) => (
+          <div
+            key={day}
+            className="cs-day-header"
+            style={{ gridColumn: index + 2, gridRow: 1 }}
+          >
+            {day}
+          </div>
+        ))}
+
+        {/* Time labels + background cells */}
+        {hours.map((hour, rowIndex) => {
+          const row = rowIndex + 2;
+          const labelHour = hour <= 12 ? hour : hour - 12;
+          const ampm = hour < 12 ? "AM" : "PM";
+
+          return (
+            <React.Fragment key={hour}>
+              {/* Time label in first column */}
+              <div
+                className="cs-time-cell"
+                style={{ gridColumn: 1, gridRow: row }}
+              >
+                {labelHour}:00 {ampm}
+              </div>
+
+              {/* Empty slots for each day at this time */}
+              {days.map((day, colIndex) => (
+                <div
+                  key={`${day}-${hour}`}
+                  className="cs-slot-cell"
+                  style={{ gridColumn: colIndex + 2, gridRow: row }}
+                />
+              ))}
+            </React.Fragment>
+          );
+        })}
+
+        {/* Course blocks */}
+        {courses.map((cls, idx) => (
+          <div
+            key={idx}
+            className={`cs-class-block cs-${cls.color}`}
+            style={{
+              gridColumn: DAY_TO_COLUMN[cls.day],
+              gridRow: `${timeToRow(cls.start)} / ${timeToRow(cls.end)}`,
+            }}
+          >
+            <div className="cs-class-title">{cls.course}</div>
+            <div className="cs-class-time">
+              {cls.start} – {cls.end}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Main Create Schedule Page ---------- */
+export default function CreateSchedulePage() {
+
+  const [scheduleName, setScheduleName] = useState("Fall 2025");
+  const [program, setProgram] = useState("");
+  const [yearLevel, setYearLevel] = useState("");
+  const [semester, setSemester] = useState("");
+
+  // Full course list (later loaded from DB)
+  const courseCatalog = [
+    { code: "CPSC 231", name: "Intro to Computer Science", day: "Monday", start: "09:00", end: "10:00"},
+    { code: "MATH 265", name: "Calculus I", day: "Monday", start: "11:00", end: "12:00"},
+    { code: "CHEM 201", name: "General Chemistry", day: "Thursday", start: "14:00", end: "15:00"},
+    { code: "ENGG 200", name: "Engineering Design", day: "Wednesday", start: "12:00", end: "13:00"},
+    { code: "PHYS 259", name: "Physics I", day: "Friday", start: "15:00", end: "16:00"},
+  ];
+
+  const [selectedCourses, setSelectedCourses] = useState([]);
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+function addCourse(course) {
+  if (selectedCourses.some((c) => c.code === course.code)) {
+    return;
+  }
+
+  // Assign a unique color
+  const color = assignColor(selectedCourses);
+
+  const courseWithColor = {
+    ...course,
+    color
+  };
+
+  setSelectedCourses([...selectedCourses, courseWithColor]);
+}
+
+  function removeCourse(code) {
+    setSelectedCourses(selectedCourses.filter((c) => c.code !== code));
+  }
+
+  return (
+    <div className="cs-page">
+      {/* Blue hero banner */}
+      <section className="cs-hero">
+        <h1>Create Your Course Schedule</h1>
+        <p>
+          Build your perfect semester schedule with University of Calgary
+          courses and get feedback from fellow students.
+        </p>
+      </section>
+
+      {/* Main two-column content */}
+      <section className="cs-main">
+        {/* LEFT COLUMN */}
+        <div className="cs-left">
+          {/* Schedule Details */}
+          <div className="cs-card">
+            <h2 className="cs-card-title">Schedule Details</h2>
+
+            <label className="cs-field">
+              <span>Schedule Name</span>
+              <input
+                type="text"
+                value={scheduleName}
+                onChange={(e) => setScheduleName(e.target.value)}
+                placeholder="Fall 2025"
+              />
+            </label>
+
+            <label className="cs-field">
+              <span>Program/Major</span>
+              <input
+                type="text"
+                value={program}
+                onChange={(e) => setProgram(e.target.value)}
+                placeholder="e.g., Computer Science, Engineering"
+              />
+            </label>
+
+            <label className="cs-field">
+              <span>Year Level</span>
+              <select
+                value={yearLevel}
+                onChange={(e) => setYearLevel(e.target.value)}
+              >
+                <option value="">Select year level</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+            </label>
+
+            <label className="cs-field">
+              <span>Semester</span>
+              <select
+                value={semester}
+                onChange={(e) => setSemester(e.target.value)}
+              >
+                <option value="">Select semester</option>
+                <option value="Fall">Fall</option>
+                <option value="Winter">Winter</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+              </select>
+            </label>
+          </div>
+
+          {/* Add Courses */}
+          <div className="cs-card">
+            <h2 className="cs-card-title">Add Courses</h2>
+
+            <label className="cs-field">
+              <span>Search Courses</span>
+              <input
+                type="text"
+                placeholder="Search courses…"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </label>
+
+            {/* Search Results */}
+            {searchTerm.trim().length > 0 && (
+              <div className="cs-course-chip-list">
+                {courseCatalog
+                  .filter((c) => {
+                    const s = searchTerm.toLowerCase();
+
+                    return (
+                      c.code.toLowerCase().includes(s) || 
+                      c.name.toLowerCase().includes(s) ||
+                      c.code.toLowerCase().replace(" ", "").includes(s.replace(" ", ""))
+                    );
+                  })
+                  .map((course) => (
+                    <button
+                      key={course.code}
+                      type="button"
+                      className="cs-course-chip"
+                      onClick={() => addCourse(course)}
+                    >
+                      <span className="cs-course-code">{course.code}</span>
+                      <span className="cs-course-name">{course.name}</span>
+                    </button>
+                  ))}
+              </div>
+            )}
+
+
+            {/* Selected Courses (MOVING INSIDE THIS CARD) */}
+            <h3 className="cs-subheading" style={{ marginTop: "16px" }}>Selected Courses</h3>
+
+            <ul className="cs-selected-list">
+              {selectedCourses.length === 0 && (
+                <li className="cs-no-courses">No courses added yet</li>
+              )}
+
+              {selectedCourses.map((course) => (
+                <li key={course.code} className="cs-selected-item">
+                  <div>
+                    <div className="cs-course-code">{course.code}</div>
+                    <div className="cs-course-name">{course.name}</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="cs-remove-btn"
+                    onClick={() => removeCourse(course.code)}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+        </div>
+
+        {/* RIGHT COLUMN */}
+        <div className="cs-right">
+          <div className="cs-card cs-schedule-card">
+            <div className="cs-schedule-header-row">
+              <h2 className="cs-card-title">Weekly Schedule</h2>
+              <div className="cs-schedule-header-actions">
+                <button type="button" className="cs-btn-secondary">
+                  Save Draft
+                </button>
+                <button type="button" className="cs-btn-danger">
+                  Clear All
+                </button>
+              </div>
+            </div>
+
+            <p className="cs-instructions">
+              <strong>Instructions:</strong> Select a course from the left panel
+              by searching for course number. If a course happens at the same
+              time as another it will show an error unless there is another
+              lecture time that is available.
+            </p>
+
+            <WeeklySchedule courses={selectedCourses} />
+
+            <div className="cs-schedule-footer">
+              <button type="button" className="cs-btn-primary">
+                Share Schedule for Feedback
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
