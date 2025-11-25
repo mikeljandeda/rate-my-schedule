@@ -100,6 +100,11 @@
   margin: 8px 0 6px;
 }
 
+.cs-required {
+  color: #e11d48; /* red-600 */
+  font-weight: bold;
+  margin-left: 2px;
+}
 .cs-course-chip-list {
   display: flex;
   flex-direction: column;

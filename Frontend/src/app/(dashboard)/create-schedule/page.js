@@ -106,9 +106,9 @@ function WeeklySchedule({ courses }) {
 /* ---------- Main Create Schedule Page ---------- */
 export default function CreateSchedulePage() {
 
-  const [scheduleName, setScheduleName] = useState("Fall 2025");
+  const [scheduleName, setScheduleName] = useState("");
   const [program, setProgram] = useState("");
-  const [yearLevel, setYearLevel] = useState("");
+  const [year, setYear] = useState("");
   const [semester, setSemester] = useState("");
 
   // Full course list (later loaded from DB)
@@ -123,6 +123,8 @@ export default function CreateSchedulePage() {
   const [selectedCourses, setSelectedCourses] = useState([]);
 
   const [searchTerm, setSearchTerm] = useState("");
+
+  const canChooseCourses = scheduleName.trim() !== "" && year.trim() !== "" && semester.trim() !== "";
 
 function addCourse(course) {
   if (selectedCourses.some((c) => c.code === course.code)) {
@@ -164,7 +166,7 @@ function addCourse(course) {
             <h2 className="cs-card-title">Schedule Details</h2>
 
             <label className="cs-field">
-              <span>Schedule Name</span>
+              <span>Schedule Name <span className="cs-required">*</span></span>
               <input
                 type="text"
                 value={scheduleName}
@@ -184,21 +186,19 @@ function addCourse(course) {
             </label>
 
             <label className="cs-field">
-              <span>Year Level</span>
+              <span>Year <span className="cs-required">*</span></span>
               <select
-                value={yearLevel}
-                onChange={(e) => setYearLevel(e.target.value)}
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
               >
-                <option value="">Select year level</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
+                <option value="">Select year</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
               </select>
             </label>
 
             <label className="cs-field">
-              <span>Semester</span>
+              <span>Semester <span className="cs-required">*</span></span>
               <select
                 value={semester}
                 onChange={(e) => setSemester(e.target.value)}
@@ -220,14 +220,19 @@ function addCourse(course) {
               <span>Search Courses</span>
               <input
                 type="text"
-                placeholder="Search courses…"
+                placeholder={
+                  canChooseCourses
+                    ? "Search courses…"
+                    : "Complete * fields first"
+                }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                disabled={!canChooseCourses}
               />
             </label>
 
             {/* Search Results */}
-            {searchTerm.trim().length > 0 && (
+            {canChooseCourses && searchTerm.trim().length > 0 && (
               <div className="cs-course-chip-list">
                 {courseCatalog
                   .filter((c) => {
@@ -288,9 +293,6 @@ function addCourse(course) {
             <div className="cs-schedule-header-row">
               <h2 className="cs-card-title">Weekly Schedule</h2>
               <div className="cs-schedule-header-actions">
-                <button type="button" className="cs-btn-secondary">
-                  Save Draft
-                </button>
                 <button type="button" className="cs-btn-danger">
                   Clear All
                 </button>
