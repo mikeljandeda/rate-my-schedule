@@ -1,0 +1,108 @@
+"use client";
+
+import React from "react";
+import "./dashboardSchedule.css";
+
+/* ---------- Helpers ---------- */
+const DAY_TO_COLUMN = {
+  M: 2,
+  T: 3,
+  W: 4,
+  R: 5,
+  F: 6,
+};
+
+function timeToRow(timeStr) {
+  const [hour] = timeStr.split(":").map(Number);
+  const baseHour = 8; // 8AM is first row
+  return hour - baseHour + 2; // +2 because row 1 is day header
+}
+
+function getColumnsForDays(dayStr) {
+  return dayStr.split("").map(d => DAY_TO_COLUMN[d]);
+}
+
+/* ---------- Weekly Schedule ---------- */
+function WeeklySchedule({ courses }) {
+  const days = ["M", "T", "W", "R", "F"];
+  const hours = Array.from({ length: 14 }, (_, i) => 8 + i); // 8am–21pm
+
+  return (
+    <div className="ds-schedule-wrapper">
+      <div className="ds-schedule-grid">
+        <div className="ds-header-empty" />
+
+        {/* Day headers */}
+        {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((day, idx) => (
+          <div key={day} className="ds-day-header" style={{ gridColumn: idx + 2, gridRow: 1 }}>
+            {day}
+          </div>
+        ))}
+
+        {/* Time cells */}
+        {hours.map((hour, rowIdx) => {
+          const row = rowIdx + 2;
+          const labelHour = hour <= 12 ? hour : hour - 12;
+          const ampm = hour < 12 ? "AM" : "PM";
+
+          return (
+            <React.Fragment key={hour}>
+              <div className="ds-time-cell" style={{ gridColumn: 1, gridRow: row }}>
+                {labelHour}:00 {ampm}
+              </div>
+              {days.map((_, colIdx) => (
+                <div key={`${hour}-${colIdx}`} className="ds-slot-cell" style={{ gridColumn: colIdx + 2, gridRow: row }} />
+              ))}
+            </React.Fragment>
+          );
+        })}
+
+        {/* Courses + Tutorials */}
+        {courses.map((cls, idx) => {
+          const allBlocks = [cls];
+          if (cls.tutorial) allBlocks.push(cls.tutorial);
+
+          return allBlocks.map((block, bIdx) => {
+            const cols = getColumnsForDays(block.day);
+            const color = cls.color; // always use parent color
+
+            return cols.map(col => (
+              <div
+                key={`${idx}-${bIdx}-${col}`}
+                className="ds-class-block"
+                style={{
+                  gridColumn: col,
+                  gridRow: `${timeToRow(block.start)} / ${timeToRow(block.end)}`,
+                  backgroundColor: color,
+                  justifyContent: "flex-start",
+                  paddingTop: "4px",
+                }}
+              >
+                <div className="ds-class-title">{block.courseCode}</div>
+                <div className="ds-class-time">{block.start} – {block.end}</div>
+              </div>
+            ));
+          });
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Main Schedule Component ---------- */
+export default function Schedule({ schedule }) {
+  return (
+    <div className="ds-page">
+      <section className="ds-main">
+        <div className="ds-card ds-schedule-card">
+          <h2 className="ds-card-title">{schedule.scheduleName}</h2>
+          <WeeklySchedule courses={schedule.schedule.courses} />
+          <div className="ds-overall-rating">
+            Overall Rating: {schedule.overallRating.toFixed(1)}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+

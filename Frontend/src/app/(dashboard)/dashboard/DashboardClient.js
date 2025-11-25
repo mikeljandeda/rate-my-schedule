@@ -2,9 +2,10 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import "./dashboard.css";
+import Schedule from "@/components/dashboardSchedule";
 import { addFriend, removeFriend, searchUsers } from "./actions"; // safe database functions that runs server side
 
-export default function DashboardClient({ username, friends: initialFriends }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
+export default function DashboardClient({ username, friends: initialFriends, schedules }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
   const [friends, setFriends] = useState(initialFriends); // current friends list
   const [searchTerm, setSearchTerm] = useState(""); // input value
@@ -156,7 +157,13 @@ export default function DashboardClient({ username, friends: initialFriends }) {
                     <option>Sort by Most Recent</option>
                   </select>
                 </div>
-                <div className="schedule-grid-placeholder">[Schedule Grid Content Area]</div>
+
+                <div className="schedule-list">
+                  {schedules.length === 0 && <p>No schedules yet.</p>}
+                  {schedules.map((sched, idx) => (
+                    <Schedule key={idx} schedule={sched} />
+                  ))}
+                </div>
               </div>
             )}
 

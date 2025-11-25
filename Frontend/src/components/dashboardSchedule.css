@@ -1,0 +1,152 @@
+/************************************
+ * GENERAL PAGE LAYOUT
+ ************************************/
+.ds-page {
+  background: #ffffff; /* keep background white for dashboard */
+  min-height: 100vh;
+  padding: 20px 0 40px;
+  font-family: 'Inter', sans-serif;
+}
+
+/************************************
+ * CARD STYLING
+ ************************************/
+.ds-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.ds-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/************************************
+ * WEEKLY GRID
+ ************************************/
+.ds-schedule-wrapper {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+.ds-schedule-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(5, 1fr); /* time + 5 days */
+  grid-template-rows: 40px repeat(14, 60px);  /* header + hourly increments */
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  overflow: hidden;
+  background: white;
+}
+
+/* Generic cell styling */
+.ds-schedule-grid > div {
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+}
+
+/* Top-left empty cell */
+.ds-header-empty {
+  background: #f9fafb;
+}
+
+/* Day headers */
+.ds-day-header {
+  background: #f9fafb;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+/* Time labels */
+.ds-time-cell {
+  font-size: 12px;
+  color: #4b5563;
+  padding-left: 8px;
+  display: flex;
+  align-items: center;
+  background: #f9fafb;
+  white-space: nowrap;
+}
+
+/* Empty schedule slot (middle cells) */
+.ds-slot-cell {
+  background: #ffffff;
+}
+
+/* Class blocks */
+.ds-class-block {
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* top align text */
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Course block text */
+.ds-class-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-class-time {
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Optional location or additional info */
+.ds-class-location {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* Block colours (assign via JS dynamically) */
+.ds-blue   { background: #dbeafe; }
+.ds-green  { background: #dcfce7; }
+.ds-yellow { background: #fef9c3; }
+.ds-purple { background: #ede9fe; }
+.ds-red    { background: #fee2e2; }
+
+/************************************
+ * OVERALL RATING
+ ************************************/
+.ds-overall-rating {
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 10px;
+  text-align: center;
+  color: #374151;
+}
+
+/* Responsive: make schedule scrollable on smaller screens */
+@media (max-width: 900px) {
+  .ds-schedule-wrapper {
+    overflow-x: scroll;
+  }
+
+  .ds-class-title,
+  .ds-class-time {
+    font-size: 10px;
+  }
+}
+
