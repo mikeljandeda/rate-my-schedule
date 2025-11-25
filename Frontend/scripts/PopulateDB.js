@@ -54,10 +54,10 @@ async function populateDatabase() {
 
     // Schedule indexing
     await db.query(`
-      INSERT INTO Schedule (user_email) VALUES
-      ('jane@ucalgary.ca'),
-      ('john@ucalgary.ca'),
-      ('jack@ucalgary.ca');
+      INSERT INTO Schedule (schedule_name, program, user_email) VALUES
+      ('jane schedule', 'Computer Science', 'jane@ucalgary.ca'),
+      ('john schedule', 'Computer Science', 'john@ucalgary.ca'),
+      ('jack schedule', 'Computer Science', 'jack@ucalgary.ca');
     `);
     // Courses
     // currently not accounting for prerequisites or antirequisites
@@ -92,22 +92,22 @@ async function populateDatabase() {
     // John: CPSC 233 (no tutorial), CPSC 331 (with tutorial), CPSC 359 (no tutorial)
     // Jack: CPSC 441 (no tutorial), CPSC 449 (no tutorial), CPSC 351 (no tutorial)
     await db.query(`
-      INSERT INTO Schedule_and_Courses (tutorial_id, course_id, schedule_id) VALUES
-      (1, 1, 1),
-      (2, 2, 1),
-      (NULL, 9, 1),
-      (NULL, 8, 1),
+      INSERT INTO Schedule_and_Courses (tutorial_id, course_id, schedule_id, colour) VALUES
+      (1, 1, 1, '45F74C'), -- green
+      (2, 2, 1, 'FF5733'), -- red
+      (NULL, 9, 1, '335BFF'), -- blue
+      (NULL, 8, 1, 'FDD835'), -- yellow
       
-      (NULL, 1, 2),
-      (3, 3, 2),
-      (NULL, 5, 2),
-      (2, 2, 2),
+      (NULL, 1, 2, '45F74C'),
+      (3, 3, 2, '45F74C'),
+      (NULL, 5, 2, 'FF5733'),
+      (2, 2, 2, '335BFF'),
 
-      (NULL, 6, 3),
-      (NULL, 7, 3),
-      (NULL, 11, 3),
-      (3, 3, 3),
-      (NULL, 9, 3);
+      (NULL, 6, 3, '335BFF'),
+      (NULL, 7, 3, 'FDD835'),
+      (NULL, 11, 3, 'FF5733'),
+      (3, 3, 3, '45F74C'),
+      (NULL, 9, 3, 'FDD835');
     `);
 
     // Pre assigning reviews
