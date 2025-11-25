@@ -1,0 +1,172 @@
+
+:root {
+    --bg: #EFF6FF;
+    --icon-size: 30px;
+    --card-gutter: 20px;
+    --card-radius: 20px;
+    --shadow: 5px 5px 10px 2px rgba(0,0,0,0.3);
+    --red-filter: invert(29%) sepia(91%) saturate(7442%) hue-rotate(339deg) brightness(96%) contrast(108%); /*use to change the color of the trash can icon*/
+}
+
+/* ensure full-viewport background */
+html, body, #__next {
+    height: 100%;
+    margin: 0;
+}
+
+
+main {
+    min-height: 100vh;          /* full viewport */
+    margin: 0;
+    background-color: var(--bg);
+    font-family: "Inter", Arial, sans-serif;
+    color: #111827;
+    box-sizing: border-box;
+}
+
+.admin-header{
+    margin-top: 0;
+    height: 20vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #2196F3;
+}
+
+.admin-header-greeting {
+    display: flex;
+    align-items: center; /* vertically center text and icon */
+    gap: 0.5rem;
+    color: black;
+}
+
+.admin-wave-wrapper {
+    display: flex;           /* ensures proper flex alignment */
+    align-items: center;     /* vertical center with text */
+}
+
+.admin-greeting-text {
+  font-size: 3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.admin-wave-icon {
+    width: 50px;
+    height: 50px;
+    transform-origin: 70% 70%;
+    animation: wave 1.6s ease-in-out 1;
+}
+
+@keyframes wave {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(14deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+  60%, 100% { transform: rotate(0deg); }
+}
+
+.flagged-review-container{
+    row-gap: 2em;
+    margin-top: 20vh;
+    margin-left: 15vh;
+    margin-right: 15vh;
+    margin-bottom: 5vh;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border-radius: 35px;
+    background: linear-gradient(180deg,#ffffffef,#f6f9ff);
+    box-shadow: var(--shadow);
+    box-sizing: border-box; /*New*/
+    justify-content: center;
+
+}
+
+.flagged-review-card {
+    background-color: white;
+    border-radius: var(--card-radius);
+    padding: 0.5rem;
+    margin: 0 20px;
+    /* width: 100%; */
+    /* margin: 20px 20px, 20px , 20px; top, right, bottom, left */
+    position: relative;
+    box-shadow: var(--shadow);
+}
+
+.remove-review-btn{
+    position: absolute;
+    top: 5px;
+    right: 10px;
+
+    width: var(--icon-size);
+    height: var(--icon-size);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+
+    opacity: 0.7;
+    transition: opacity 0.15s ease;
+}
+
+.remove-review-btn:active { transform: scale(0.98); }
+.remove-review-btn:focus { outline: 2px solid rgba(0,0,0,0.08); }
+
+/* icon color change on hover — this uses CSS filter to tint the SVG to red */
+.remove-review-btn img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: filter 0.12s ease, opacity 0.12s ease;
+    filter: none; /* default color as in file */
+}
+
+/*Make the trash can icon red when the pop over opened*/
+.remove-review-btn:hover img,
+.remove-review-btn[data-open="true"] img {
+    filter: var(--red-filter);
+}
+
+.remove-review-btn:hover {
+    opacity: 1;
+}
+
+
+
+/* small popover for options anchored top-right */
+.card-options {
+  position: absolute;
+  top: 46px;               /* below the icon */
+  right: 12px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 8px 20px rgba(2,6,23,0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 160px;
+  z-index: 100;
+}
+
+/* option buttons inside popover */
+.card-option-btn {
+  background: transparent;
+  border: 1px solid #e6eef8;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+  color: #111827;
+}
+
+.card-option-btn:hover {
+  background: #f3f6ff;
+  border-color: #cfe0ff;
+}
