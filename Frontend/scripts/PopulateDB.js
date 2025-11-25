@@ -54,10 +54,10 @@ async function populateDatabase() {
 
     // Schedule indexing
     await db.query(`
-      INSERT INTO Schedule (user_email) VALUES
-      ('jane@ucalgary.ca'),
-      ('john@ucalgary.ca'),
-      ('jack@ucalgary.ca');
+      INSERT INTO Schedule (user_email, schedule_title) VALUES
+      ('jane@ucalgary.ca', 'Janes Schedule'),
+      ('john@ucalgary.ca', 'Johns Schedule'),
+      ('jack@ucalgary.ca', NULL);
     `);
     // Courses
     // currently not accounting for prerequisites or antirequisites

@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="ugfHGvYjV6t8nrSJbA30" name="Page-1">
-        <mxGraphModel dx="1844" dy="489" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="1792" dy="315" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -151,10 +151,10 @@
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="43" value="" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;" parent="1" vertex="1">
-                    <mxGeometry x="510" y="400" width="170" height="40" as="geometry"/>
+                    <mxGeometry x="510" y="400" width="255" height="40" as="geometry"/>
                 </mxCell>
                 <mxCell id="44" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="43" vertex="1">
-                    <mxGeometry width="170" height="40" as="geometry"/>
+                    <mxGeometry width="255" height="40" as="geometry"/>
                 </mxCell>
                 <mxCell id="45" value="&lt;u&gt;Schedule_ID&lt;/u&gt;" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;top=0;left=0;bottom=0;right=0;pointerEvents=1;" parent="44" vertex="1">
                     <mxGeometry width="85" height="40" as="geometry">
@@ -163,6 +163,11 @@
                 </mxCell>
                 <mxCell id="46" value="User_Email" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;top=0;left=0;bottom=0;right=0;pointerEvents=1;" parent="44" vertex="1">
                     <mxGeometry x="85" width="85" height="40" as="geometry">
+                        <mxRectangle width="85" height="40" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="110" value="Schedule_Title" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;top=0;left=0;bottom=0;right=0;pointerEvents=1;" vertex="1" parent="44">
+                    <mxGeometry x="170" width="85" height="40" as="geometry">
                         <mxRectangle width="85" height="40" as="alternateBounds"/>
                     </mxGeometry>
                 </mxCell>
@@ -219,7 +224,7 @@
                 <mxCell id="72" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="71" vertex="1">
                     <mxGeometry width="390" height="40" as="geometry"/>
                 </mxCell>
-                <mxCell id="107" value="Tutorial_ID" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;top=0;left=0;bottom=0;right=0;pointerEvents=1;" vertex="1" parent="72">
+                <mxCell id="107" value="Tutorial_ID" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;top=0;left=0;bottom=0;right=0;pointerEvents=1;" parent="72" vertex="1">
                     <mxGeometry width="130" height="40" as="geometry">
                         <mxRectangle width="130" height="40" as="alternateBounds"/>
                     </mxGeometry>
@@ -289,7 +294,7 @@
                 <mxCell id="85" value="Reviews" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
                     <mxGeometry x="-230" y="330" width="70" height="30" as="geometry"/>
                 </mxCell>
-                <mxCell id="94" value="" style="endArrow=classic;html=1;exitX=0.557;exitY=0.975;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.182;entryY=1.075;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="87" target="44" edge="1">
+                <mxCell id="94" value="" style="endArrow=classic;html=1;exitX=0.557;exitY=0.975;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.118;entryY=0.98;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="87" target="44" edge="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
                         <mxPoint x="200" y="490" as="sourcePoint"/>
                         <mxPoint x="250" y="440" as="targetPoint"/>
@@ -401,7 +406,7 @@
                         <mxRectangle width="90" height="40" as="alternateBounds"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="108" value="" style="endArrow=classic;html=1;exitX=0.828;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.776;entryY=1.075;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="72" target="44">
+                <mxCell id="108" value="" style="endArrow=classic;html=1;exitX=0.828;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.51;entryY=1.02;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="72" target="44" edge="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
                         <mxPoint x="780" y="580" as="sourcePoint"/>
                         <mxPoint x="830" y="530" as="targetPoint"/>
@@ -413,7 +418,7 @@
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="109" value="" style="endArrow=classic;html=1;exitX=0.144;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.124;entryY=1.05;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="72" target="79">
+                <mxCell id="109" value="" style="endArrow=classic;html=1;exitX=0.144;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.124;entryY=1.05;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="72" target="79" edge="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
                         <mxPoint x="340" y="860" as="sourcePoint"/>
                         <mxPoint x="-220" y="940" as="targetPoint"/>
