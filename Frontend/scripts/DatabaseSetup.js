@@ -71,7 +71,6 @@ async function createTables(connection) {
       program VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       user_email VARCHAR(255) NOT NULL,
-      schedule_title VARCHAR(255) DEFAULT NULL,
       FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
     );
     `,
