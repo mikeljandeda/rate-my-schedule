@@ -71,6 +71,7 @@ async function createTables(connection) {
       program VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       user_email VARCHAR(255) NOT NULL,
+      schedule_title VARCHAR(255) DEFAULT NULL,
       FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
     );
     `,
@@ -119,7 +120,7 @@ async function createTables(connection) {
       reviews_id INT AUTO_INCREMENT PRIMARY KEY,
       workload_ratings INT,
       difficulty_ratings INT,
-      comments VARCHAR(255),
+      comments TEXT,
       schedule_id INT,
       user_email VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
