@@ -467,21 +467,29 @@ main {
   filter: none; /* default (unflagged) */
 }
 
+/* Disabled flag button (after user clicks) */
+.comment-flag-btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none; /* ensure no further interaction */
+}
+
+/* Small message shown when flagged */
+.flag-message {
+  position: absolute;
+  top: 12px;
+  right: 44px; /* sits left of the flag button */
+  color: red; /* red text */
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  z-index: 6;
+}
+
 /* Hover visual cue (non-flagged) */
 .comment-flag-btn:hover img { filter: brightness(0.85); }
 
-/* When flagged, tint the icon red via CSS filter and slightly increase opacity */
-.comment-card[data-flagged="true"] .comment-flag-btn img {
-  /* The filter below approximates a red tint; it works with most single-color SVGs */
-  filter: invert(29%) sepia(91%) saturate(7442%) hue-rotate(339deg) brightness(96%) contrast(108%);
-  opacity: 1;
-}
 
-/* Give the whole card a subtle red outline when flagged */
-.comment-card[data-flagged="true"] {
-  box-shadow: 0 6px 18px rgba(255, 60, 60, 0.08);
-  border: 3px solid rgba(255, 0, 0, 0.12);
-}
 
 /* divider between comments like screenshot horizontal line */
 .comment-divider {

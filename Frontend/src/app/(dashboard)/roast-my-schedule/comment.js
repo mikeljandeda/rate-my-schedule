@@ -4,31 +4,39 @@ import { useState } from "react";
 
 
 /* A single comment */
-export default function Comment({ comment, onToggleFlag }) {
+export default function Comment({ comment, onFlag }) {
 
-    const [flagged, setFlagged] = useState(!!comment.flagged);
+  const [flagged, setFlagged] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
 
-    //Call this function when the flag is clicked
-    const toggleFlag = (e) => {
-      e.stopPropagation(); // avoid bubbling if parent has click handlers
-      const next = !flagged;
-      setFlagged(next);
-      // inform parent if they provided a handler (useful to persist on server)
-      if (typeof onToggleFlag === "function") onToggleFlag(comment.id, next);
+    const handleFlag = (e) => {
+      e.stopPropagation();
+      if (flagged) return;          // guard: if already flagged, do nothing
+      setFlagged(true);             // mark as flagged locally (prevents further clicks)
+      setShowMessage(true);         // show the "Comment flagged" message
+
+    // optionally inform parent (API save, analytics, etc.)
+    if (typeof onFlag === "function") onFlag(comment.id);
+
+    // auto-hide the message after 3 seconds (optional)
+    setTimeout(() => setShowMessage(false), 3000);
   };
 
   return (
-    <article className="comment-card" data-flagged={flagged ? "true" : "false"}>
+    <article className="comment-card">
 
+      {/* flag button anchored to top-right; disabled once clicked */}
       <button
         className="comment-flag-btn"
-        onClick={toggleFlag}
-        aria-pressed={flagged}
-        aria-label={flagged ? "Unflag comment" : "Flag comment"}
-        title={flagged ? "Unflag comment" : "Flag comment"}
+        onClick={handleFlag}
+        disabled={flagged}
+        title={flagged ? "Comment flagged" : "Flag comment"}
       >
         <Image src="/assets/flag-2-svgrepo-com.svg" alt="Flag" width={20} height={20} />
       </button>
+
+      {/* Inline one-time message that appears after clicking the flag button */}
+      {showMessage && <div className="flag-message">Comment Flagged!</div>}
 
       <div className="comment-meta-row">
         {/* For the Avatar */}
