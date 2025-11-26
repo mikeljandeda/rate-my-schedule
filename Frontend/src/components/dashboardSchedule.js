@@ -98,7 +98,7 @@ export default function Schedule({ schedule }) {
           <h2 className="ds-card-title">{schedule.scheduleName}</h2>
           <WeeklySchedule courses={schedule.schedule.courses} />
           <div className="ds-overall-rating">
-            Overall Rating: {schedule.overallRating.toFixed(1)}
+            ⭐️ Overall Rating: {schedule.overallRating.toFixed(1)}
           </div>
         </div>
       </section>

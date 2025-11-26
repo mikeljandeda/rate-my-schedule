@@ -138,15 +138,74 @@
   color: #374151;
 }
 
-/* Responsive: make schedule scrollable on smaller screens */
+/* ================================
+   MOBILE SCHEDULE IMPROVEMENTS
+================================ */
+
 @media (max-width: 900px) {
+  /* Make the grid a bit more compact */
+  .ds-schedule-grid {
+    grid-template-columns: 60px repeat(5, minmax(60px, 1fr));
+    grid-template-rows: 30px repeat(14, 50px); /* slightly shorter rows */
+  }
+
+  /* Reduce padding in cells for small screens */
+  .ds-time-cell {
+    font-size: 10px;
+    padding-left: 4px;
+  }
+
+  .ds-day-header {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+
+  /* Class blocks smaller */
+  .ds-class-block {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+
+  .ds-class-title {
+    font-size: 9px;
+  }
+
+  .ds-class-time {
+    font-size: 8px;
+  }
+
+  .ds-class-location {
+    font-size: 8px;
+  }
+
+  /* Scroll wrapper full width */
   .ds-schedule-wrapper {
-    overflow-x: scroll;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
+  }
+
+  /* Optional: hide overflow ellipsis more aggressively */
+  .ds-class-block {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 400px) {
+  .ds-schedule-grid {
+    grid-template-columns: 50px repeat(5, minmax(50px, 1fr));
+    grid-template-rows: 25px repeat(14, 45px);
+  }
+
+  .ds-class-block {
+    padding: 1px 3px;
   }
 
   .ds-class-title,
-  .ds-class-time {
-    font-size: 10px;
+  .ds-class-time,
+  .ds-class-location {
+    font-size: 7px;
   }
 }
 

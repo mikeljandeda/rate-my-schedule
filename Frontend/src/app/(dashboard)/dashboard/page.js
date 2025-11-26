@@ -10,6 +10,7 @@ export default async function DashboardPage() {
   const user = jwt ? extractUserFromToken(jwt) : null;
 
   const username = user?.username;
+  const userEmail = user?.user_email;
 
   // MAKE SURE TO DO THE REDIRECT BEFORE FETCHING FROM THE DATABASE TO REDUCE UNNECESSARY FETCHING
 
@@ -369,7 +370,8 @@ export default async function DashboardPage() {
   return <DashboardClient 
       username={username || "Guest"}
       friends={friends} 
-      schedules={schedules} />;
+      schedules={schedules}
+      userEmail={userEmail} />;
 }
 
 
