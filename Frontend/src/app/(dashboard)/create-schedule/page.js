@@ -111,36 +111,57 @@ export default function CreateSchedulePage() {
   const [year, setYear] = useState("");
   const [semester, setSemester] = useState("");
 
-  // Full course list (later loaded from DB)
-  const courseCatalog = [
-    { code: "CPSC 231", name: "Intro to Computer Science", day: "Monday", start: "09:00", end: "10:00"},
-    { code: "MATH 265", name: "Calculus I", day: "Monday", start: "11:00", end: "12:00"},
-    { code: "CHEM 201", name: "General Chemistry", day: "Thursday", start: "14:00", end: "15:00"},
-    { code: "ENGG 200", name: "Engineering Design", day: "Wednesday", start: "12:00", end: "13:00"},
-    { code: "PHYS 259", name: "Physics I", day: "Friday", start: "15:00", end: "16:00"},
-  ];
-
+  // Loading from DB
+  const [courseCatalog, setCourseCatalog] = useState([]);
   const [selectedCourses, setSelectedCourses] = useState([]);
-
   const [searchTerm, setSearchTerm] = useState("");
 
   const canChooseCourses = scheduleName.trim() !== "" && year.trim() !== "" && semester.trim() !== "";
 
-function addCourse(course) {
-  if (selectedCourses.some((c) => c.code === course.code)) {
-    return;
+  // Load courses from backend when year + semester are chosen
+  async function fetchCourses() {
+    try {
+      const response = await fetch(`/api/courses?year=${year}&semester=${semester}`);
+      const data = await response.json();
+
+      // Convert DB fields to frontend fields
+      const formatted = data.map((c) => ({
+        code: c.course_code,
+        name: c.course_title,
+        section: c.section,
+        time: c.time,
+        year_semester: c.year_semester,
+      }));
+
+      setCourseCatalog(formatted);
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+    }
   }
 
-  // Assign a unique color
-  const color = assignColor(selectedCourses);
+  // Trigger course loading when year + semester are filled
+  React.useEffect(() => {
+    if (canChooseCourses) {
+      fetchCourses();
+    }
+  }, [year, semester]);
 
-  const courseWithColor = {
-    ...course,
-    color
-  };
+  
+  function addCourse(course) {
+    if (selectedCourses.some((c) => c.code === course.code)) {
+      return;
+    }
 
-  setSelectedCourses([...selectedCourses, courseWithColor]);
-}
+    // Assign a unique color
+    const color = assignColor(selectedCourses);
+
+    const courseWithColor = {
+      ...course,
+      color
+    };
+
+    setSelectedCourses([...selectedCourses, courseWithColor]);
+  }
 
   function removeCourse(code) {
     setSelectedCourses(selectedCourses.filter((c) => c.code !== code));
