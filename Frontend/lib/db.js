@@ -370,6 +370,92 @@ export async function GetFriends_Client(user){
     }
   }
 }
+
+
+/* Get the courses of a schedule_id = 1 (EXAMPLE)
+SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
+  FROM Courses c
+  JOIN Schedule_and_Courses sc
+    ON c.course_id = sc.course_id
+  JOIN Tutorials tut
+    ON c.course_id = tut.course_id
+  WHERE sc.schedule_id = 1;
+*/
+
+
+/**
+ * Fetch all schedules from the database
+ * @returns {Array<Object>} An array of schedule objects with their courses
+ */
+export async function getAllSchedules() {
+
+  let connection;
+  try {
+    connection = await db.getConnection();
+
+    // Fetch all schedules with user info
+    const [schedules] = await connection.execute(
+      `SELECT u.user_name, s.created_at, s.schedule_name, s.program, s.schedule_id 
+      FROM Schedule s
+      JOIN User u 
+        ON s.user_email = u.user_email`
+    );
+    // console.log(schedules);
+    // schedules[2].courses = ['CPSC 213', 'CPSC 313'];
+    // console.log(schedules[2]);
+
+    // Fetch courses for each schedule
+    for (let i = 0; i < schedules.length; i++) {
+      const sched_id = schedules[i].schedule_id;
+      const [fetched_courses] = await connection.execute(
+        `SELECT c.course_code AS CourseCode, c.time, sc.colour, tut.time AS tutorial_time
+        FROM Courses c
+        JOIN Schedule_and_Courses sc
+          ON c.course_id = sc.course_id
+        LEFT JOIN Tutorials tut
+          ON c.course_id = tut.course_id
+        WHERE sc.schedule_id = ?`,
+        [sched_id]
+      );
+      schedules[i].courses = fetched_courses;
+      // Parse time into day, start, end
+      schedules[i].courses.forEach(course => {
+        let time_parse = course.time.split(' ');
+        course.day = time_parse[0];
+        course.start = time_parse[1].split('-')[0];
+        course.end = time_parse[1].split('-')[1];
+
+        // clean up
+        delete course.time;
+        // Parse tutorial time if exists
+        if (course.tutorial_time !== null) {
+          course.tutorial = ParseTutorialTime(course.tutorial_time, course.CourseCode);
+        } else {
+          course.tutorial = null;
+        }
+        // clean up
+        delete course.tutorial_time;
+        
+        // format the lecture course code
+        course.CourseCode = course.CourseCode + ' LEC';
+      });
+    }
+    // console.log(schedules);
+
+    return schedules;
+  } catch (error) {
+    console.error('Database error in getAllPosts, schedule fetch:', error);
+    return [];
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+    // console.log(typeof schedules);
+    // console.log(schedules);
+  }
+}
+
+
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username
@@ -392,3 +478,19 @@ async function GetUserEmailByUsername(username) {
     return null;
   }
 }
+
+/**
+ * Tutorial Parser Helper Function
+ * @param {string} timeStr - e.g., 'TR 18:00-20:00'
+ * @returns {Object} An object with tutorialCode, day, start, end
+ */
+function ParseTutorialTime(timeStr, courseCode) {
+  const [days, times] = timeStr.split(' ');
+  const tutorial = {
+    CourseCode: courseCode + ' TUT',
+    day: days,
+    start: times.split('-')[0],
+    end: times.split('-')[1]
+  };
+  return tutorial;
+} 

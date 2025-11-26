@@ -202,8 +202,27 @@ async function runGetFriendsTest() {
     }
 }
 
+
+/**
+ * Test the getAllSchedules function
+ */
+async function testGetAllSchedules() {
+  try {
+    const schedules = await DB.getAllSchedules();
+    console.log("Fetched schedules:", JSON.stringify(schedules, null, 2));
+  } catch (error) {
+    console.error("Error running getAllSchedules test:", error);
+  } finally{
+    await DB.default.end();
+  }
+}
+
+
+
+
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
-runGetFriendsTest();
+// runGetFriendsTest();
+testGetAllSchedules();
