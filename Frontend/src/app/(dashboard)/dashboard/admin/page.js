@@ -27,7 +27,7 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
         data-open={optionsOpen ? "true" : "false"} /* used by CSS filter */
         title={optionsOpen ? "Close options" : "Options"}
       >
-        <Image src="/assets/trash.svg" alt="Remove Review" width={28} height={28} />
+        <Image src="/assets/trash.svg" alt="Remove Review" width={30} height={30} />
       </button>
 
       {/* popover showing actions */}
@@ -85,13 +85,13 @@ export default function AdminPage() {
         {/* Header */}
       <div className="admin-header">
         <div className="admin-header-greeting">
-            <h1 className="admin-greeting-text" style={{ margin: 0 }}>Welcome to the Admin Page</h1>
+            <h1 className="admin-greeting-text" style={{ margin: 0 }}>Welcome to Admin Page</h1>
             <div className="admin-wave-wrapper">
                 <Image
                     src="/assets/wave.svg"
                     alt="Waving hand"
-                    width={34}
-                    height={34}
+                    width={50}
+                    height={50}
                     className="admin-wave-icon"
                 />
             </div>

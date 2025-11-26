@@ -1,10 +1,36 @@
+"use client";
+import Image from "next/image";
+import { useState } from "react";
+
 
 /* A single comment */
-export default function Comment({ comment }) {
-  return (
-    <article className="comment-card">
-      <div className="comment-meta-row">
+export default function Comment({ comment, onToggleFlag }) {
 
+    const [flagged, setFlagged] = useState(!!comment.flagged);
+
+    //Call this function when the flag is clicked
+    const toggleFlag = (e) => {
+      e.stopPropagation(); // avoid bubbling if parent has click handlers
+      const next = !flagged;
+      setFlagged(next);
+      // inform parent if they provided a handler (useful to persist on server)
+      if (typeof onToggleFlag === "function") onToggleFlag(comment.id, next);
+  };
+
+  return (
+    <article className="comment-card" data-flagged={flagged ? "true" : "false"}>
+
+      <button
+        className="comment-flag-btn"
+        onClick={toggleFlag}
+        aria-pressed={flagged}
+        aria-label={flagged ? "Unflag comment" : "Flag comment"}
+        title={flagged ? "Unflag comment" : "Flag comment"}
+      >
+        <Image src="/assets/flag-2-svgrepo-com.svg" alt="Flag" width={20} height={20} />
+      </button>
+
+      <div className="comment-meta-row">
         {/* For the Avatar */}
         <div className="comment-avatar">
           <span style={{fontSize: '0.85rem', color: '#3c6fb6', fontWeight: 800}}>
