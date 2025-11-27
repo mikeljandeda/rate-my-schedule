@@ -11,6 +11,8 @@
   --icon-size: 40px;  /* Set icon size */
   --gutter: 16px; /* Space between the icon */
   --commentbg: #497DBD;
+  --flag-size: 28px;
+  --flag-gap: 12px;
 }
 
 
@@ -438,10 +440,10 @@ main {
 
 .rating-pill {
   background: rgba(255,255,255,0.12);
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: 999px;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.80rem;
   border: 1px solid rgba(255,255,255,0.06);
 }
 
@@ -456,6 +458,8 @@ main {
 
 /* Flag button inside comment card (top-right) */
 .comment-card {
+  /* adds right padding equal to flag icon + gap (prevents overlap) */
+  padding-right: calc(var(--flag-size) + var(--flag-gap) + 8px);
   position: relative; /* ensure absolute children anchor to the card */
 }
 
@@ -464,8 +468,8 @@ main {
   position: absolute;
   top: 8px;
   right: 10px;
-  width: 28px;
-  height: 28px;
+  width: var(--flag-size);
+  height: var(--flag-size);
   padding: 4px;
   display: inline-flex;
   align-items: center;
@@ -475,7 +479,7 @@ main {
   cursor: pointer;
   opacity: 0.88;
   transition: transform 120ms ease, opacity 120ms ease;
-  z-index: 5;
+  z-index: 40;
 }
 
 .comment-flag-btn:active { transform: scale(0.96); }
@@ -487,7 +491,7 @@ main {
   height: 100%;
   display: block;
   transition: filter 120ms ease, opacity 120ms ease;
-  filter: none; /* default (unflagged) */
+  filter: invert(100%) brightness(200%); /* default (unflagged) color to white */
 }
 
 /* Disabled flag button (after user clicks) */
@@ -502,11 +506,15 @@ main {
   position: absolute;
   top: 12px;
   right: 44px; /* sits left of the flag button */
-  color: re; /* red text */
+  color: white; /* red text */
   padding: 6px 10px;
   font-weight: 600;
   font-size: 0.85rem;
-  z-index: 6;
+  z-index: 41;
+  background: #487fc2;
+  border: 1px solid white;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.18);
+  border-radius: 15px;
 }
 
 /* Hover visual cue (non-flagged) */
@@ -851,6 +859,9 @@ main {
 }
 
 
+
+
+
 /* Mobile Design For Comment Page and Comment Modal*/
 
 
@@ -965,6 +976,10 @@ main {
   display: flex;
   flex-direction: column;
   gap: 2px;
+
+  /* important: allow this flex child to shrink so ratings can sit to the right */
+  flex: 1 1 auto;
+  min-width: 0; /* allows children to shrink below their content width */
 }
 
 /* author (bolder) */
@@ -978,7 +993,7 @@ main {
 .comment-time {
   font-size: 0.78rem;
   opacity: 0.85;
-  margin-top: 0;
+  margin-top: 2px;
   color: rgba(255,255,255,0.85);
 }
 
@@ -1010,9 +1025,13 @@ main {
 @media (max-width: 431px) {
   .form-row--two { flex-direction: row; gap: 6px; }
   .form-input--small { width: 50%; min-width: 90px; }
-  .comment-avatar--small { width: 32px; height: 32px; }
-  .comment-author { font-size: 0.9rem; }
-  .comment-text { font-size: 0.93rem; }
+  .comment-avatar--small { width: 30px; height: 30px; }
+  .comment-author { font-size: 0.85rem; margin-right: 3px;  }
+  .comment-text { font-size: 0.90rem; }
+  .rating-pill{
+    font-size: 10px; 
+    margin-left: 3px; 
+  }
 
 }
 
