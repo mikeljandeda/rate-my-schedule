@@ -491,8 +491,6 @@ export async function setFlagComment_Client(review_id) {
       return false; 
     }
     
-    // Should not be reached, but included for completeness
-    return true; 
 
   } catch (error) {
     console.error('❌ Database error in setFlagComment_Client:', error);
@@ -634,6 +632,58 @@ export async function getAllFlaggedComment_Admin(){
   }
 }
 
+/**
+ * Resets the flag of a review
+ * @param review_id The review id of the review
+ * @returns True for success, else false
+ */
+export async function resetFlagComment_Admin(review_id){
+  
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the UPDATE query
+    // Sets report_flag = FALSE for the given review_id
+    const query = `
+      UPDATE Reviews
+      SET report_flag = FALSE
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    if (result.affectedRows >= 1) {
+      console.log(`✅ Report flag reset to FALSE for review ID ${review_id}.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This happens if the review_id doesn't exist.
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not reset.`);
+      return false; 
+    }
+    
+    // Should not be reached
+    return true; 
+
+  } catch (error) {
+    console.error('❌ Database error in resetFlagComment_Admin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username

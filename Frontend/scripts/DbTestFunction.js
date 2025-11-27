@@ -484,6 +484,100 @@ async function runGetAllFlaggedCommentTest_ReadOnly() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runResetFlagCommentTest() {
+    
+    // --- Define Test Data ---
+    const reviewIdToFlag = 8;        // Test ID for successful reset
+    const reviewIdToReReset = 9;     // Test ID for idempotent reset
+    const reviewIdToFail = 11;       // Test ID for failure check (if we can unflag it)
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting resetFlagComment_Admin Test Suite (Zero SQL) ---`);
+
+    try {
+        // 1. --- SETUP: FLAG REVIEWS THAT NEED TO BE RESET ---
+        // We use the application function being tested to set the required state (FLAGGED).
+        // If these functions fail, the subsequent reset tests may be unreliable, but we proceed.
+        console.log(`\n[SETUP] Flagging Review IDs ${reviewIdToFlag}, ${reviewIdToReReset}, and ${reviewIdToFail} using DB.setFlagComment_Client...`);
+        
+        let setupFlagSuccess1 = await DB.setFlagComment_Client(reviewIdToFlag);
+        let setupFlagSuccess2 = await DB.setFlagComment_Client(reviewIdToReReset);
+        let setupFlagSuccess3 = await DB.setFlagComment_Client(reviewIdToFail);
+        
+        if (!setupFlagSuccess1 || !setupFlagSuccess2 || !setupFlagSuccess3) {
+            console.warn(`⚠️ Warning: Failed to set initial FLAGGED state for all reviews. Tests may be unreliable.`);
+        } else {
+             console.log(`[SETUP] All target reviews successfully flagged.`);
+        }
+        
+        
+        // --- Test 1: Successful Flag Reset (Review 8) ---
+        console.log(`\n[TEST 1] Testing successful flag reset of Review ID ${reviewIdToFlag} (Should succeed)...`);
+        const success1 = await DB.resetFlagComment_Admin(reviewIdToFlag);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review ID ${reviewIdToFlag} flag successfully reset.`);
+        } else {
+            console.error(`\n❌ Failed: Flag reset attempt returned false.`);
+        }
+        
+        // --- Test 2: Idempotent Reset (Review 9: Resetting an already reset review) ---
+        // We run the reset twice on the same review. The second call should still return true.
+        console.log(`\n[TEST 2a] Flagging Review ID ${reviewIdToReReset} again to ensure it's flagged...`);
+        await DB.setFlagComment_Client(reviewIdToReReset); // Re-flagging
+        
+        console.log(`\n[TEST 2b] Attempting first reset of Review ID ${reviewIdToReReset}...`);
+        await DB.resetFlagComment_Admin(reviewIdToReReset);
+        
+        console.log(`\n[TEST 2c] Attempting idempotent reset of Review ID ${reviewIdToReReset} (Should succeed)...`);
+        const success2 = await DB.resetFlagComment_Admin(reviewIdToReReset);
+
+        if (success2 === true) {
+             console.log(`\n✅ Success: Idempotent reset correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Idempotent reset incorrectly returned false.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}) (Should fail)...`);
+        const success3 = await DB.resetFlagComment_Admin(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input (Should fail)...`);
+        const success4 = await DB.resetFlagComment_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Final Check (Review 11): Resetting a flagged review ---
+        console.log(`\n[TEST 5] Testing successful reset of Review ID ${reviewIdToFail} (Should succeed)...`);
+        const success5 = await DB.resetFlagComment_Admin(reviewIdToFail);
+
+        if (success5 === true) {
+             console.log(`\n✅ Success: Review ID ${reviewIdToFail} flag successfully reset.`);
+        } else {
+            console.error(`\n❌ Failed: Final reset failed and returned false.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -492,4 +586,5 @@ async function runGetAllFlaggedCommentTest_ReadOnly() {
 // testGetAllSchedules();
 // runAddCommentTest();
 // runSetFlagCommentTest()
-runGetAllFlaggedCommentTest_ReadOnly()
+// runGetAllFlaggedCommentTest_ReadOnly()
+runResetFlagCommentTest()
