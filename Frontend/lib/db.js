@@ -379,12 +379,76 @@ export async function GetFriends_Client(user){
  * @param {int} overall_ratings     The user's overall rating
  * @param {int} schedule_id         The id of the schedule to be commented
  * @param {string} comment    The user's comment of the schedule
+ * @return {boolean} True for succes operation, false for failed operation
  */
-export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedulde_id, comment){
+export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedule_id, comment){
+  // 1. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email or null.
+  const useremail = await GetUserEmailByUsername(username);
+
+  if (!useremail) {
+    console.error(`Error: User '${username}' not found. Cannot add review.`);
+    return false;
+  }
   
+  // Basic validation check for required data
+  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null || overall_ratings == null) {
+      console.error('Missing required rating or schedule ID for review.');
+      return false;
+  }
+
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Prepare the INSERT query, including the new 'overall_ratings' column
+    const query = `
+      INSERT INTO Reviews (
+          workload_ratings, 
+          difficulty_ratings,
+          overall_ratings,  
+          comments, 
+          schedule_id, 
+          user_email
+      ) VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    
+    // 4. Execute the query, ensuring 'overall_ratings' is included in the parameter array
+    const [result] = await connection.query(query, [
+      workload_ratings,
+      difficulty_ratings,
+      overall_ratings, // <-- NEW PARAMETER MAPPED HERE
+      comment,
+      schedule_id,
+      useremail
+    ]);
+
+    // 5. Check the result and return boolean
+    if (result.affectedRows === 1) {
+      console.log(`Review added successfully by ${username} for schedule ID ${schedule_id}.`);
+      return true; // Success
+    } else {
+      console.error('Failed to insert review, affectedRows was 0.');
+      return false; 
+    }
+
+  } catch (error) {
+    // 6. Handle errors
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+        console.error(`Error: Schedule ID ${schedule_id} or Client email ${useremail} does not exist. Foreign key constraint failed.`);
+    } else {
+        console.error('Database error in addComment_Client:', error);
+    }
+    return false; // Failure due to database error
+  } finally {
+    // 7. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
 }
-
-
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
   FROM Courses c

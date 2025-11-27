@@ -217,12 +217,121 @@ async function testGetAllSchedules() {
   }
 }
 
+/**
+ * Test the addComment_Client function.
+ * Assumes the Schedule IDs 1, 2, 3 exist from the PopulateDB script.
+ */
+async function runAddCommentTest() {
+    // --- Define Test Data ---
+    const reviewerUsername = "jdoe"; // Jane Doe (user_email: jane@ucalgary.ca)
+    const validScheduleId = 2;       // John's schedule (schedule_id: 2)
+    const invalidScheduleId = 999;
+    const nonExistentUsername = "ghostUser";
+    
+    console.log(`\n--- Starting AddComment_Client Test Suite (Updated Schema) ---`);
+
+    try {
+        // --- Test 1: Successful Review (All ratings included) ---
+        console.log('\n[TEST 1] Testing successful review insertion...');
+        const success1 = await DB.addComment_Client(
+            reviewerUsername, 
+            5,          // workload_ratings
+            4,          // difficulty_ratings
+            5,          // overall_ratings (NEWLY ADDED)
+            validScheduleId, 
+            "Jane loves John's schedule! Everything is 5/5."
+        );
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review inserted successfully with all three ratings.`);
+        } else {
+            console.error(`\n❌ Failed: Successful review attempt returned false.`);
+        }
+        
+        // --- Test 2: Failure - Invalid Schedule ID ---
+        console.log(`\n[TEST 2] Testing failure with non-existent schedule ID (${invalidScheduleId})...`);
+        const success2 = await DB.addComment_Client(
+            reviewerUsername, 
+            3, 
+            3, 
+            3, // Include overall_ratings
+            invalidScheduleId, 
+            "This review should fail due to bad Schedule ID."
+        );
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Invalid Schedule ID correctly returned false (Foreign Key violation).`);
+        } else {
+            console.error(`\n❌ Failed: Invalid Schedule ID incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent User ---
+        console.log(`\n[TEST 3] Testing failure with non-existent user (${nonExistentUsername})...`);
+        const success3 = await DB.addComment_Client(
+            nonExistentUsername, 
+            1, 
+            1, 
+            1, // Include overall_ratings
+            validScheduleId, 
+            "This review should fail because the user doesn't exist."
+        );
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent user correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent user incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Missing Rating Data (Testing workload as null) ---
+        // Note: The validation now checks all three ratings (workload, difficulty, overall)
+        console.log(`\n[TEST 4] Testing failure with missing workload_ratings (null)...`);
+        const success4 = await DB.addComment_Client(
+            reviewerUsername, 
+            null, // Missing workload rating
+            2, 
+            2, // Include overall_ratings
+            validScheduleId, 
+            "This review should fail due to missing rating."
+        );
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Missing rating data (workload) correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Missing rating data incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Failure - Missing Rating Data (Testing overall as null) ---
+        console.log(`\n[TEST 5] Testing failure with missing overall_ratings (null)...`);
+        const success5 = await DB.addComment_Client(
+            reviewerUsername, 
+            2, 
+            2, 
+            null, // Missing overall rating
+            validScheduleId, 
+            "This review should fail due to missing overall rating."
+        );
+
+        if (success5 === false) {
+             console.log(`\n✅ Success: Missing rating data (overall) correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Missing overall rating data incorrectly returned true.`);
+        }
 
 
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- FINAL CLEANUP: Close the Connection Pool ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-testGetAllSchedules();
+// testGetAllSchedules();
+runAddCommentTest();
