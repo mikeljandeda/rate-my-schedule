@@ -15,6 +15,10 @@ body {
     color: var(--text-color);
 }
 
+h2 {
+  color: #2d72d9;
+}
+
 /* --- Main Dashboard Layout --- */
 .dashboard-container {
     padding-top: 0;
@@ -793,6 +797,39 @@ body {
     width: 100%;
   }
 }
+
+.password-group {
+  position: relative;
+}
+
+.input-with-indicator {
+  position: relative;
+}
+
+.input-with-indicator .indicator {
+  position: absolute;
+  right: 0rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+}
+
+.password-hint {
+  color: #d93025;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+  min-height: 1em; /* reserve space to avoid shift */
+}
+
+input.valid {
+  border-color: #34a853;
+}
+
+input.invalid {
+  border-color: #d93025;
+}
+
 
 
 

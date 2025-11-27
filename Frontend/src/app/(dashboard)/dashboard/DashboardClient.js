@@ -26,6 +26,8 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   const [newPassword, setNewPassword] = useState(""); // new password input
   const [confirmPassword, setConfirmPassword] = useState(""); // confirm new password input
   const [savingPassword, setSavingPassword] = useState(false); // loading state for password update
+  const [newPasswordErrors, setNewPasswordErrors] = useState([]);
+
 
 
   // Slider positioning effect
@@ -120,27 +122,58 @@ export default function DashboardClient({ username, friends: initialFriends, sch
     alert("Account deletion is not implemented yet.");
   }
 
+  // rules for the password (same as login page)
+  function validatePasswordRules(pwd) {
+    const rules = [];
+
+    if (pwd.length < 8)
+      rules.push("At least 8 characters long.");
+    if (!/[A-Z]/.test(pwd))
+      rules.push("Must contain at least one uppercase letter.");
+    if (!/[a-z]/.test(pwd))
+      rules.push("Must contain at least one lowercase letter.");
+    if (!/[0-9]/.test(pwd))
+      rules.push("Must contain at least one number.");
+    if (!/[!@#$%^&*(),.?\":{}|<>]/.test(pwd))
+      rules.push("Must contain at least one special character.");
+
+    return rules;
+  }
+
+
+
+
+
+
   // Handle changing password
   async function handleChangePassword() {
+    if (!currentPassword.trim()) {
+      alert("Please enter your current password.");
+      return;
+    }
+
+    // I need to do an API call to the server to check if the password matches up (THIS IS IMPORTANT)
+
     if (newPassword !== confirmPassword) {
       alert("New passwords do not match.");
       return;
     }
 
-    if (newPassword.length < 6) {
-      alert("Password must be at least 6 characters.");
+    const errors = validatePasswordRules(newPassword);
+    if (errors.length > 0) {
+      alert("Password must include:\n• " + errors.join("\n• "));
       return;
     }
 
     setSavingPassword(true);
 
     try {
-      // TODO: replace with real backend action:
-      // await updatePassword({ currentPassword, newPassword });
+      // TODO: real backend call:
+      // await updatePassword({ currentPassword, newPassword })
 
       await new Promise(res => setTimeout(res, 500)); // mock delay
 
-      alert("Password updated successfully.");
+      alert("Password updated successfully!");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -148,6 +181,8 @@ export default function DashboardClient({ username, friends: initialFriends, sch
       setSavingPassword(false);
     }
   }
+
+
 
 
   return (
@@ -382,15 +417,31 @@ export default function DashboardClient({ username, friends: initialFriends, sch
                     </div>
 
                     {/* New Password */}
-                    <div className="settings-item">
+                    <div className="settings-item password-group">
                       <label className="settings-label">New Password</label>
-                      <input
-                        type="password"
-                        className="settings-input"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                      />
+                      <div className="input-with-indicator">
+                        <input
+                          type="password"
+                          className={`settings-input ${newPasswordErrors.length > 0 ? 'invalid' : newPassword ? 'valid' : ''}`}
+                          value={newPassword}
+                          onChange={(e) => {
+                            setNewPassword(e.target.value);
+                            const errors = validatePasswordRules(e.target.value);
+                            setNewPasswordErrors(errors);
+                          }}
+                        />
+                        {newPassword && (
+                          <span className="indicator">
+                            {newPasswordErrors.length > 0 ? '⚠' : '✔'}
+                          </span>
+                        )}
+                      </div>
+                      {/* Always render small element to reserve space */}
+                      <small className="password-hint">
+                        {newPasswordErrors[0] || '\u00A0'}
+                      </small>
                     </div>
+
 
                     {/* Confirm Password */}
                     <div className="settings-item">
