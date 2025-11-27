@@ -1,3 +1,10 @@
+/* This solves most hydration issues actually (kinda crazy) */
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", sans-serif;
+}
+
 
 a {
   text-decoration: none;
