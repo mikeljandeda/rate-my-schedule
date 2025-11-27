@@ -578,6 +578,79 @@ async function runResetFlagCommentTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runRemoveCommentTest() {
+    
+    // --- Define Test Data ---
+    const reviewIdToDelete = 11; // Targeted for deletion, as per user request
+    const reviewIdForIdempotent = 9; // Targeted for setup/failure (if needed)
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting removeComment_Admin Test Suite (Zero SQL, Destructive) ---`);
+    console.log(`\n⚠️ WARNING: This test will PERMANENTLY DELETE Review ID ${reviewIdToDelete} from your database.`);
+    
+    try {
+        // --- Test 1: Successful Deletion (ID 11) ---
+        console.log(`\n[TEST 1] Testing successful removal of Review ID ${reviewIdToDelete}...`);
+        const success1 = await DB.removeComment_Admin(reviewIdToDelete);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review ID ${reviewIdToDelete} successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Deletion attempt returned false. (This may mean ID ${reviewIdToDelete} was already deleted or never existed).`);
+        }
+        
+        // --- Test 2: Idempotent Deletion (Trying to delete the same ID again) ---
+        console.log(`\n[TEST 2] Testing idempotent deletion of Review ID ${reviewIdToDelete} (Should fail and return false)...`);
+        // Since the review was deleted in Test 1, this should fail.
+        const success2 = await DB.removeComment_Admin(reviewIdToDelete);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Attempt to delete non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Idempotent deletion incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}) (Should fail and return false)...`);
+        const success3 = await DB.removeComment_Admin(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input (Should fail and return false)...`);
+        const success4 = await DB.removeComment_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Deleting another existing ID (ID 9) ---
+        console.log(`\n[TEST 5] Testing removal of Review ID ${reviewIdForIdempotent}...`);
+        const success5 = await DB.removeComment_Admin(reviewIdForIdempotent);
+
+        if (success5 === true) {
+             console.log(`\n✅ Success: Review ID ${reviewIdForIdempotent} successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Deletion of ID ${reviewIdForIdempotent} returned false.`);
+        }
+
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -587,4 +660,5 @@ async function runResetFlagCommentTest() {
 // runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
-runResetFlagCommentTest()
+// runResetFlagCommentTest()
+runRemoveCommentTest();

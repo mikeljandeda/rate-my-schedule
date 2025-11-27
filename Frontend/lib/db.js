@@ -684,6 +684,56 @@ export async function resetFlagComment_Admin(review_id){
     }
   }
 }
+
+/**
+ * This function gives the ability to remove comments
+ * @param {int} review_id 
+ * @returns {boolean} True for success, else false
+ */
+export async function removeComment_Admin(review_id){
+
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided for deletion.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the DELETE query
+    // Deletes the review from the Reviews table based on the review_id
+    const query = `
+      DELETE FROM Reviews
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    if (result.affectedRows === 1) {
+      console.log(`✅ Review ID ${review_id} successfully removed.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This happens if the review_id did not exist in the table.
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Nothing was deleted.`);
+      return false; 
+    }
+    
+
+  } catch (error) {
+    console.error('❌ Database error in removeComment_Admin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username
