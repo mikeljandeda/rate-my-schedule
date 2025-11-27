@@ -43,6 +43,7 @@ export default function Post({ post, isLast = false }) {
 
       {/* Comment list for this post (mounted when toggled) */}
 
+
       {showComments && (<Modal onClose={toggleComments}> <CommentList /> </Modal> )}
     </div>
   );

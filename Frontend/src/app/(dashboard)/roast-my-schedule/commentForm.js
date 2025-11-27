@@ -1,119 +1,84 @@
 
+"use client";
 import { useState } from "react";
 
-//Note: onAddComment is a function passed in by the parent commentList to handle newly added comment
-export default function CommentForm( { onAddComment } ){
+export default function CommentForm({ onAddComment }) {
+  const [name, setName] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [workload, setWorkload] = useState("");
+  const [comment, setComment] = useState("");
 
-    const [name, setName] =useState("");
-    const [overall, setOverall] = useState("");
-    const [difficulty, setDifficulty] = useState("");
-    const [workload, setWorkload] = useState("");
-    const [comment, setComment] = useState("");
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (comment.trim() === "") return;
 
-    //run when the user click the post button
-    const handleSubmit = (e) => {
-
-        e.preventDefault();  
-
-        //Error handling
-        if (comment.trim() === "") return;      //prevent empty comment
-        if (overall.trim() === "") return;      //prevent emptry ratings      
-        if (difficulty.trim() === "") return;
-        if (workload.trim() === "") return;
-
-
-
-        const newComment = {
-
-            id: Date.now(), // simple unique id
-            name: name || "Anonymous",
-            avatar: "",
-            overall: overall === "" ? null : Number(overall),
-            difficulty: difficulty === "" ? null : Number(difficulty),
-            workload: workload === "" ? null : Number(workload),
-            comment: comment.trim(),
-            date: new Date().toLocaleString(),
-            timeAgo: "Just now",
-        };
-
-        onAddComment(newComment);   //Display the newly added comment
-
-        //Reset all the input field after added the new comment
-        setOverall("");
-        setDifficulty("");
-        setWorkload("");
-        setComment("");
+    const newComment = {
+      id: Date.now(),
+      name: name.trim() || "Anonymous",
+      overall: null,
+      difficulty: difficulty === "" ? null : Number(difficulty),
+      workload: workload === "" ? null : Number(workload),
+      comment: comment.trim(),
+      date: new Date().toLocaleString(),
+      timeAgo: "Just now",
     };
-    
-    return(
-    
-        <form onSubmit={handleSubmit} style={{display: 'grid', gap: 8, marginBottom: 12}}>         {/* call the handleSubmit when the submit button is pressed, inline style - use grid for layout, gap - uniform space between each row, marginBottom - space seperate the comments*/}
 
-            {/* Ratings Input */}
-            <div style={{display: 'flex', gap: 8}}>
-                <input
-                    placeholder="Your name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    style={{flex: 1, padding: 8, borderRadius: 8, border: 'none'}}
-                />
+    onAddComment(newComment);
 
-                <input
-                    type="number"
-                    placeholder="Overall"
-                    value={overall}
-                    onChange={(e) => setOverall(e.target.value)}
-                    style={{width: 86, padding: 8, borderRadius: 8, border: 'none'}}
-                    min="0" max="5"
-                />
+    setName("");
+    setDifficulty("");
+    setWorkload("");
+    setComment("");
+  };
 
-                <input
-                    type="number"
-                    placeholder="Difficulty"
-                    value={difficulty}
-                    onChange={(e) => setDifficulty(e.target.value)}
-                    style={{width: 120, padding: 8, borderRadius: 8, border: 'none'}}
-                    min="0" max="5"
-                />
+  return (
+    <form className="comment-form" onSubmit={handleSubmit}>
+      {/* Name on its own row */}
+      <div className="form-row--full">
+        <input
+          className="form-input"
+          placeholder="Your name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
 
-                <input
-                    type="number"
-                    placeholder="Workload"
-                    value={workload}
-                    onChange={(e) => setWorkload(e.target.value)}
-                    style={{width: 120, padding: 8, borderRadius: 8, border: 'none'}}
-                    min="0" max="5"
-                />
-            </div>
+      {/* Ratings row: difficulty + workload side-by-side */}
+      <div className="form-row--two">
+        <input
+          className="form-input form-input--small"
+          type="number"
+          placeholder="Difficulty (0-5)"
+          value={difficulty}
+          onChange={(e) => setDifficulty(e.target.value)}
+          min="0"
+          max="5"
+        />
+        <input
+          className="form-input form-input--small"
+          type="number"
+          placeholder="Workload (0-5)"
+          value={workload}
+          onChange={(e) => setWorkload(e.target.value)}
+          min="0"
+          max="5"
+        />
+      </div>
 
-            {/* Comment Body Input */}
-            <textarea
-                placeholder="Write your comment..."
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                style={{padding: 10, borderRadius: 8, height: 90, border: 'none'}}
-            />
+      {/* Textarea for the comment */}
+      <textarea
+        className="form-textarea"
+        placeholder="Write your comment..."
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
 
-
-            {/* Submit Button */}
-            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
-                <button type="submit" style={{
-                    padding: '8px 14px',
-                    borderRadius: 8,
-                    border: 'none',
-                    background: '#2e63a8',
-                    color: '#fff',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                }}> 
-                    Post
-                </button>
-            </div>
-        </form>
-    );
+      {/* Submit */}
+      <div className="form-actions">
+        <button type="submit" className="button-primary">Post</button>
+      </div>
+    </form>
+  );
 }
-
-
-
 
 
