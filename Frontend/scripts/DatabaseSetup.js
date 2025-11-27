@@ -67,6 +67,9 @@ async function createTables(connection) {
     `
     CREATE TABLE IF NOT EXISTS Schedule (
       schedule_id INT AUTO_INCREMENT PRIMARY KEY,
+      schedule_name VARCHAR(255),
+      program VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       user_email VARCHAR(255) NOT NULL,
       FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
     );
@@ -102,6 +105,7 @@ async function createTables(connection) {
       course_id INT NOT NULL,
       schedule_id INT NOT NULL,
       tutorial_id INT,
+      colour VARCHAR(20),
       PRIMARY KEY (course_id, schedule_id),
       FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE,
       FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
@@ -115,7 +119,8 @@ async function createTables(connection) {
       reviews_id INT AUTO_INCREMENT PRIMARY KEY,
       workload_ratings INT,
       difficulty_ratings INT,
-      comments VARCHAR(255),
+      overall_ratings INT,
+      comments TEXT,
       schedule_id INT,
       user_email VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
