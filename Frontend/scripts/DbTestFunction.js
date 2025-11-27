@@ -711,6 +711,88 @@ async function runDeleteAccountTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+// IMPORTANT: This test assumes the existence of:
+// 1. A pre-existing user with the username 'root'.
+// 2. A globally available function `GetUserEmailByUsername(username)` that returns the associated email.
+// 3. A globally available function `hashPassword(password)` that securely hashes the password.
+
+async function runUpdatePasswordTest() {
+    
+    // --- Define Test Data ---
+    const usernameToUpdate = 'root'; 
+    const newPassword1 = 'MySecureNewPassword123';
+    const newPassword2 = 'rootroot';
+    const nonExistentUsername = 'fake_user_not_in_db';
+    
+    console.log(`\n--- Starting updatePassword_Client_Settings Test Suite (Zero SQL) ---`);
+
+    try {
+        // --- Test 1: Successful Password Update ---
+        console.log(`\n[TEST 1] Testing successful password update for username '${usernameToUpdate}'...`);
+        
+        const success1 = await DB.updatePassword_Client_Settings(usernameToUpdate, newPassword1);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Password successfully updated (Expected return value).`);
+        } else {
+            console.error(`\n❌ Failed: Password update attempt returned false. (Check if '${usernameToUpdate}' exists and GetUserEmailByUsername works).`);
+        }
+        
+        // --- Test 2: Successful Password Update (Changing it again) ---
+        // This confirms the function can be called multiple times successfully.
+        console.log(`\n[TEST 2] Testing a second successful password update for username '${usernameToUpdate}'...`);
+
+        const success2 = await DB.updatePassword_Client_Settings(usernameToUpdate, newPassword2);
+
+        if (success2 === true) {
+             console.log(`\n✅ Success: Second password update correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Second password update incorrectly returned false.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Username ---
+        console.log(`\n[TEST 3] Testing failure with non-existent username (${nonExistentUsername}) (Should fail)...`);
+        
+        const success3 = await DB.updatePassword_Client_Settings(nonExistentUsername, newPassword1);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent username correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent username incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null Password Input ---
+        console.log(`\n[TEST 4] Testing failure with null password input (Should fail)...`);
+        
+        const success4 = await DB.updatePassword_Client_Settings(usernameToUpdate, null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null password input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null password input incorrectly returned true.`);
+        }
+
+        // --- Test 5: Failure - Null Username Input ---
+        console.log(`\n[TEST 5] Testing failure with null username input (Should fail)...`);
+        
+        const success5 = await DB.updatePassword_Client_Settings(null, newPassword1);
+
+        if (success5 === false) {
+             console.log(`\n✅ Success: Null username input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null username input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -722,4 +804,5 @@ async function runDeleteAccountTest() {
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
 // runRemoveCommentTest();
-runDeleteAccountTest();
+// runDeleteAccountTest();
+runUpdatePasswordTest();

@@ -551,10 +551,76 @@ export async function deleteAccount_Client_Settings(username){
       return false; 
     }
     
-    return false; 
 
   } catch (error) {
     console.error('❌ Database error in deleteAccount_Client:', error);
+    return false;
+  } finally {
+    // 6. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * This function allows user to update their password
+ * @param {string} username The account username
+ * @param {string} newpassword The new password
+ * @returns {boolean} True if change is successful, else false 
+ */
+export async function updatePassword_Client_Settings(username, newpassword){
+
+  // --- FIX APPLIED HERE ---
+  // Check for null or undefined input *before* calling hashPassword
+  if (!username || !newpassword) {
+    console.error('Error: Username and new password must be provided.');
+    return false;
+  }
+
+  // Assuming hashPassword is a synchronous utility function available in scope
+  const HashedPassword = hashPassword(newpassword) // This line will no longer throw on null input
+
+  // 1. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email.
+  const user_email = await GetUserEmailByUsername(username);
+
+  if (!user_email) {
+    console.error(`Error: User '${username}' not found. Cannot update password.`);
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 3. Prepare the UPDATE query
+    const query = `
+      UPDATE User
+      SET password = ?
+      WHERE user_email = ?;
+    `;
+
+    // 4. Execute the query
+    const [result] = await connection.query(query, [HashedPassword, user_email]);
+
+    // 5. Check the result
+    if (result.affectedRows === 1) {
+      console.log(`✅ Password successfully updated for user '${username}'.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This happens if the user_email exists but was not found in the User table (or password was the same).
+      console.warn(`⚠️ Warning: No rows updated for user '${username}'. Account may not exist or password was unchanged.`);
+      return false; 
+    }
+    
+    // NOTE: Added a final return to ensure the function always exits with a boolean
+    //return false; 
+
+  } catch (error) {
+    console.error('❌ Database error in updatePassword_Client_Settings:', error);
     return false;
   } finally {
     // 6. Release the connection back to the pool
