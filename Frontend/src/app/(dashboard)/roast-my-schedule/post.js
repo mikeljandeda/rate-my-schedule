@@ -18,7 +18,7 @@ export default function Post({ post, isLast = false }) {
       <div className="post-header">
         <div>
           <div className="post-meta">{post.name || "Anonymous"}</div>
-          <h1 className="post-title">{post.title}</h1>
+          <h4 className="post-title">{post.title}</h4>
         </div>
         {post.date && <div className="post-date">{post.date}</div>}
       </div>
