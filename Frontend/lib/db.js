@@ -371,6 +371,19 @@ export async function GetFriends_Client(user){
   }
 }
 
+/**
+ * Adds a comment to a schedule
+ * @param {string} username The user username
+ * @param {int} workload_ratings  The user's workload rating
+ * @param {int} difficulty_ratings  The user's difficulty rating
+ * @param {int} overall_ratings     The user's overall rating
+ * @param {int} schedule_id         The id of the schedule to be commented
+ * @param {string} comment    The user's comment of the schedule
+ */
+export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedulde_id, comment){
+  
+}
+
 
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
