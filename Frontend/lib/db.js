@@ -590,6 +590,49 @@ export async function getAllSchedules() {
 
 // ----------------- DATABASE ADMIN FUNCTION -----------------
 
+/**
+ * Retrieves all flagged reviews (with all its attribute)
+ * @returns {Array<Object> | null} All attributes of reviews where report_flag is TRUE if success. Else Null.
+ */
+export async function getAllFlaggedComment_Admin(){
+  
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    // Selects ALL columns (*) from the Reviews table
+    // Filters for reviews where the report_flag is TRUE
+    const query = `
+      SELECT *
+      FROM Reviews
+      WHERE report_flag = TRUE;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query);
+
+    // 4. Return the results
+    if (rows.length > 0) {
+      console.log(`✅ Successfully retrieved ${rows.length} flagged reviews.`);
+      return rows; // Returns an array of review objects
+    } else {
+      console.log(`ℹ️ No flagged reviews found.`);
+      return []; // Return an empty array if no flagged reviews exist
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in getAllFlaggedComment_Admin:', error);
+    return null; // Return null on critical database failure
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**

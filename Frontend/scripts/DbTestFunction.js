@@ -336,48 +336,58 @@ async function runAddCommentTest() {
 async function runSetFlagCommentTest() {
     let dummyReviewId;
     
-    // --- Define Test Users ---
-    const reviewerEmail = 'jane@ucalgary.ca'; // Jane Doe
-    const validScheduleId = 1;                // Jane's schedule
-    const reviewIdToReFlag = 3;               // An existing review ID from seeding script
+    // --- Define Test Data ---
+    const reviewerUsername = 'jdoe'; 
+    const validScheduleId = 1;      
+    const reviewToFlagForTest2 = 3; 
     const nonExistentReviewId = 999;
     
-    console.log(`\n--- Starting setFlagComment_Client Test Suite (Persistent Data Safe) ---`);
+    console.log(`\n--- Starting setFlagComment_Client Test Suite (Strict Isolation) ---`);
 
     try {
-        // 1. --- SETUP: FIND OR INSERT DUMMY REVIEW ---
-        // Try to find a persistent dummy review (using a unique comment/schedule/user combo)
-        const [existing] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
-             `SELECT reviews_id FROM Reviews WHERE comments = ? AND user_email = ? AND schedule_id = ? LIMIT 1;`,
-             ['Dummy review for flagging test.', reviewerEmail, validScheduleId]
+        // 1. --- SETUP: INSERT UNFLAGGED DUMMY REVIEW ---
+        console.log('\n[SETUP] Inserting a fresh dummy review using DB.addComment_Client...');
+        
+        const initialSuccess = await DB.addComment_Client(
+            reviewerUsername, 
+            1, 1, 1, 
+            validScheduleId, 
+            'Dummy review for flagging test.'
         );
 
-        if (existing.length > 0) {
-            dummyReviewId = existing[0].reviews_id;
-            console.log(`[SETUP] Found existing Dummy Review with ID: ${dummyReviewId}`);
-        } else {
-            // Insert the review if it doesn't exist
-            const [insertResult] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
-                `INSERT INTO Reviews (workload_ratings, difficulty_ratings, overall_ratings, comments, schedule_id, user_email)
-                 VALUES (1, 1, 1, 'Dummy review for flagging test.', ?, ?);`,
-                [validScheduleId, reviewerEmail]
-            );
-            dummyReviewId = insertResult.insertId;
-            console.log(`[SETUP] Inserted new Dummy Review with ID: ${dummyReviewId}`);
+        if (!initialSuccess) {
+            console.error("❌ Failed to insert dummy review. Cannot proceed with tests.");
+            return;
+        }
+
+        // --- NECESSARY EXCEPTION: RETRIEVE ID FOR TESTING (Required since addComment_Client returns boolean) ---
+        // This is the only direct SQL call, required to bridge the data flow.
+        const [rows] = await DB.default.query(
+            `SELECT reviews_id FROM Reviews WHERE comments = ? AND user_email = ? ORDER BY reviews_id DESC LIMIT 1;`,
+             ['Dummy review for flagging test.', 'jane@ucalgary.ca']
+        );
+        dummyReviewId = rows[0]?.reviews_id;
+
+        if (!dummyReviewId) {
+             console.error("❌ Failed to retrieve the ID of the newly inserted dummy review. Cannot proceed.");
+             return;
+        }
+        console.log(`[SETUP] Inserted Dummy Review successfully with ID: ${dummyReviewId}`);
+
+
+        // 2. --- SETUP: PRE-FLAG FOR IDEMPOTENCY TEST (Test 2) ---
+        // We use the function being tested to set the required state.
+        console.log(`[SETUP] Pre-flagging Review ID ${reviewToFlagForTest2} using DB.setFlagComment_Client...`);
+        const preFlagSuccess = await DB.setFlagComment_Client(reviewToFlagForTest2);
+        
+        if (!preFlagSuccess) {
+            console.warn(`⚠️ Warning: Could not pre-flag review ID ${reviewToFlagForTest2}. Test 2 may fail unexpectedly.`);
         }
         
-        // 2. --- SETUP: RESET FLAGS FOR RELIABLE TESTING ---
-        // Reset the dummy review flag to FALSE before running Test 1
-        console.log(`[SETUP] Resetting flag for Dummy Review ID ${dummyReviewId} to FALSE.`);
-        await DB.default.query(`UPDATE Reviews SET report_flag = FALSE WHERE reviews_id = ?;`, [dummyReviewId]); // <-- FIX
         
-        // Ensure Review 2 is flagged (For Test 2: Idempotency)
-        console.log(`[SETUP] Ensuring Review ID ${reviewIdToReFlag} is already flagged (report_flag = TRUE)...`);
-        await DB.default.query(`UPDATE Reviews SET report_flag = TRUE WHERE reviews_id = ?;`, [reviewIdToReFlag]); // <-- FIX
-        
-        
-        // --- Test 1: Successful Flagging of a Freshly Reset Review ---
+        // --- Test 1: Successful Flagging of a Fresh (Unflagged) Review ---
         console.log(`\n[TEST 1] Testing successful flagging of Dummy Review ID ${dummyReviewId}...`);
+        // The dummy review is guaranteed to be unflagged (default insertion state).
         const success1 = await DB.setFlagComment_Client(dummyReviewId);
         
         if (success1 === true) {
@@ -387,8 +397,9 @@ async function runSetFlagCommentTest() {
         }
         
         // --- Test 2: Idempotent Flagging (Already Flagged Review) ---
-        console.log(`\n[TEST 2] Testing flagging of already flagged review ID ${reviewIdToReFlag}...`);
-        const success2 = await DB.setFlagComment_Client(reviewIdToReFlag);
+        console.log(`\n[TEST 2] Testing flagging of already flagged review ID ${reviewToFlagForTest2}...`);
+        // We rely on the success of the setup step above to ensure this review is flagged.
+        const success2 = await DB.setFlagComment_Client(reviewToFlagForTest2);
 
         if (success2 === true) {
              console.log(`\n✅ Success: Re-flagging correctly returned true (idempotency check passed).`);
@@ -419,15 +430,54 @@ async function runSetFlagCommentTest() {
     } catch (error) {
         console.error('❌ A critical error occurred during the test:', error.message);
     } finally {
-        // --- VERIFICATION ONLY (NO CLEANUP) ---
-        console.log('\n[VERIFY] Checking the final state of the test reviews (Dummy Review ID remains)...');
         
-        const [rows] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
-            `SELECT reviews_id, comments, report_flag FROM Reviews WHERE reviews_id IN (?, ?, ?);`, 
-            [dummyReviewId, reviewIdToReFlag, 3] 
-        );
-        console.log(rows);
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+/**
+ * Test the getAllFlaggedComment_Admin function in a read-only manner.
+ * This test relies entirely on the initial state set by PopulateDB.js 
+ * (which flags Review IDs 1, 2, and 3).
+ */
+async function runGetAllFlaggedCommentTest_ReadOnly() {
+    
+    console.log(`\n--- Starting getAllFlaggedComment_Admin Test Suite (Read-Only) ---`);
+
+    try {
+        // --- Test 1: Successful Retrieval of Flagged Comments ---
+        console.log('\n[TEST 1] Attempting to retrieve all flagged comments from current DB state...');
         
+        const flaggedReviews = await DB.getAllFlaggedComment_Admin();
+        
+        // 1. --- VERIFICATION AND OUTPUT ---
+        if (flaggedReviews && Array.isArray(flaggedReviews)) {
+            
+            console.log(`\n✅ Success: Function executed successfully.`);
+            console.log(`Expected at least 3 flagged reviews based on seeding script.`);
+            console.log(`Actual reviews retrieved: ${flaggedReviews.length}`);
+            
+            // Check if the expected reviews are returned (based on the original seeding script)
+            if (flaggedReviews.length >= 3) {
+                 console.log(`\n✅ Data Verification: Retrieved count meets expectation.`);
+            } else {
+                 console.warn(`\n⚠️ Warning: Retrieved count (${flaggedReviews.length}) is lower than expected (3).`);
+            }
+
+            console.log('\n*** RETURN VALUE: Flagged Reviews Data ***');
+            console.log(flaggedReviews);
+            console.log('*******************************************');
+        } else if (flaggedReviews === null) {
+            console.error('\n❌ Failed: Function returned Null on execution (Database error suspected).');
+        } else {
+             console.error('\n❌ Failed: Function did not return an array or failed verification.');
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
         // --- CLOSING CONNECTION ---
         console.log('\nClosing database connection pool...');
         await DB.default.end(); 
@@ -441,4 +491,5 @@ async function runSetFlagCommentTest() {
 // runGetFriendsTest();
 // testGetAllSchedules();
 // runAddCommentTest();
-runSetFlagCommentTest()
+// runSetFlagCommentTest()
+runGetAllFlaggedCommentTest_ReadOnly()
