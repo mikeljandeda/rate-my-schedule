@@ -21,7 +21,7 @@ export function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
-// ----------------- DATABASE FUNCTION -----------------
+// ----------------- DATABASE CLIENT FUNCTION -----------------
 export async function addClient(user_email, full_name, password, user_name = null, account_type = "client") {
   let flag;
   const hashedPassword = hashPassword(password);
@@ -372,7 +372,7 @@ export async function GetFriends_Client(user){
 }
 
 /**
- * Adds a comment to a schedule
+ * Adds a comment (review) to a schedule
  * @param {string} username The user username
  * @param {int} workload_ratings  The user's workload rating
  * @param {int} difficulty_ratings  The user's difficulty rating
@@ -449,6 +449,62 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     }
   }
 }
+
+/**
+ * Set a comment report flag to true due to unethical comment
+ * @param {int} review_id
+ * @returns {boolean} True for success False for Fail
+ */
+export async function setFlagComment_Client(review_id) {
+  
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the UPDATE query
+    // This query sets report_flag = TRUE for the given review_id
+    const query = `
+      UPDATE Reviews
+      SET report_flag = TRUE
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    // affectedRows can be 0 if the review_id doesn't exist, but we still consider it a success
+    // in the sense that the flag IS set (or was already set).
+    // However, for typical flag setting, we check if at least one row was affected.
+    if (result.affectedRows >= 1) {
+      console.log(`✅ Report flag set to TRUE for review ID ${review_id}.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not set.`);
+      return false; 
+    }
+    
+    // Should not be reached, but included for completeness
+    return true; 
+
+  } catch (error) {
+    console.error('❌ Database error in setFlagComment_Client:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
   FROM Courses c
@@ -531,6 +587,8 @@ export async function getAllSchedules() {
     // console.log(schedules);
   }
 }
+
+// ----------------- DATABASE ADMIN FUNCTION -----------------
 
 
 // ----------------- DATABASE HELPER FUNCTION -----------------

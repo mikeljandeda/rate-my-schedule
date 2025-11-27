@@ -328,10 +328,117 @@ async function runAddCommentTest() {
     }
 }
 
+/**
+ * Test the setFlagComment_Client function.
+ * This test inserts a new dummy review if necessary, and ensures its flag is reset 
+ * to FALSE before the flagging test runs, maintaining data integrity without deletion.
+ */
+async function runSetFlagCommentTest() {
+    let dummyReviewId;
+    
+    // --- Define Test Users ---
+    const reviewerEmail = 'jane@ucalgary.ca'; // Jane Doe
+    const validScheduleId = 1;                // Jane's schedule
+    const reviewIdToReFlag = 3;               // An existing review ID from seeding script
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting setFlagComment_Client Test Suite (Persistent Data Safe) ---`);
+
+    try {
+        // 1. --- SETUP: FIND OR INSERT DUMMY REVIEW ---
+        // Try to find a persistent dummy review (using a unique comment/schedule/user combo)
+        const [existing] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
+             `SELECT reviews_id FROM Reviews WHERE comments = ? AND user_email = ? AND schedule_id = ? LIMIT 1;`,
+             ['Dummy review for flagging test.', reviewerEmail, validScheduleId]
+        );
+
+        if (existing.length > 0) {
+            dummyReviewId = existing[0].reviews_id;
+            console.log(`[SETUP] Found existing Dummy Review with ID: ${dummyReviewId}`);
+        } else {
+            // Insert the review if it doesn't exist
+            const [insertResult] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
+                `INSERT INTO Reviews (workload_ratings, difficulty_ratings, overall_ratings, comments, schedule_id, user_email)
+                 VALUES (1, 1, 1, 'Dummy review for flagging test.', ?, ?);`,
+                [validScheduleId, reviewerEmail]
+            );
+            dummyReviewId = insertResult.insertId;
+            console.log(`[SETUP] Inserted new Dummy Review with ID: ${dummyReviewId}`);
+        }
+        
+        // 2. --- SETUP: RESET FLAGS FOR RELIABLE TESTING ---
+        // Reset the dummy review flag to FALSE before running Test 1
+        console.log(`[SETUP] Resetting flag for Dummy Review ID ${dummyReviewId} to FALSE.`);
+        await DB.default.query(`UPDATE Reviews SET report_flag = FALSE WHERE reviews_id = ?;`, [dummyReviewId]); // <-- FIX
+        
+        // Ensure Review 2 is flagged (For Test 2: Idempotency)
+        console.log(`[SETUP] Ensuring Review ID ${reviewIdToReFlag} is already flagged (report_flag = TRUE)...`);
+        await DB.default.query(`UPDATE Reviews SET report_flag = TRUE WHERE reviews_id = ?;`, [reviewIdToReFlag]); // <-- FIX
+        
+        
+        // --- Test 1: Successful Flagging of a Freshly Reset Review ---
+        console.log(`\n[TEST 1] Testing successful flagging of Dummy Review ID ${dummyReviewId}...`);
+        const success1 = await DB.setFlagComment_Client(dummyReviewId);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Dummy Review ID ${dummyReviewId} successfully flagged.`);
+        } else {
+            console.error(`\n❌ Failed: Dummy Review flagging attempt returned false.`);
+        }
+        
+        // --- Test 2: Idempotent Flagging (Already Flagged Review) ---
+        console.log(`\n[TEST 2] Testing flagging of already flagged review ID ${reviewIdToReFlag}...`);
+        const success2 = await DB.setFlagComment_Client(reviewIdToReFlag);
+
+        if (success2 === true) {
+             console.log(`\n✅ Success: Re-flagging correctly returned true (idempotency check passed).`);
+        } else {
+            console.error(`\n❌ Failed: Re-flagging incorrectly returned false.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}...`);
+        const success3 = await DB.setFlagComment_Client(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const success4 = await DB.setFlagComment_Client(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- VERIFICATION ONLY (NO CLEANUP) ---
+        console.log('\n[VERIFY] Checking the final state of the test reviews (Dummy Review ID remains)...');
+        
+        const [rows] = await DB.default.query( // <-- FIX: Changed db.query to DB.default.query
+            `SELECT reviews_id, comments, report_flag FROM Reviews WHERE reviews_id IN (?, ?, ?);`, 
+            [dummyReviewId, reviewIdToReFlag, 3] 
+        );
+        console.log(rows);
+        
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
 // testGetAllSchedules();
-runAddCommentTest();
+// runAddCommentTest();
+runSetFlagCommentTest()
