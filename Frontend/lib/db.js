@@ -503,6 +503,66 @@ export async function setFlagComment_Client(review_id) {
   }
 }
 
+/**
+ * This function deletes an account in the database given a username
+ * @param {string} username account username
+ * @returns {boolean} True if account deletion is successful, else false
+ */
+export async function deleteAccount_Client_Settings(username){
+  
+  if (!username) {
+    console.error('Error: Username must be provided for account deletion.');
+    return false;
+  }
+
+  // 1. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email.
+  const user_email = await GetUserEmailByUsername(username);
+
+  if (!user_email) {
+    console.error(`Error: User '${username}' not found. Cannot delete account.`);
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 3. Prepare the DELETE query
+    // Deleting from the User table handles all cascading deletes (Client, Admin, Schedule, etc.)
+    const query = `
+      DELETE FROM User
+      WHERE user_email = ?;
+    `;
+
+    // 4. Execute the query
+    const [result] = await connection.query(query, [user_email]);
+
+    // 5. Check the result
+    if (result.affectedRows === 1) {
+      console.log(`✅ Account for user '${username}' (Email: ${user_email}) successfully deleted.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This case should ideally be caught by the initial GetUserEmailByUsername check,
+      // but it handles the possibility that the email existed but the User record didn't.
+      console.warn(`⚠️ Warning: Account for user '${username}' not found in User table. Nothing was deleted.`);
+      return false; 
+    }
+    
+    return false; 
+
+  } catch (error) {
+    console.error('❌ Database error in deleteAccount_Client:', error);
+    return false;
+  } finally {
+    // 6. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
   FROM Courses c

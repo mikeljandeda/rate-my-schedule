@@ -651,6 +651,66 @@ async function runRemoveCommentTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runDeleteAccountTest() {
+    
+    // --- Define Test Data ---
+    const usernameToDelete = 'root'; 
+    const nonExistentUsername = 'ghost_user_999';
+    
+    console.log(`\n--- Starting deleteAccount_Client_Settings Test Suite (Zero SQL) ---`); // <-- Name updated here
+    console.log(`\n⚠️ WARNING: This test will attempt to PERMANENTLY DELETE the account for '${usernameToDelete}'.`);
+    
+    try {
+        // --- Test 1: Successful Account Deletion ---
+        console.log(`\n[TEST 1] Testing successful removal of account for username '${usernameToDelete}'...`);
+        const success1 = await DB.deleteAccount_Client_Settings(usernameToDelete); // <-- Function call updated
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Account for '${usernameToDelete}' successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Deletion attempt returned false. (The account may not have existed initially, or the GetUserEmailByUsername failed).`);
+        }
+        
+        // --- Test 2: Idempotent Deletion (Trying to delete the same account again) ---
+        console.log(`\n[TEST 2] Testing idempotent deletion of username '${usernameToDelete}' (Should fail and return false)...`);
+        const success2 = await DB.deleteAccount_Client_Settings(usernameToDelete); // <-- Function call updated
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Attempt to delete non-existent account correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Idempotent deletion incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Username ---
+        console.log(`\n[TEST 3] Testing failure with non-existent username (${nonExistentUsername}) (Should fail and return false)...`);
+        const success3 = await DB.deleteAccount_Client_Settings(nonExistentUsername); // <-- Function call updated
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent username correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent username incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input (Should fail and return false)...`);
+        const success4 = await DB.deleteAccount_Client_Settings(null); // <-- Function call updated
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -661,4 +721,5 @@ async function runRemoveCommentTest() {
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
-runRemoveCommentTest();
+// runRemoveCommentTest();
+runDeleteAccountTest();
