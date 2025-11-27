@@ -21,7 +21,7 @@ export function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
-// ----------------- DATABASE FUNCTION -----------------
+// ----------------- DATABASE CLIENT FUNCTION -----------------
 export async function addClient(user_email, full_name, password, user_name = null, account_type = "client") {
   let flag;
   const hashedPassword = hashPassword(password);
@@ -371,6 +371,137 @@ export async function GetFriends_Client(user){
   }
 }
 
+/**
+ * Adds a comment (review) to a schedule
+ * @param {string} username The user username
+ * @param {int} workload_ratings  The user's workload rating
+ * @param {int} difficulty_ratings  The user's difficulty rating
+ * @param {int} overall_ratings     The user's overall rating
+ * @param {int} schedule_id         The id of the schedule to be commented
+ * @param {string} comment    The user's comment of the schedule
+ * @return {boolean} True for succes operation, false for failed operation
+ */
+export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedule_id, comment){
+  // 1. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email or null.
+  const useremail = await GetUserEmailByUsername(username);
+
+  if (!useremail) {
+    console.error(`Error: User '${username}' not found. Cannot add review.`);
+    return false;
+  }
+  
+  // Basic validation check for required data
+  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null || overall_ratings == null) {
+      console.error('Missing required rating or schedule ID for review.');
+      return false;
+  }
+
+  let connection;
+  
+  try {
+    // 2. Acquire a connection from the pool
+    connection = await db.getConnection(); 
+
+    // 3. Prepare the INSERT query, including the new 'overall_ratings' column
+    const query = `
+      INSERT INTO Reviews (
+          workload_ratings, 
+          difficulty_ratings,
+          overall_ratings,  
+          comments, 
+          schedule_id, 
+          user_email
+      ) VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    
+    // 4. Execute the query, ensuring 'overall_ratings' is included in the parameter array
+    const [result] = await connection.query(query, [
+      workload_ratings,
+      difficulty_ratings,
+      overall_ratings, // <-- NEW PARAMETER MAPPED HERE
+      comment,
+      schedule_id,
+      useremail
+    ]);
+
+    // 5. Check the result and return boolean
+    if (result.affectedRows === 1) {
+      console.log(`Review added successfully by ${username} for schedule ID ${schedule_id}.`);
+      return true; // Success
+    } else {
+      console.error('Failed to insert review, affectedRows was 0.');
+      return false; 
+    }
+
+  } catch (error) {
+    // 6. Handle errors
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+        console.error(`Error: Schedule ID ${schedule_id} or Client email ${useremail} does not exist. Foreign key constraint failed.`);
+    } else {
+        console.error('Database error in addComment_Client:', error);
+    }
+    return false; // Failure due to database error
+  } finally {
+    // 7. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * Set a comment report flag to true due to unethical comment
+ * @param {int} review_id
+ * @returns {boolean} True for success False for Fail
+ */
+export async function setFlagComment_Client(review_id) {
+  
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the UPDATE query
+    // This query sets report_flag = TRUE for the given review_id
+    const query = `
+      UPDATE Reviews
+      SET report_flag = TRUE
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    // affectedRows can be 0 if the review_id doesn't exist, but we still consider it a success
+    // in the sense that the flag IS set (or was already set).
+    // However, for typical flag setting, we check if at least one row was affected.
+    if (result.affectedRows >= 1) {
+      console.log(`✅ Report flag set to TRUE for review ID ${review_id}.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not set.`);
+      return false; 
+    }
+    
+
+  } catch (error) {
+    console.error('❌ Database error in setFlagComment_Client:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
@@ -455,7 +586,154 @@ export async function getAllSchedules() {
   }
 }
 
+// ----------------- DATABASE ADMIN FUNCTION -----------------
 
+/**
+ * Retrieves all flagged reviews (with all its attribute)
+ * @returns {Array<Object> | null} All attributes of reviews where report_flag is TRUE if success. Else Null.
+ */
+export async function getAllFlaggedComment_Admin(){
+  
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    // Selects ALL columns (*) from the Reviews table
+    // Filters for reviews where the report_flag is TRUE
+    const query = `
+      SELECT *
+      FROM Reviews
+      WHERE report_flag = TRUE;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query);
+
+    // 4. Return the results
+    if (rows.length > 0) {
+      console.log(`✅ Successfully retrieved ${rows.length} flagged reviews.`);
+      return rows; // Returns an array of review objects
+    } else {
+      console.log(`ℹ️ No flagged reviews found.`);
+      return []; // Return an empty array if no flagged reviews exist
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in getAllFlaggedComment_Admin:', error);
+    return null; // Return null on critical database failure
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * Resets the flag of a review
+ * @param review_id The review id of the review
+ * @returns True for success, else false
+ */
+export async function resetFlagComment_Admin(review_id){
+  
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the UPDATE query
+    // Sets report_flag = FALSE for the given review_id
+    const query = `
+      UPDATE Reviews
+      SET report_flag = FALSE
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    if (result.affectedRows >= 1) {
+      console.log(`✅ Report flag reset to FALSE for review ID ${review_id}.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This happens if the review_id doesn't exist.
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not reset.`);
+      return false; 
+    }
+    
+    // Should not be reached
+    return true; 
+
+  } catch (error) {
+    console.error('❌ Database error in resetFlagComment_Admin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * This function gives the ability to remove comments
+ * @param {int} review_id 
+ * @returns {boolean} True for success, else false
+ */
+export async function removeComment_Admin(review_id){
+
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided for deletion.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the DELETE query
+    // Deletes the review from the Reviews table based on the review_id
+    const query = `
+      DELETE FROM Reviews
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    if (result.affectedRows === 1) {
+      console.log(`✅ Review ID ${review_id} successfully removed.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      // This happens if the review_id did not exist in the table.
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Nothing was deleted.`);
+      return false; 
+    }
+    
+
+  } catch (error) {
+    console.error('❌ Database error in removeComment_Admin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username

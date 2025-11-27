@@ -217,12 +217,448 @@ async function testGetAllSchedules() {
   }
 }
 
+/**
+ * Test the addComment_Client function.
+ * Assumes the Schedule IDs 1, 2, 3 exist from the PopulateDB script.
+ */
+async function runAddCommentTest() {
+    // --- Define Test Data ---
+    const reviewerUsername = "jdoe"; // Jane Doe (user_email: jane@ucalgary.ca)
+    const validScheduleId = 2;       // John's schedule (schedule_id: 2)
+    const invalidScheduleId = 999;
+    const nonExistentUsername = "ghostUser";
+    
+    console.log(`\n--- Starting AddComment_Client Test Suite (Updated Schema) ---`);
+
+    try {
+        // --- Test 1: Successful Review (All ratings included) ---
+        console.log('\n[TEST 1] Testing successful review insertion...');
+        const success1 = await DB.addComment_Client(
+            reviewerUsername, 
+            5,          // workload_ratings
+            4,          // difficulty_ratings
+            5,          // overall_ratings (NEWLY ADDED)
+            validScheduleId, 
+            "Jane loves John's schedule! Everything is 5/5."
+        );
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review inserted successfully with all three ratings.`);
+        } else {
+            console.error(`\n❌ Failed: Successful review attempt returned false.`);
+        }
+        
+        // --- Test 2: Failure - Invalid Schedule ID ---
+        console.log(`\n[TEST 2] Testing failure with non-existent schedule ID (${invalidScheduleId})...`);
+        const success2 = await DB.addComment_Client(
+            reviewerUsername, 
+            3, 
+            3, 
+            3, // Include overall_ratings
+            invalidScheduleId, 
+            "This review should fail due to bad Schedule ID."
+        );
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Invalid Schedule ID correctly returned false (Foreign Key violation).`);
+        } else {
+            console.error(`\n❌ Failed: Invalid Schedule ID incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent User ---
+        console.log(`\n[TEST 3] Testing failure with non-existent user (${nonExistentUsername})...`);
+        const success3 = await DB.addComment_Client(
+            nonExistentUsername, 
+            1, 
+            1, 
+            1, // Include overall_ratings
+            validScheduleId, 
+            "This review should fail because the user doesn't exist."
+        );
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent user correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent user incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Missing Rating Data (Testing workload as null) ---
+        // Note: The validation now checks all three ratings (workload, difficulty, overall)
+        console.log(`\n[TEST 4] Testing failure with missing workload_ratings (null)...`);
+        const success4 = await DB.addComment_Client(
+            reviewerUsername, 
+            null, // Missing workload rating
+            2, 
+            2, // Include overall_ratings
+            validScheduleId, 
+            "This review should fail due to missing rating."
+        );
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Missing rating data (workload) correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Missing rating data incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Failure - Missing Rating Data (Testing overall as null) ---
+        console.log(`\n[TEST 5] Testing failure with missing overall_ratings (null)...`);
+        const success5 = await DB.addComment_Client(
+            reviewerUsername, 
+            2, 
+            2, 
+            null, // Missing overall rating
+            validScheduleId, 
+            "This review should fail due to missing overall rating."
+        );
+
+        if (success5 === false) {
+             console.log(`\n✅ Success: Missing rating data (overall) correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Missing overall rating data incorrectly returned true.`);
+        }
 
 
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- FINAL CLEANUP: Close the Connection Pool ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 
+/**
+ * Test the setFlagComment_Client function.
+ * This test inserts a new dummy review if necessary, and ensures its flag is reset 
+ * to FALSE before the flagging test runs, maintaining data integrity without deletion.
+ */
+async function runSetFlagCommentTest() {
+    let dummyReviewId;
+    
+    // --- Define Test Data ---
+    const reviewerUsername = 'jdoe'; 
+    const validScheduleId = 1;      
+    const reviewToFlagForTest2 = 3; 
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting setFlagComment_Client Test Suite (Strict Isolation) ---`);
+
+    try {
+        // 1. --- SETUP: INSERT UNFLAGGED DUMMY REVIEW ---
+        console.log('\n[SETUP] Inserting a fresh dummy review using DB.addComment_Client...');
+        
+        const initialSuccess = await DB.addComment_Client(
+            reviewerUsername, 
+            1, 1, 1, 
+            validScheduleId, 
+            'Dummy review for flagging test.'
+        );
+
+        if (!initialSuccess) {
+            console.error("❌ Failed to insert dummy review. Cannot proceed with tests.");
+            return;
+        }
+
+        // --- NECESSARY EXCEPTION: RETRIEVE ID FOR TESTING (Required since addComment_Client returns boolean) ---
+        // This is the only direct SQL call, required to bridge the data flow.
+        const [rows] = await DB.default.query(
+            `SELECT reviews_id FROM Reviews WHERE comments = ? AND user_email = ? ORDER BY reviews_id DESC LIMIT 1;`,
+             ['Dummy review for flagging test.', 'jane@ucalgary.ca']
+        );
+        dummyReviewId = rows[0]?.reviews_id;
+
+        if (!dummyReviewId) {
+             console.error("❌ Failed to retrieve the ID of the newly inserted dummy review. Cannot proceed.");
+             return;
+        }
+        console.log(`[SETUP] Inserted Dummy Review successfully with ID: ${dummyReviewId}`);
+
+
+        // 2. --- SETUP: PRE-FLAG FOR IDEMPOTENCY TEST (Test 2) ---
+        // We use the function being tested to set the required state.
+        console.log(`[SETUP] Pre-flagging Review ID ${reviewToFlagForTest2} using DB.setFlagComment_Client...`);
+        const preFlagSuccess = await DB.setFlagComment_Client(reviewToFlagForTest2);
+        
+        if (!preFlagSuccess) {
+            console.warn(`⚠️ Warning: Could not pre-flag review ID ${reviewToFlagForTest2}. Test 2 may fail unexpectedly.`);
+        }
+        
+        
+        // --- Test 1: Successful Flagging of a Fresh (Unflagged) Review ---
+        console.log(`\n[TEST 1] Testing successful flagging of Dummy Review ID ${dummyReviewId}...`);
+        // The dummy review is guaranteed to be unflagged (default insertion state).
+        const success1 = await DB.setFlagComment_Client(dummyReviewId);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Dummy Review ID ${dummyReviewId} successfully flagged.`);
+        } else {
+            console.error(`\n❌ Failed: Dummy Review flagging attempt returned false.`);
+        }
+        
+        // --- Test 2: Idempotent Flagging (Already Flagged Review) ---
+        console.log(`\n[TEST 2] Testing flagging of already flagged review ID ${reviewToFlagForTest2}...`);
+        // We rely on the success of the setup step above to ensure this review is flagged.
+        const success2 = await DB.setFlagComment_Client(reviewToFlagForTest2);
+
+        if (success2 === true) {
+             console.log(`\n✅ Success: Re-flagging correctly returned true (idempotency check passed).`);
+        } else {
+            console.error(`\n❌ Failed: Re-flagging incorrectly returned false.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}...`);
+        const success3 = await DB.setFlagComment_Client(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const success4 = await DB.setFlagComment_Client(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+/**
+ * Test the getAllFlaggedComment_Admin function in a read-only manner.
+ * This test relies entirely on the initial state set by PopulateDB.js 
+ * (which flags Review IDs 1, 2, and 3).
+ */
+async function runGetAllFlaggedCommentTest_ReadOnly() {
+    
+    console.log(`\n--- Starting getAllFlaggedComment_Admin Test Suite (Read-Only) ---`);
+
+    try {
+        // --- Test 1: Successful Retrieval of Flagged Comments ---
+        console.log('\n[TEST 1] Attempting to retrieve all flagged comments from current DB state...');
+        
+        const flaggedReviews = await DB.getAllFlaggedComment_Admin();
+        
+        // 1. --- VERIFICATION AND OUTPUT ---
+        if (flaggedReviews && Array.isArray(flaggedReviews)) {
+            
+            console.log(`\n✅ Success: Function executed successfully.`);
+            console.log(`Expected at least 3 flagged reviews based on seeding script.`);
+            console.log(`Actual reviews retrieved: ${flaggedReviews.length}`);
+            
+            // Check if the expected reviews are returned (based on the original seeding script)
+            if (flaggedReviews.length >= 3) {
+                 console.log(`\n✅ Data Verification: Retrieved count meets expectation.`);
+            } else {
+                 console.warn(`\n⚠️ Warning: Retrieved count (${flaggedReviews.length}) is lower than expected (3).`);
+            }
+
+            console.log('\n*** RETURN VALUE: Flagged Reviews Data ***');
+            console.log(flaggedReviews);
+            console.log('*******************************************');
+        } else if (flaggedReviews === null) {
+            console.error('\n❌ Failed: Function returned Null on execution (Database error suspected).');
+        } else {
+             console.error('\n❌ Failed: Function did not return an array or failed verification.');
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+
+async function runResetFlagCommentTest() {
+    
+    // --- Define Test Data ---
+    const reviewIdToFlag = 8;        // Test ID for successful reset
+    const reviewIdToReReset = 9;     // Test ID for idempotent reset
+    const reviewIdToFail = 11;       // Test ID for failure check (if we can unflag it)
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting resetFlagComment_Admin Test Suite (Zero SQL) ---`);
+
+    try {
+        // 1. --- SETUP: FLAG REVIEWS THAT NEED TO BE RESET ---
+        // We use the application function being tested to set the required state (FLAGGED).
+        // If these functions fail, the subsequent reset tests may be unreliable, but we proceed.
+        console.log(`\n[SETUP] Flagging Review IDs ${reviewIdToFlag}, ${reviewIdToReReset}, and ${reviewIdToFail} using DB.setFlagComment_Client...`);
+        
+        let setupFlagSuccess1 = await DB.setFlagComment_Client(reviewIdToFlag);
+        let setupFlagSuccess2 = await DB.setFlagComment_Client(reviewIdToReReset);
+        let setupFlagSuccess3 = await DB.setFlagComment_Client(reviewIdToFail);
+        
+        if (!setupFlagSuccess1 || !setupFlagSuccess2 || !setupFlagSuccess3) {
+            console.warn(`⚠️ Warning: Failed to set initial FLAGGED state for all reviews. Tests may be unreliable.`);
+        } else {
+             console.log(`[SETUP] All target reviews successfully flagged.`);
+        }
+        
+        
+        // --- Test 1: Successful Flag Reset (Review 8) ---
+        console.log(`\n[TEST 1] Testing successful flag reset of Review ID ${reviewIdToFlag} (Should succeed)...`);
+        const success1 = await DB.resetFlagComment_Admin(reviewIdToFlag);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review ID ${reviewIdToFlag} flag successfully reset.`);
+        } else {
+            console.error(`\n❌ Failed: Flag reset attempt returned false.`);
+        }
+        
+        // --- Test 2: Idempotent Reset (Review 9: Resetting an already reset review) ---
+        // We run the reset twice on the same review. The second call should still return true.
+        console.log(`\n[TEST 2a] Flagging Review ID ${reviewIdToReReset} again to ensure it's flagged...`);
+        await DB.setFlagComment_Client(reviewIdToReReset); // Re-flagging
+        
+        console.log(`\n[TEST 2b] Attempting first reset of Review ID ${reviewIdToReReset}...`);
+        await DB.resetFlagComment_Admin(reviewIdToReReset);
+        
+        console.log(`\n[TEST 2c] Attempting idempotent reset of Review ID ${reviewIdToReReset} (Should succeed)...`);
+        const success2 = await DB.resetFlagComment_Admin(reviewIdToReReset);
+
+        if (success2 === true) {
+             console.log(`\n✅ Success: Idempotent reset correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Idempotent reset incorrectly returned false.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}) (Should fail)...`);
+        const success3 = await DB.resetFlagComment_Admin(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input (Should fail)...`);
+        const success4 = await DB.resetFlagComment_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Final Check (Review 11): Resetting a flagged review ---
+        console.log(`\n[TEST 5] Testing successful reset of Review ID ${reviewIdToFail} (Should succeed)...`);
+        const success5 = await DB.resetFlagComment_Admin(reviewIdToFail);
+
+        if (success5 === true) {
+             console.log(`\n✅ Success: Review ID ${reviewIdToFail} flag successfully reset.`);
+        } else {
+            console.error(`\n❌ Failed: Final reset failed and returned false.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+
+async function runRemoveCommentTest() {
+    
+    // --- Define Test Data ---
+    const reviewIdToDelete = 11; // Targeted for deletion, as per user request
+    const reviewIdForIdempotent = 9; // Targeted for setup/failure (if needed)
+    const nonExistentReviewId = 999;
+    
+    console.log(`\n--- Starting removeComment_Admin Test Suite (Zero SQL, Destructive) ---`);
+    console.log(`\n⚠️ WARNING: This test will PERMANENTLY DELETE Review ID ${reviewIdToDelete} from your database.`);
+    
+    try {
+        // --- Test 1: Successful Deletion (ID 11) ---
+        console.log(`\n[TEST 1] Testing successful removal of Review ID ${reviewIdToDelete}...`);
+        const success1 = await DB.removeComment_Admin(reviewIdToDelete);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Review ID ${reviewIdToDelete} successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Deletion attempt returned false. (This may mean ID ${reviewIdToDelete} was already deleted or never existed).`);
+        }
+        
+        // --- Test 2: Idempotent Deletion (Trying to delete the same ID again) ---
+        console.log(`\n[TEST 2] Testing idempotent deletion of Review ID ${reviewIdToDelete} (Should fail and return false)...`);
+        // Since the review was deleted in Test 1, this should fail.
+        const success2 = await DB.removeComment_Admin(reviewIdToDelete);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Attempt to delete non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Idempotent deletion incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Review ID ---
+        console.log(`\n[TEST 3] Testing failure with non-existent review ID (${nonExistentReviewId}) (Should fail and return false)...`);
+        const success3 = await DB.removeComment_Admin(nonExistentReviewId);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent ID correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent ID incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null/Invalid Input ---
+        console.log(`\n[TEST 4] Testing failure with null input (Should fail and return false)...`);
+        const success4 = await DB.removeComment_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+        
+        // --- Test 5: Deleting another existing ID (ID 9) ---
+        console.log(`\n[TEST 5] Testing removal of Review ID ${reviewIdForIdempotent}...`);
+        const success5 = await DB.removeComment_Admin(reviewIdForIdempotent);
+
+        if (success5 === true) {
+             console.log(`\n✅ Success: Review ID ${reviewIdForIdempotent} successfully removed.`);
+        } else {
+            console.error(`\n❌ Failed: Deletion of ID ${reviewIdForIdempotent} returned false.`);
+        }
+
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-testGetAllSchedules();
+// testGetAllSchedules();
+// runAddCommentTest();
+// runSetFlagCommentTest()
+// runGetAllFlaggedCommentTest_ReadOnly()
+// runResetFlagCommentTest()
+runRemoveCommentTest();
