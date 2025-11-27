@@ -674,7 +674,35 @@ export async function getAllSchedules() {
         WHERE sc.schedule_id = ?`,
         [sched_id]
       );
+      const [fetched_reviews] = await connection.execute(
+        `SELECT u.user_name AS username, r.difficulty_ratings AS Difficulty_Rating, r.workload_ratings AS Workload_Rating,
+                r.comments AS Comment, r.created_at AS TimeStamp, r.report_flag AS Report_Flag
+        FROM Reviews r
+        JOIN User u
+          ON u.user_email = r.user_email
+        WHERE r.schedule_id = ?
+        ORDER BY r.created_at DESC`,
+        [sched_id]
+      );
+      const [review_avg] = await connection.execute(
+        `SELECT 
+          Avg_Difficulty_Rating,
+          Avg_Workload_Rating,
+          ROUND((Avg_Difficulty_Rating + Avg_Workload_Rating) / 2, 1) AS Overall_Rating
+        FROM (
+          SELECT
+            ROUND(AVG(r.difficulty_ratings), 1) AS Avg_Difficulty_Rating,
+            ROUND(AVG(r.workload_ratings), 1) AS Avg_Workload_Rating
+          FROM Reviews r
+          WHERE r.schedule_id = ?
+        ) AS Ratings_avg`,
+        [sched_id]
+      );
       schedules[i].courses = fetched_courses;
+      schedules[i].Reviews = fetched_reviews;
+      schedules[i].Overall_Ratings = review_avg[0].Overall_Rating;
+      schedules[i].Avg_Difficulty_Rating = review_avg[0].Avg_Difficulty_Rating;
+      schedules[i].Avg_Workload_Rating = review_avg[0].Avg_Workload_Rating;
       // Parse time into day, start, end
       schedules[i].courses.forEach(course => {
         let time_parse = course.time.split(' ');

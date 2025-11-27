@@ -208,12 +208,25 @@ async function runGetFriendsTest() {
  */
 async function testGetAllSchedules() {
   try {
+    console.log("Running getAllSchedules() test...\n");
+
     const schedules = await DB.getAllSchedules();
-    console.log("Fetched schedules:", JSON.stringify(schedules, null, 2));
+
+    // Pretty-print the schedules with 2-space indentation
+    console.log("Fetched schedules:\n", JSON.stringify(schedules, null, 2));
+
+    // Optional: log summary
+    console.log(`\nTotal schedules fetched: ${schedules.length}`);
   } catch (error) {
-    console.error("Error running getAllSchedules test:", error);
-  } finally{
-    await DB.default.end();
+    console.error("ERROR running getAllSchedules() test:", error);
+  } finally {
+    try {
+      // Close the pool so Node exits cleanly
+      await DB.default.end();
+      console.log("\nDatabase pool closed. Test complete.");
+    } catch (closeErr) {
+      console.error("Error closing DB pool:", closeErr);
+    }
   }
 }
 
@@ -798,11 +811,11 @@ async function runUpdatePasswordTest() {
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-// testGetAllSchedules();
+testGetAllSchedules();
 // runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
 // runRemoveCommentTest();
 // runDeleteAccountTest();
-runUpdatePasswordTest();
+// runUpdatePasswordTest();
