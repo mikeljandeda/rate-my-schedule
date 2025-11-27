@@ -170,3 +170,101 @@ main {
   background: #f3f6ff;
   border-color: #cfe0ff;
 }
+
+
+/* Mobile Strategy and Design*/
+
+/* ---------------- mobile fixes and safe wrapping ---------------- */
+
+/* 1) Make header title & wave icon smaller on small screens */
+@media (max-width: 600px) {
+  .admin-greeting-text {
+    font-size: 1.6rem; /* smaller title on phones */
+  }
+  .admin-wave-icon {
+    width: 30px;
+    height: 30px;
+    --wave-size: 30px;
+  }
+  .admin-header {
+    height: 15vh;    
+    padding: 12px 8px;
+  }
+  .admin-header-greeting {
+    gap: 0.4rem;
+  }
+}
+
+/* 2) Make flagged-review-container fill full width at <=430px */
+@media (max-width: 431px) {
+  .flagged-review-container {
+    margin: 0;                  /* remove side margins */
+    padding: 12px;              /* comfortable page padding */
+    border-radius: 0;          /* remove rounded background */
+    box-shadow: none;          /* remove elevated look so it's full-bleed */
+  }
+
+  /* cards should use full width (no extra left/right card gutters) */
+  .flagged-review-card {
+    margin: 0;                 /* remove left/right margins */
+    border-radius: 8px;        /* a little rounding is fine */
+    padding: 10px 12px;        /* keep small padding inside card */
+  }
+
+  /* reduce popover width on very small screens so it fits */
+  .card-options {
+    right: 8px;
+    left: 8px;
+    min-width: auto;
+    width: auto;
+  }
+}
+
+/* 3) Prevent card title from overlapping the trash icon
+   - Reserve space on the right of the heading so long words wrap.
+   - Ensure words can break if they're long (URLs etc.) */
+.flagged-review-card {
+  /* ensure card has room to show small popover and the button */
+  /* padding-right is the safe space that prevents text overlapping the icon */
+  padding-right: calc(var(--icon-size) + 18px); /* icon width + gap */
+  box-sizing: border-box;
+}
+
+/* Add a little defensive rule for headings inside card */
+.flagged-review-card > h3,
+.flagged-review-card h3 {
+  margin: 0;
+  /* Prevent single long word from overflowing: allow it to break to next line */
+  overflow-wrap: anywhere;      /* modern, forces breaking when needed */
+  word-break: break-word;       /* fallback for older browsers */
+  /* keep the heading from running right under the absolute icon */
+  margin-right: calc(var(--icon-size) + 18px);
+  line-height: 1.2;
+}
+
+/* Also make sure the body text wraps properly */
+.flagged-review-card .card-text,
+.flagged-review-card p,
+.flagged-review-card .flagged-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 4) Small tweak: slightly move trash icon left on tiny screens so it fits */
+@media (max-width: 360px) {
+  .remove-review-btn {
+    right: 6px;
+    top: 6px;
+  }
+  .flagged-review-card { padding-right: calc(var(--icon-size) + 14px); }
+  .flagged-review-card h3 { margin-right: calc(var(--icon-size) + 14px); }
+}
+
+/* optional: ensure the popover doesn't overflow viewport on tiny devices */
+@media (max-width: 420px) {
+  .card-options {
+    right: 6px;
+    left: 6px;
+    min-width: unset;
+  }
+}
