@@ -644,19 +644,31 @@ SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
  * Fetch all schedules from the database
  * @returns {Array<Object>} An array of schedule objects with their courses
  */
-export async function getAllSchedules() {
+export async function getAllSchedules(user_email = null) {
 
   let connection;
+  let schedules = [];
+
   try {
     connection = await db.getConnection();
 
+    if (user_email) {
+     [schedules] = await db.execute(
+        `SELECT u.user_name, s.created_at, s.schedule_name, s.program, s.schedule_id
+        FROM Schedule s
+        WHERE s.user_email = ?`,
+        [user_email]
+      );
+    } else {
+
     // Fetch all schedules with user info
-    const [schedules] = await connection.execute(
+    [schedules] = await connection.execute(
       `SELECT u.user_name, s.created_at, s.schedule_name, s.program, s.schedule_id 
       FROM Schedule s
       JOIN User u 
         ON s.user_email = u.user_email`
     );
+  }
     // console.log(schedules);
     // schedules[2].courses = ['CPSC 213', 'CPSC 313'];
     // console.log(schedules[2]);
@@ -729,7 +741,7 @@ export async function getAllSchedules() {
 
     return schedules;
   } catch (error) {
-    console.error('Database error in getAllPosts, schedule fetch:', error);
+    console.error('Database error in getAllSchedules: ', error);
     return [];
   } finally {
     if (connection) {
