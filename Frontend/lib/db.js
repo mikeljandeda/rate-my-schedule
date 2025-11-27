@@ -656,6 +656,8 @@ export async function getAllSchedules(user_email = null) {
      [schedules] = await db.execute(
         `SELECT u.user_name, s.created_at, s.schedule_name, s.program, s.schedule_id
         FROM Schedule s
+        JOIN User u 
+          ON s.user_email = u.user_email
         WHERE s.user_email = ?`,
         [user_email]
       );

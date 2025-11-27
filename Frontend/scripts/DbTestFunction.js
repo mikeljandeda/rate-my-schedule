@@ -210,7 +210,7 @@ async function testGetAllSchedules() {
   try {
     console.log("Running getAllSchedules() test...\n");
 
-    const schedules = await DB.getAllSchedules();
+    const schedules = await DB.getAllSchedules(); // test email: jane@ucalgary.ca
 
     // Pretty-print the schedules with 2-space indentation
     console.log("Fetched schedules:\n", JSON.stringify(schedules, null, 2));
@@ -228,6 +228,7 @@ async function testGetAllSchedules() {
       console.error("Error closing DB pool:", closeErr);
     }
   }
+
 }
 
 /**
