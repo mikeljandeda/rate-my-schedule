@@ -120,12 +120,7 @@
   opacity: 0.8;
 }
 
-/* Block colours (assign via JS dynamically) */
-.ds-blue   { background: #dbeafe; }
-.ds-green  { background: #dcfce7; }
-.ds-yellow { background: #fef9c3; }
-.ds-purple { background: #ede9fe; }
-.ds-red    { background: #fee2e2; }
+
 
 /************************************
  * OVERALL RATING
