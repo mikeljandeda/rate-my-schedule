@@ -788,16 +788,100 @@ async function runUpdatePasswordTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runVerifyCurrentPasswordTest() {
+    
+    // --- Define Test Data ---
+    const username = 'root'; 
+    const correctPassword = 'root'; // The correct password, as per your request
+    const wrongPassword = 'not_the_root_password';
+    const nonExistentUsername = 'phantom_user';
+    
+    console.log(`\n--- Starting verifyCurrentPassword Test Suite (Zero SQL) ---`);
+
+    try {
+        // 1. --- SETUP: SET A KNOWN PASSWORD STATE ---
+        // We use an existing function to ensure the password is known BEFORE verification.
+        console.log(`\n[SETUP] Setting password for user '${username}' to '${correctPassword}'...`);
+        
+        const setupSuccess = await DB.updatePassword_Client_Settings(username, correctPassword);
+        
+        if (!setupSuccess) {
+            console.error(`❌ CRITICAL SETUP FAILED: Could not set initial password for '${username}'. Cannot run verification tests.`);
+            return;
+        }
+        console.log(`[SETUP] Password set successfully.`);
+
+        // --- Test 1: Successful Verification (Correct Password) ---
+        console.log(`\n[TEST 1] Testing successful verification with correct password ('${correctPassword}')...`);
+        const success1 = await DB.verifyCurrentPassword_Client_Settings(username, correctPassword);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Correct password verified.`);
+        } else {
+            console.error(`\n❌ Failed: Correct password returned false. (Check hashing and comparison logic).`);
+        }
+        
+        // --- Test 2: Failed Verification (Wrong Password) ---
+        console.log(`\n[TEST 2] Testing failed verification with wrong password ('${wrongPassword}')...`);
+        const success2 = await DB.verifyCurrentPassword_Client_Settings(username, wrongPassword);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Wrong password correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Wrong password incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Username ---
+        console.log(`\n[TEST 3] Testing failure with non-existent username (${nonExistentUsername})...`);
+        const success3 = await DB.verifyCurrentPassword_Client_Settings(nonExistentUsername, correctPassword);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent username correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent username incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null Password Input ---
+        console.log(`\n[TEST 4] Testing failure with null password input...`);
+        const success4 = await DB.verifyCurrentPassword_Client_Settings(username, null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null password input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null password input incorrectly returned true.`);
+        }
+
+        // --- Test 5: Failure - Null Username Input ---
+        console.log(`\n[TEST 5] Testing failure with null username input...`);
+        const success5 = await DB.verifyCurrentPassword_Client_Settings(null, correctPassword);
+
+        if (success5 === false) {
+             console.log(`\n✅ Success: Null username input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null username input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
 // testGetAllSchedules();
-runAddCommentTest();
+// runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
 // runRemoveCommentTest();
 // runDeleteAccountTest();
 // runUpdatePasswordTest();
+runVerifyCurrentPasswordTest();

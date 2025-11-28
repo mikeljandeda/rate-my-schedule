@@ -633,6 +633,78 @@ export async function updatePassword_Client_Settings(username, newpassword){
     }
   }
 }
+
+/**
+ * This functions verifies the old password
+ * @param {string} username The account username
+ * @param {string} oldpassword The plain old password (not hashed)
+ * @returns {boolean} True if old password matches, else false
+ */
+export async function verifyCurrentPassword_Client_Settings(username, oldpassword){
+  
+  // 1. Input Validation
+  if (!username || !oldpassword) {
+    console.error('Error: Username and old password must be provided for verification.');
+    return false;
+  }
+
+  // NOTE: Assuming hashPassword is a synchronous utility function available in scope.
+  // In a real application, you should use a secure comparison method like bcrypt.compare()
+  // which takes the plain text and the stored hash.
+  const hashedoldpassword = hashPassword(oldpassword);
+  
+  // 2. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email.
+  const useremail = await GetUserEmailByUsername(username);
+
+  if (!useremail) {
+    console.error(`Error: User '${username}' not found.`);
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 3. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 4. Retrieve the stored hashed password from the database
+    const query = `
+      SELECT password 
+      FROM User 
+      WHERE user_email = ?;
+    `;
+
+    const [rows] = await connection.query(query, [useremail]);
+
+    if (rows.length === 0) {
+      // Should be caught by GetUserEmailByUsername, but serves as a safety check
+      console.error(`Error: User '${username}' found by email but no User record exists.`);
+      return false;
+    }
+
+    const storedHashedPassword = rows[0].password;
+
+    // 5. Compare Hashes
+    // ASSUMPTION: Direct string comparison of hashes is sufficient for your setup.
+    if (storedHashedPassword === hashedoldpassword) {
+      console.log(`✅ Password verification successful for user '${username}'.`);
+      return true;
+    } else {
+      console.log(` Password verification failed for user '${username}'.`);
+      return false;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in verifyCurrentPassword:', error);
+    return false;
+  } finally {
+    // 6. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 /* Get the courses of a schedule_id = 1 (EXAMPLE)
 SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
   FROM Courses c
