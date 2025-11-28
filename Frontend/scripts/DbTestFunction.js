@@ -930,6 +930,70 @@ async function runCheckIfAdminTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runGetFullNameByEmailTest() {
+    
+    // --- Define Test Data (Based on assumed seeded data) ---
+    const knownClientEmail = 'jane@ucalgary.ca';  // Expected full name: Jane Doe
+    const knownAdminEmail = 'admin1@ucalgary.ca';  // Expected full name: Admin One
+    const nonExistentEmail = 'missing@ucalgary.ca'; // Expected result: null
+    
+    // NOTE: This test relies on the full names matching the seeding script.
+    const expectedJaneName = 'Jane Doe';
+    const expectedAdminName = 'Admin One';
+    
+    console.log(`\n--- Starting getFullNameByEmail Test Suite (Zero SQL) ---`);
+
+    try {
+        // --- Test 1: Successful Retrieval for Client Email ---
+        console.log(`\n[TEST 1] Testing successful retrieval for known client email (${knownClientEmail})...`);
+        const fullName1 = await DB.getFullNameByEmail(knownClientEmail);
+        
+        if (fullName1 === expectedJaneName) {
+            console.log(`\n✅ Success: Retrieved name '${fullName1}' matches expected name.`);
+        } else {
+            console.error(`\n❌ Failed: Retrieved name '${fullName1}' did not match expected name '${expectedJaneName}'.`);
+        }
+        
+        // --- Test 2: Successful Retrieval for Admin Email ---
+        console.log(`\n[TEST 2] Testing successful retrieval for known admin email (${knownAdminEmail})...`);
+        const fullName2 = await DB.getFullNameByEmail(knownAdminEmail);
+
+        if (fullName2 === expectedAdminName) {
+             console.log(`\n✅ Success: Retrieved name '${fullName2}' matches expected name.`);
+        } else {
+            console.error(`\n❌ Failed: Retrieved name '${fullName2}' did not match expected name '${expectedAdminName}'.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Email ---
+        console.log(`\n[TEST 3] Testing failure with non-existent email (${nonExistentEmail})...`);
+        const fullName3 = await DB.getFullNameByEmail(nonExistentEmail);
+
+        if (fullName3 === null) {
+             console.log(`\n✅ Success: Non-existent email correctly returned null.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent email incorrectly returned '${fullName3}'.`);
+        }
+
+        // --- Test 4: Failure - Null Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const fullName4 = await DB.getFullNameByEmail(null);
+
+        if (fullName4 === null) {
+             console.log(`\n✅ Success: Null input correctly returned null.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned '${fullName4}'.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -944,4 +1008,5 @@ async function runCheckIfAdminTest() {
 // runDeleteAccountTest();
 // runUpdatePasswordTest();
 // runVerifyCurrentPasswordTest();
-runCheckIfAdminTest();
+// runCheckIfAdminTest();
+runGetFullNameByEmailTest();

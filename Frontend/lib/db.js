@@ -22,6 +22,54 @@ export function hashPassword(password) {
 }
 
 // ----------------- DATABASE CLIENT FUNCTION -----------------
+/**
+ * This functions retrieves the full name given an email
+ * @param {string} email 
+ * @returns The Full name of the user associated with the email. If not found, null is returned
+ */
+export async function getFullNameByEmail(email){
+
+  if (!email) {
+    console.error('Error: Email must be provided to retrieve full name.');
+    return null;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    const query = `
+      SELECT full_name 
+      FROM User 
+      WHERE user_email = ?;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query, [email]);
+
+    // 4. Check the result
+    if (rows.length > 0) {
+      // Return the full_name string
+      return rows[0].full_name;
+    } else {
+      // User not found
+      console.log(`User not found with email: ${email}.`);
+      return null;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in getFullNameByEmail:', error);
+    return null;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 export async function addClient(user_email, full_name, password, user_name = null, account_type = "client") {
   let flag;
   const hashedPassword = hashPassword(password);
