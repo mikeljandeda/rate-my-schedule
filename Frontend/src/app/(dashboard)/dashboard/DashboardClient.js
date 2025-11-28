@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useRouter } from 'next/navigation';
 import "./dashboard.css";
 import Schedule from "@/components/dashboardSchedule";
 import { addFriend, removeFriend, searchUsers, updatePassword, verifyCurrentPassword, deleteAccount } from "./actions"; // safe database functions that runs server side
@@ -27,6 +28,9 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   const [confirmPassword, setConfirmPassword] = useState(""); // confirm new password input
   const [savingPassword, setSavingPassword] = useState(false); // loading state for password update
   const [newPasswordErrors, setNewPasswordErrors] = useState([]); // an array of the current errors that apply to the password
+
+  // used for signing the user out when deleting their account
+  const router = useRouter();
 
 
 
@@ -116,10 +120,28 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   async function handleDeleteAccount() {
     if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
 
-    // TODO: call backend delete endpoint
-    // await deleteAccount(username);
+    const success = await deleteAccount(username);
+    if (!success) {
+      alert("There was an error deleting your account");
+      return;
+    }
 
-    alert("Account deletion is not implemented yet.");
+    alert("Your account has been deleted. Logging you out...");
+
+    try {
+      const res = await fetch('/api/auth/logout', { method: 'POST' });
+
+      if (res.ok) {
+        router.push('/');
+      } else {
+        console.error("Failed to logout user after deleting account.");
+        router.push('/'); // fallback redirect
+      }
+    } catch (err) {
+      console.error("Logout request failed:", err);
+      router.push('/'); // fallback redirect
+    }
+
   }
 
   // rules for the password (same as login page)
