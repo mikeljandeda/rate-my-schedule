@@ -531,6 +531,7 @@ h2 {
         flex-direction: column;
         gap: 10px; /* reduce space between sidebar and main */
         margin: 0 auto;
+        font-size: 0.75rem; /* This is good for smaller screen sizes like a phone*/
     }
 
     .sidebar {

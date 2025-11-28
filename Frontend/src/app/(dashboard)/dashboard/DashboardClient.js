@@ -26,7 +26,7 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   const [newPassword, setNewPassword] = useState(""); // new password input
   const [confirmPassword, setConfirmPassword] = useState(""); // confirm new password input
   const [savingPassword, setSavingPassword] = useState(false); // loading state for password update
-  const [newPasswordErrors, setNewPasswordErrors] = useState([]);
+  const [newPasswordErrors, setNewPasswordErrors] = useState([]); // an array of the current errors that apply to the password
 
 
 
