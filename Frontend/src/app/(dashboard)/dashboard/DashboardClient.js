@@ -3,9 +3,9 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import "./dashboard.css";
 import Schedule from "@/components/dashboardSchedule";
-import { addFriend, removeFriend, searchUsers } from "./actions"; // safe database functions that runs server side
+import { addFriend, removeFriend, searchUsers, updatePassword, verifyCurrentPassword, deleteAccount } from "./actions"; // safe database functions that runs server side
 
-export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
+export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail, fullName }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
   const [friends, setFriends] = useState(initialFriends); // current friends list
   const [searchTerm, setSearchTerm] = useState(""); // input value
@@ -152,13 +152,21 @@ export default function DashboardClient({ username, friends: initialFriends, sch
       return;
     }
 
-    // I need to do an API call to the server to check if the password matches up (THIS IS IMPORTANT)
 
+    // Step 1: Verify current password on backend
+    const isValidOldPassword = await verifyCurrentPassword(username, currentPassword);
+    if (!isValidOldPassword) {
+      alert("Current password is incorrect.");
+      return;
+    }
+
+    // Step 2: Check new password match
     if (newPassword !== confirmPassword) {
       alert("New passwords do not match.");
       return;
     }
 
+    // Step 3: Validate strength rules
     const errors = validatePasswordRules(newPassword);
     if (errors.length > 0) {
       alert("Password must include:\n• " + errors.join("\n• "));
@@ -168,19 +176,28 @@ export default function DashboardClient({ username, friends: initialFriends, sch
     setSavingPassword(true);
 
     try {
-      // TODO: real backend call:
-      // await updatePassword({ currentPassword, newPassword })
+      // Step 4: Update password on backend
+      const updated = await updatePassword(username, newPassword);
 
-      await new Promise(res => setTimeout(res, 500)); // mock delay
+      if (!updated) {
+        alert("Something went wrong updating your password.");
+        return;
+      }
 
       alert("Password updated successfully!");
+
+      // Reset state
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+    } catch (err) {
+      console.error("Password update failed:", err);
+      alert("Error updating password.");
     } finally {
       setSavingPassword(false);
     }
   }
+
 
 
 
@@ -190,7 +207,7 @@ export default function DashboardClient({ username, friends: initialFriends, sch
       {/* Blue Header */}
       <div className="blue-header">
         <div className="header-greeting">
-          <h1 className="greeting-text">Hello {username}</h1>
+          <h1 className="greeting-text">Hello {fullName}</h1>
           <div className="wave-wrapper">
             <Image
               src="/assets/wave.svg"
