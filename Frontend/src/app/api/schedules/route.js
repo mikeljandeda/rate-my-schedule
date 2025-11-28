@@ -10,16 +10,20 @@ const DAY_MAP = {
 
 // --- Expand lecture times like: "MWF 10:00-10:50" ---
 function expandLecture(course) {
-  const [daysStr, timeStr] = course.time.split(" ");
-  if (!daysStr || !timeStr) return [];
+  if (!course.time) return [];
 
-  const [start, end] = timeStr.split("-");
+  // Split safely no matter how many spaces
+  const parts = course.time.trim().split(/\s+/);
+  if (parts.length < 2) return [];
+
+  const daysStr = parts[0];
+  const [start, end] = parts[1].split("-");
 
   return daysStr.split("").map((d) => ({
     type: "lecture",
     course_id: course.course_id,
-    tutorial_id: null,   
-    code: course.course_code,
+    tutorial_id: null,
+    course_code: course.course_code,
     name: course.course_title,
     section: course.section,
     day: DAY_MAP[d] || null,
@@ -28,19 +32,22 @@ function expandLecture(course) {
   }));
 }
 
+
 // --- Expand tutorial times like: "Friday 18:00-20:00" ---
 function expandTutorial(tutorial, course) {
-  const parts = tutorial.time.split(" ");
-  if (parts.length !== 2) return null;
+  if (!tutorial.time) return null;
 
-  const [day, timeStr] = parts;
-  const [start, end] = timeStr.split("-");
+  const parts = tutorial.time.trim().split(/\s+/);
+  if (parts.length < 2) return null;
+
+  const day = parts[0];
+  const [start, end] = parts[1].split("-");
 
   return {
     type: "tutorial",
-    course_id: course.course_id,         
-    tutorial_id: tutorial.tutorial_id,   
-    code: course.course_code,
+    course_id: course.course_id,
+    tutorial_id: tutorial.tutorial_id,
+    course_code: course.course_code,
     name: course.course_title,
     section: tutorial.section,
     day,

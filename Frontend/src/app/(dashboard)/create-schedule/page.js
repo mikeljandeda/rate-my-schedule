@@ -14,9 +14,10 @@ const DAY_TO_COLUMN = {
 };
 
 function timeToRow(timeStr) {
-  const [hour] = timeStr.split(":").map(Number);
-  const base = 8; // 8:00 AM is first row
-  return (hour - base) + 2; // +2 because row 1 is day header
+  const [hour, minute] = timeStr.split(":").map(Number);
+  const decimal = hour + minute / 60;
+  const base = 8; // starting at 8am
+  return (decimal - base) * 2 + 2; 
 }
 
 const COLOR_POOL = ["blue", "green", "yellow", "purple", "red", "orange"];
@@ -83,16 +84,16 @@ function WeeklySchedule({ courses }) {
         })}
 
         {/* Course blocks */}
-        {courses.map((cls, idx) => (
+        {courses.map((cls) => (
           <div
-            key={idx}
+            key={`${cls.course_id}-${cls.section}-${cls.type}`}
             className={`cs-class-block cs-${cls.color}`}
             style={{
               gridColumn: DAY_TO_COLUMN[cls.day],
               gridRow: `${timeToRow(cls.start)} / ${timeToRow(cls.end)}`,
             }}
           >
-            <div className="cs-class-title">{cls.course}</div>
+            <div className="cs-class-title">{cls.course_code} ({cls.section})</div>
             <div className="cs-class-time">
               {cls.start} – {cls.end}
             </div>
@@ -121,23 +122,16 @@ export default function CreateSchedulePage() {
   // Load courses from backend when year + semester are chosen
   async function fetchCourses() {
     try {
-      const response = await fetch(`/api/courses?year=${year}&semester=${semester}`);
+      const response = await fetch(`/api/schedules?year=${year}&semester=${semester}`);
       const data = await response.json();
 
-      // Convert DB fields to frontend fields
-      const formatted = data.map((c) => ({
-        code: c.course_code,
-        name: c.course_title,
-        section: c.section,
-        time: c.time,
-        year_semester: c.year_semester,
-      }));
+      setCourseCatalog(data);
 
-      setCourseCatalog(formatted);
     } catch (error) {
       console.error("Error fetching courses:", error);
     }
   }
+
 
   // Trigger course loading when year + semester are filled
   React.useEffect(() => {
@@ -148,23 +142,24 @@ export default function CreateSchedulePage() {
 
   
   function addCourse(course) {
-    if (selectedCourses.some((c) => c.code === course.code)) {
+    if (selectedCourses.some((c) =>
+        c.course_id === course.course_id &&
+        c.tutorial_id === course.tutorial_id
+    )) {
       return;
     }
 
-    // Assign a unique color
     const color = assignColor(selectedCourses);
 
-    const courseWithColor = {
-      ...course,
-      color
-    };
-
-    setSelectedCourses([...selectedCourses, courseWithColor]);
+    setSelectedCourses([...selectedCourses, { ...course, color }]);
   }
 
-  function removeCourse(code) {
-    setSelectedCourses(selectedCourses.filter((c) => c.code !== code));
+  function removeCourse(course) {
+    // remove EVERY entry (lecture and tutorials) with same course_id
+    setSelectedCourses(selectedCourses.filter(
+      (c) => c.course_id !== course.course_id
+    ));
+
   }
 
   return (
@@ -255,29 +250,43 @@ export default function CreateSchedulePage() {
             {/* Search Results */}
             {canChooseCourses && searchTerm.trim().length > 0 && (
               <div className="cs-course-chip-list">
-                {courseCatalog
-                  .filter((c) => {
-                    const s = searchTerm.toLowerCase();
 
-                    return (
-                      c.code.toLowerCase().includes(s) || 
-                      c.name.toLowerCase().includes(s) ||
-                      c.code.toLowerCase().replace(" ", "").includes(s.replace(" ", ""))
-                    );
+                {Object.values(
+                  courseCatalog.reduce((acc, blk) => {
+                    if (!acc[blk.course_id]) {
+                      acc[blk.course_id] = {
+                        course_id: blk.course_id,
+                        course_code: blk.course_code,
+                        name: blk.name,
+                      };
+                    }
+                    return acc;
+                  }, {})
+                )
+                  .filter((c) => {
+                    const s = searchTerm.toUpperCase().replace(/\s+/g, "");
+                    const code = c.course_code.toUpperCase().replace(/\s+/g, "");
+                    return code.startsWith(s);
                   })
                   .map((course) => (
                     <button
-                      key={course.code}
+                      key={course.course_id}
                       type="button"
                       className="cs-course-chip"
-                      onClick={() => addCourse(course)}
+                      onClick={() => {
+                        const blocks = courseCatalog.filter(
+                          (blk) => blk.course_id === course.course_id
+                        );
+                        blocks.forEach((blk) => addCourse(blk));
+                      }}
                     >
-                      <span className="cs-course-code">{course.code}</span>
-                      <span className="cs-course-name">{course.name}</span>
+                      <span className="cs-course-code">{course.course_code}</span>
                     </button>
-                  ))}
+                ))}
+
               </div>
             )}
+
 
 
             {/* Selected Courses (MOVING INSIDE THIS CARD) */}
@@ -288,21 +297,25 @@ export default function CreateSchedulePage() {
                 <li className="cs-no-courses">No courses added yet</li>
               )}
 
-              {selectedCourses.map((course) => (
-                <li key={course.code} className="cs-selected-item">
-                  <div>
-                    <div className="cs-course-code">{course.code}</div>
-                    <div className="cs-course-name">{course.name}</div>
-                  </div>
+              {Object.values(
+                selectedCourses.reduce((acc, course) => {
+                  acc[course.course_id] = course;
+                  return acc;
+                }, {})
+              ).map((course) => (
+                <li key={course.course_id} className="cs-selected-item">
+                  <div className="cs-course-code">{course.course_code} — {course.name}</div>
+
                   <button
                     type="button"
                     className="cs-remove-btn"
-                    onClick={() => removeCourse(course.code)}
+                    onClick={() => removeCourse(course)}
                   >
                     Remove
                   </button>
                 </li>
               ))}
+
             </ul>
           </div>
 
