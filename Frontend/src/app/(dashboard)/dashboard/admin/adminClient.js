@@ -2,10 +2,11 @@
 import Image from "next/image";
 import { useState } from "react";
 import "./admin.css";
+import { removeComment, resetFlag } from "./actions";
 
 
 //Sub Component for dealing with the flag for each Card Reviews
-function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
+function FlaggedReviewCard({ comment, id, onRemove, onResetFlag }) {
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   //toggle Popover between open and close
@@ -16,7 +17,7 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
 
   return (
     <div className="flagged-review-card" role="group" aria-labelledby={`card-${id}`}>
-      <h3 id={`card-${id}`} style={{ margin: 0 }}>{title}</h3>
+      <h3 id={`card-${id}`} style={{ margin: 0 }}>{comment}</h3>
 
       {/* trash icon button - toggles popover */}
       <button
@@ -25,7 +26,7 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
         aria-haspopup="true"
         aria-expanded={optionsOpen}
         data-open={optionsOpen ? "true" : "false"} /* used by CSS filter */
-        title={optionsOpen ? "Close options" : "Options"}
+        comment={optionsOpen ? "Close options" : "Options"}
       >
         <Image src="/assets/trash.svg" alt="Remove Review" width={30} height={30} />
       </button>
@@ -39,8 +40,10 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
             className="card-option-btn"
             role="menuitem"
             onClick={() => { onRemove && onRemove(id); setOptionsOpen(false); }}
+            disabled={processing}
           >
-            Remove Review
+            {processing ? "Processing..." : "Remove Comment"}
+
           </button>
 
             {/* Call the function Reset Flag when the button is clicked */}
@@ -48,8 +51,9 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
             className="card-option-btn"
             role="menuitem"
             onClick={() => { onResetFlag && onResetFlag(id); setOptionsOpen(false); }}
+            disabled={processing}
           >
-            Reset Flag
+            {processing ? "Processing..." : "Reset Flag"}
           </button>
         </div>
       )}
@@ -57,27 +61,62 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
   );
 }
 
+//flaggedComments- I need: id, comment text, username?
+
 export default function AdminPageClient({flaggedComments}) {
-  // sample data: in a real app (need to fetch from database)
-  const [reviews, setReviews] = useState([
-    { id: 1, title: "Box 1 — flagged for spam" },
-    { id: 2, title: "Box 2 — inappropriate language" },
-  ]);
+  // flaggedComments expected to be an array of objects (db rows) with reviews_id, comments, etc.
+  const [reviews, setReviews] = useState(flaggedComments || []);
+
+  // processing map: { [id]: true } to indicate which item is currently being processed
+  const [processingMap, setProcessingMap] = useState({});
+
+  const setProcessing = (id, val) => {
+    setProcessingMap((prev) => ({ ...prev, [id]: val }));
+  };
 
   //Function to handleRemove this will be called when the card option is clicked
-  const handleRemove = (id) => {
+  // Remove comment handler — optimistic remove then call server action, revert on failure
+  const handleRemove = async (id) => {
+    // Keep a snapshot for revert
+    const prev = reviews;
+    const removed = prev.find((r) => r.reviews_id === id);
+    // Optimistic update
+    setReviews((prevArr) => prevArr.filter((r) => r.reviews_id !== id));
+    setProcessing(id, true);
 
-    // replace with real deletion logic
-    setReviews((prev) => prev.filter((r) => r.id !== id));
-    console.log("Removed review", id);
+    try {
+      await removeComment(id); // server action
+      console.log("Removed review", id);
+      // success: nothing else to do
+    } catch (err) {
+      console.error("Failed to remove comment:", err);
+      // revert optimistic update
+      setReviews(prev);
+      // show feedback
+      alert("Failed to remove review. Please try again.");
+    } finally {
+      setProcessing(id, false);
+    }
   };
 
   //Function to handleReset flag this will be called when the option Reset flag is clicked
-  const handleResetFlag = (id) => {
+  // Reset flag handler — optimistic: remove from flagged list (you may prefer to keep and just mark)
+  const handleResetFlag = async (id) => {
+    const prev = reviews;
+    // optimistic — remove flagged review from list (assuming reset flag unflags it)
+    setReviews((prevArr) => prevArr.filter((r) => r.reviews_id !== id));
+    setProcessing(id, true);
 
-    // replace with real reset logic
-    console.log("Reset flag for", id);
-    // maybe display feedback to admin
+    try {
+      await resetFlag(id); // server action
+      console.log("Reset flag for", id);
+    } catch (err) {
+      console.error("Failed to reset flag:", err);
+      setReviews(prev); // revert
+      alert("Failed to reset flag. Please try again.");
+    } finally {
+      setProcessing(id, false);
+    }
   };
 
   return (
@@ -101,14 +140,19 @@ export default function AdminPageClient({flaggedComments}) {
       <div className="flagged-review-container">
         <h2 style={{ margin: 0 }}>Flagged Reviews:</h2>
 
+        {/* Display No Flagged Comment message when there is no flag comment */}
+        {reviews.length === 0 && <p>No flagged comment.</p>}
+
+
         {/* map over reviews */}
         {reviews.map((r) => (
           <FlaggedReviewCard
-            key={r.id}
-            id={r.id}
-            title={r.title}
+            key={r.reviews_id}
+            id={r.reviews_id}
+            comment={r.comments}
             onRemove={handleRemove}
             onResetFlag={handleResetFlag}
+            processing={!!processingMap[r.reviews_id]}
           />
         ))}
       </div>

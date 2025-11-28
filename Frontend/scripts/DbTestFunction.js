@@ -812,10 +812,10 @@ async function runUpdatePasswordTest() {
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-testGetAllSchedules();
+// testGetAllSchedules();
 // runAddCommentTest();
 // runSetFlagCommentTest()
-// runGetAllFlaggedCommentTest_ReadOnly()
+runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
 // runRemoveCommentTest();
 // runDeleteAccountTest();

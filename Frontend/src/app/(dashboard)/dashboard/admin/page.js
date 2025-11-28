@@ -5,7 +5,7 @@ import { getAllFlaggedComment_Admin } from "@/lib/db";
 export default async function AdminPage() {
 
 
-  const allFlaggedComments = await getAllSchedules();
+  const allFlaggedComments = await getAllFlaggedComment_Admin();
   
 
   return(
