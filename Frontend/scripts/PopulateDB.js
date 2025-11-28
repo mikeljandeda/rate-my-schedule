@@ -57,7 +57,8 @@ async function populateDatabase() {
       INSERT INTO Schedule (schedule_name, program, user_email) VALUES
       ('jane schedule', 'Computer Science', 'jane@ucalgary.ca'),
       ('john schedule', 'Computer Science', 'john@ucalgary.ca'),
-      ('jack schedule', 'Computer Science', 'jack@ucalgary.ca');
+      ('jack schedule', 'Computer Science', 'jack@ucalgary.ca'),
+      ('janes awesome schedule', 'Computer Science', 'jane@ucalgary.ca');
     `);
     // Courses
     // currently not accounting for prerequisites or antirequisites
@@ -81,9 +82,9 @@ async function populateDatabase() {
     // Tutorials
     await db.query(`
       INSERT INTO Tutorials (time, section, course_id) VALUES
-      ('Friday 18:00-20:00', 'T01', 1),
-      ('Thursday 17:00-17:50', 'T02', 2),
-      ('Tuesday 18:00-18:50', 'T01', 3);
+      ('MW 18:00-20:00', 'T01', 1),
+      ('TR 17:00-17:50', 'T02', 2),
+      ('TR 18:00-18:50', 'T01', 3);
     `);
 
     // Pre assigning courses to user schedules
@@ -107,7 +108,12 @@ async function populateDatabase() {
       (NULL, 7, 3, 'FDD835'),
       (NULL, 11, 3, 'FF5733'),
       (3, 3, 3, '45F74C'),
-      (NULL, 9, 3, 'FDD835');
+      (NULL, 9, 3, 'FDD835'),
+
+      (NULL, 9, 4, '45F74C'),
+      (3, 3, 4, 'FF5733'),
+      (NULL, 14, 4, '335BFF'),
+      (NULL, 11, 4, 'FDD835');
     `);
 
     // Pre assigning reviews

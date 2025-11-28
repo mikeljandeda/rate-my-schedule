@@ -814,7 +814,7 @@ export async function getAllSchedules(user_email = null) {
       );
       const [fetched_reviews] = await connection.execute(
         `SELECT u.user_name AS username, r.difficulty_ratings AS Difficulty_Rating, r.workload_ratings AS Workload_Rating,
-                r.comments AS Comment, r.created_at AS TimeStamp, r.report_flag AS Report_Flag
+                r.comments AS Comment, r.created_at AS TimeStamp, r.report_flag AS Report_Flag, r.reviews_id AS Review_id
         FROM Reviews r
         JOIN User u
           ON u.user_email = r.user_email
