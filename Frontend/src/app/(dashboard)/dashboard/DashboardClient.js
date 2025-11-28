@@ -2,15 +2,31 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import "./dashboard.css";
+import Schedule from "@/components/dashboardSchedule";
 import { addFriend, removeFriend, searchUsers } from "./actions"; // safe database functions that runs server side
 
-export default function DashboardClient({ username, friends: initialFriends }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
+export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
   const [friends, setFriends] = useState(initialFriends); // current friends list
   const [searchTerm, setSearchTerm] = useState(""); // input value
   const [searchResults, setSearchResults] = useState([]); // live search results
   const [isSearching, setIsSearching] = useState(false); // optional loading state
   const tabsRef = useRef(null);
+
+  // used for dropdown menu on my schedules tab
+  const [sortOrder, setSortOrder] = useState("mostRecent"); // default
+
+  // Setttings page variables:
+  const [displayName, setDisplayName] = useState(username);
+  const [email, setEmail] = useState(userEmail);  // load user email if you have it
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  // Password change states
+  const [currentPassword, setCurrentPassword] = useState(""); // current password input
+  const [newPassword, setNewPassword] = useState(""); // new password input
+  const [confirmPassword, setConfirmPassword] = useState(""); // confirm new password input
+  const [savingPassword, setSavingPassword] = useState(false); // loading state for password update
+
 
   // Slider positioning effect
   useEffect(() => {
@@ -79,6 +95,61 @@ export default function DashboardClient({ username, friends: initialFriends }) {
     { key: "settings", label: "Settings", icon: "/assets/settings.svg" },
   ];
 
+
+
+  // Settings page functions:
+  async function handleSaveAccountDetails() {
+    setSavingSettings(true);
+
+    try {
+      // Later you will replace this with a real server action:
+      // await updateAccountDetails({ displayName, email });
+
+      await new Promise(res => setTimeout(res, 500)); // mock delay
+    } finally {
+      setSavingSettings(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
+
+    // TODO: call backend delete endpoint
+    // await deleteAccount(username);
+
+    alert("Account deletion is not implemented yet.");
+  }
+
+  // Handle changing password
+  async function handleChangePassword() {
+    if (newPassword !== confirmPassword) {
+      alert("New passwords do not match.");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
+
+    setSavingPassword(true);
+
+    try {
+      // TODO: replace with real backend action:
+      // await updatePassword({ currentPassword, newPassword });
+
+      await new Promise(res => setTimeout(res, 500)); // mock delay
+
+      alert("Password updated successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
+
   return (
     <main className="dashboard-container">
       {/* Blue Header */}
@@ -112,7 +183,7 @@ export default function DashboardClient({ username, friends: initialFriends }) {
                       <Image src="/assets/book.svg" alt="Schedules" width={20} height={20} />
                       Number of Schedules
                     </span>
-                    <b>1</b>
+                    <b>{schedules.length}</b>
                   </p>
                   <p>
                     <span className="label">
@@ -152,102 +223,216 @@ export default function DashboardClient({ username, friends: initialFriends }) {
               <div>
                 <div className="section-header">
                   <h2>Schedules</h2>
-                  <select className="sort-dropdown">
-                    <option>Sort by Most Recent</option>
+                  <select
+                    className="sort-dropdown"
+                    value={sortOrder}
+                    onChange={(e) => setSortOrder(e.target.value)}
+                  >
+                    <option value="mostRecent">Sort by Most Recent</option>
+                    <option value="oldest">Sort by Oldest</option>
                   </select>
                 </div>
-                <div className="schedule-grid-placeholder">[Schedule Grid Content Area]</div>
+
+                <div className="schedule-list">
+                  {schedules.length === 0 && <p>No schedules yet.</p>}
+                  {(sortOrder === "mostRecent" ? [...schedules].reverse() : schedules).map((sched, idx) => (
+                    <Schedule key={idx} schedule={sched} />
+                  ))}
+                </div>
               </div>
             )}
 
-            {activeTab === "friends" && (
-              <div className="friends-section">
-                {/* Search + Add */}
-                <div className="friends-header">
+           {activeTab === "friends" && (
+            <div className="friends-section">
+              {/* Section Header */}
+              <div className="section-header">
+                <h2>Friends</h2>
+              </div>
 
-                  <div className="search-bar-wrapper">
-                    <Image
-                      src="/assets/search-svgrepo-com.svg"
-                      alt="Search"
-                      width={18}
-                      height={18}
-                      className="search-icon"
-                    />
+              {/* Search + Add */}
+              <div className="friends-header">
+                <div className="search-bar-wrapper">
+                  <Image
+                    src="/assets/search-svgrepo-com.svg"
+                    alt="Search"
+                    width={18}
+                    height={18}
+                    className="search-icon"
+                  />
 
+                  <input
+                    type="text"
+                    placeholder="Search for friends..."
+                    className="friend-search"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                  />
+                </div>
+
+                {isSearching && <span className="search-loading">Searching...</span>}
+
+                {searchResults.length > 0 && (
+                  <ul className="search-results-dropdown">
+                    {searchResults.map((result, index) => (
+                      <li key={index} className="search-result-item">
+                        <span>{result}</span>
+                        <button
+                          className="add-friend-btn"
+                          onClick={() => handleAddFriend(result)}
+                        >
+                          Add
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Divider wrapped for stable layout */}
+              <div className="friends-divider-wrapper">
+                <hr className="friends-divider" />
+              </div>
+
+              {/* Friends List */}
+              <div className="friends-list">
+                {friends.map((friend, index) => {
+                  const color = getColorForName(friend);
+                  return (
+                    <div className="friend-card" key={index}>
+                      <div className="friend-avatar" style={{ backgroundColor: color }}>
+                        {friend[0].toUpperCase()}
+                      </div>
+                      <p className="friend-name" style={{ color }}>
+                        {friend}
+                      </p>
+                      <button
+                        className="remove-friend-btn"
+                        onClick={() => handleRemoveFriend(friend)}
+                      >
+                        <Image
+                          src="/assets/trash.svg"
+                          alt="Remove Friend"
+                          width={18}
+                          height={18}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+
+            {activeTab === "settings" && (
+              <div className="settings-section">
+                <div className="section-header">
+                  <h2>Account Settings</h2>
+                </div>
+
+                <div className="settings-container">
+
+                  {/* Display Name */}
+                  <div className="settings-item">
+                    <label className="settings-label">Username</label>
                     <input
-                      type="text"
-                      placeholder="Search for friends..."
-                      className="friend-search"
-                      value={searchTerm}
-                      onChange={handleSearchChange}
+                      className="settings-input"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
                     />
                   </div>
 
-                  {isSearching && <span className="search-loading">Searching...</span>}
+                  {/* Email */}
+                  <div className="settings-item">
+                    <label className="settings-label">Email</label>
+                    <input
+                      type="email"
+                      className="settings-input"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
 
-                  {searchResults.length > 0 && (
-                    <ul className="search-results-dropdown">
-                      {searchResults.map((result, index) => (
-                        <li key={index} className="search-result-item">
-                          <span>{result}</span>
-                          <button
-                            className="add-friend-btn"
-                            onClick={() => handleAddFriend(result)}
-                          >
-                            Add
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                  {/* Save Button */}
+                  <button
+                    className="settings-save-btn"
+                    onClick={handleSaveAccountDetails}
+                    disabled={savingSettings}
+                  >
+                    {savingSettings ? "Saving..." : "Save Changes"}
+                  </button>
 
-                {/* Divider wrapped for stable layout */}
-                <div className="friends-divider-wrapper">
-                  <hr className="friends-divider" />
-                </div>
+                  {/* Divider */}
+                  <hr className="settings-divider" />
 
-                {/* Friends List */}
-                <div className="friends-list">
-                  {friends.map((friend, index) => {
-                    const color = getColorForName(friend);
-                    return (
-                      <div className="friend-card" key={index}>
-                        <div className="friend-avatar" style={{ backgroundColor: color }}>
-                          {friend[0].toUpperCase()}
-                        </div>
-                        <p className="friend-name" style={{ color }}>
-                          {friend}
-                        </p>
-                        <button
-                          className="remove-friend-btn"
-                          onClick={() => handleRemoveFriend(friend)}
-                        >
-                          <Image
-                            src="/assets/trash.svg"
-                            alt="Remove Friend"
-                            width={18}
-                            height={18}
-                          />
-                        </button>
-                      </div>
-                    );
-                  })}
+
+                  {/* Change Password Section */}
+                  <div className="settings-subsection">
+                    <h3>Change Password</h3>
+
+                    {/* Current Password */}
+                    <div className="settings-item">
+                      <label className="settings-label">Current Password</label>
+                      <input
+                        type="password"
+                        className="settings-input"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                      />
+                    </div>
+
+                    {/* New Password */}
+                    <div className="settings-item">
+                      <label className="settings-label">New Password</label>
+                      <input
+                        type="password"
+                        className="settings-input"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                      />
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div className="settings-item">
+                      <label className="settings-label">Confirm New Password</label>
+                      <input
+                        type="password"
+                        className="settings-input"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                      />
+                    </div>
+
+                    <button
+                      className="settings-save-btn"
+                      onClick={handleChangePassword}
+                      disabled={savingPassword}
+                    >
+                      {savingPassword ? "Updating..." : "Update Password"}
+                    </button>
+                  </div>
+
+
+                  {/* Divider */}
+                  <hr className="settings-divider" />
+
+                  {/* Danger Zone */}
+                  <div className="danger-zone">
+                    <h3>Delete Account</h3>
+                    <p>This action is permanent and cannot be undone.</p>
+                    <button className="delete-account-btn" onClick={handleDeleteAccount}>
+                      Delete My Account
+                    </button>
+                  </div>
+
                 </div>
               </div>
             )}
 
-            {activeTab === "settings" && (
-              <div>
-                <div className="section-header">
-                  <h2>Settings</h2>
-                </div>
-                <div className="schedule-grid-placeholder">[Settings Content Area]</div>
-              </div>
-            )}
           </div>
         </section>
       </div>
     </main>
   );
 }
+

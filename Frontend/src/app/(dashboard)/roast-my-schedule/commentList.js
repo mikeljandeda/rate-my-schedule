@@ -1,3 +1,5 @@
+
+
 import { useState } from "react";
 import Comment from "./comment";
 import CommentForm from "./commentForm";
@@ -29,35 +31,29 @@ export default function CommentList() {
   ]);
 
   const addComment = (newComment) => {
-    setComments((prev) => [newComment, ...prev]); // newest comment on top
+    setComments((prev) => [newComment, ...prev]);
   };
 
   return (
     <section>
-      <div className="comment-list-section">
+      <div className="comment-list-section comment-list-section--fullwidth">
         <h1>Roast My Schedule🔥</h1>
 
-        {/* Calling component CommentForm to display input for adding in new comment */}
         <CommentForm onAddComment={addComment} />
 
-        {/* Dynamically generate all the comments from the list */}
         <div className="comments-scroll-area">
-
           {comments.length === 0 ? (
             <p>No comment yet.</p>
           ) : (
             comments.map((c, idx) => (
-            <div key={c.id}>
-              <Comment comment={c} />
-              {idx !== comments.length - 1 && <div className="comment-divider" />}
-            </div>
-          )))}
-
+              <div key={c.id}>
+                <Comment comment={c} />
+                {idx !== comments.length - 1 && <div className="comment-divider" />}
+              </div>
+            ))
+          )}
         </div>
-
       </div>
     </section>
-    
   );
 }
-

@@ -18,7 +18,7 @@ export default function Post({ post, isLast = false }) {
       <div className="post-header">
         <div>
           <div className="post-meta">{post.name || "Anonymous"}</div>
-          <h1 className="post-title">{post.title}</h1>
+          <h4 className="post-title">{post.title}</h4>
         </div>
         {post.date && <div className="post-date">{post.date}</div>}
       </div>
@@ -42,6 +42,7 @@ export default function Post({ post, isLast = false }) {
       </div>
 
       {/* Comment list for this post (mounted when toggled) */}
+
 
       {showComments && (<Modal onClose={toggleComments}> <CommentList /> </Modal> )}
     </div>

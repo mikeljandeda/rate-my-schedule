@@ -14,3 +14,4 @@ export default function Modal({ children, onClose }) {
     document.body
   );
 }
+
