@@ -43,7 +43,7 @@ export default function Comment({ comment, onFlag }) {
         {/* name + time stacked (to the right of avatar) */}
         <div className="comment-meta-stack">
           <div className="comment-author">{comment.username || "Unknown"}</div>
-          {/* Need to fix this todo: make a data object in react */}
+          {/* Need to fix this todo: make a date object in react */}
           {/* <div className="comment-time">{comment.timeAgo || comment.date}</div> */}
         </div>
 

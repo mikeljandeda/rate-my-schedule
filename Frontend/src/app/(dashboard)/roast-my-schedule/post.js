@@ -41,7 +41,10 @@ export default function Post({ post, isLast = false }) {
           <h4 className="post-title">{post.schedule_name}</h4>
         </div>
         {/*todo need to convert this to React object */}
-        {/* {post.created_at && <div className="post-date">{post.created_at}</div>} */}
+        {/* {post.created_at && <div className="post-date">{new Date(post.created_at).toLocaleString()}</div>} */}
+
+        <div className="post-date">{new Date(post.created_at).toLocaleString()}</div>
+
       </div>
 
       {/* display caption / schedule */}
