@@ -345,7 +345,7 @@ async function runSetFlagCommentTest() {
         
         const initialSuccess = await DB.addComment_Client(
             reviewerUsername, 
-            1, 1, 1, 
+            1, 1, 
             validScheduleId, 
             'Dummy review for flagging test.'
         );
@@ -871,6 +871,65 @@ async function runVerifyCurrentPasswordTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+async function runCheckIfAdminTest() {
+    
+    // --- Define Test Data ---
+    const adminEmail = 'admin1@ucalgary.ca'; // Expected to be an Admin
+    const clientEmail = 'jane@ucalgary.ca';  // Expected to be a Client (Non-Admin)
+    const nonExistentEmail = 'ghost@ucalgary.ca'; // Expected to be neither
+    
+    console.log(`\n--- Starting cehckIfAdmin Test Suite (Zero SQL) ---`);
+
+    try {
+        // --- Test 1: Successful Admin Verification ---
+        console.log(`\n[TEST 1] Testing successful verification for known admin email (${adminEmail})...`);
+        const success1 = await DB.cehckIfAdmin_Admin(adminEmail);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Admin email correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Admin email incorrectly returned false.`);
+        }
+        
+        // --- Test 2: Failure - Non-Admin/Client Email ---
+        console.log(`\n[TEST 2] Testing verification for known client email (${clientEmail})...`);
+        const success2 = await DB.cehckIfAdmin_Admin(clientEmail);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Client email correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Client email incorrectly returned true (Check database setup).`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Email ---
+        console.log(`\n[TEST 3] Testing failure with non-existent email (${nonExistentEmail})...`);
+        const success3 = await DB.cehckIfAdmin_Admin(nonExistentEmail);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent email correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent email incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const success4 = await DB.cehckIfAdmin_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
@@ -884,4 +943,5 @@ async function runVerifyCurrentPasswordTest() {
 // runRemoveCommentTest();
 // runDeleteAccountTest();
 // runUpdatePasswordTest();
-runVerifyCurrentPasswordTest();
+// runVerifyCurrentPasswordTest();
+runCheckIfAdminTest();

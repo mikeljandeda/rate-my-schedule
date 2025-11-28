@@ -978,6 +978,58 @@ export async function removeComment_Admin(review_id){
     }
   }
 }
+
+/**
+ * This function checks whether an associated email is an admin account
+ * @param {string} AccountEmail The associated account email
+ * @returns {boolean} True if associated email is admin, else false
+ */
+export async function cehckIfAdmin_Admin(AccountEmail){ // Using your provided name: cehckIfAdmin
+  
+  if (!AccountEmail) {
+    console.error('Error: Account email must be provided for admin check.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    // FIX: Changed the column name in the SELECT clause and the WHERE clause
+    //      from 'admin_email' to the correct schema name: 'user_email'.
+    const query = `
+      SELECT user_email
+      FROM Admin
+      WHERE user_email = ?;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query, [AccountEmail]);
+
+    // 4. Check the result
+    if (rows.length > 0) {
+      // An entry was found in the Admin table with this email
+      console.log(`✅ Email ${AccountEmail} is an administrator.`);
+      return true;
+    } else {
+      // No entry was found
+      console.log(`❌ Email ${AccountEmail} is NOT an administrator.`);
+      return false;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in cehckIfAdmin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
  * Search user email based on username
