@@ -118,12 +118,10 @@ async function populateDatabase() {
 
     // Pre assigning reviews
     await db.query(`
-      INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email, overall_ratings) VALUES
-      (3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca', 4),
-      (4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca', 3),
-      (2, 3, 'Good school life balance.', 3, 'jack@ucalgary.ca', 5),
-      (5, 5, 'Dis the best schedule ever', 4, 'jack@ucalgary.ca', 5);
-
+      INSERT INTO Reviews (workload_ratings, difficulty_ratings, comments, schedule_id, user_email) VALUES
+      (3, 2, 'Pretty manageable workload.', 1, 'jane@ucalgary.ca'),
+      (4, 4, 'Challenging but fair.', 2, 'john@ucalgary.ca'),
+      (2, 3, 'Good school life balance.', 3, 'jack@ucalgary.ca');
     `);
 
     // Reviews Control

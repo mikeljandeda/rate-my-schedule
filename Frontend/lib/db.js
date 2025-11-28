@@ -22,6 +22,54 @@ export function hashPassword(password) {
 }
 
 // ----------------- DATABASE CLIENT FUNCTION -----------------
+/**
+ * This functions retrieves the full name given an email
+ * @param {string} email 
+ * @returns The Full name of the user associated with the email. If not found, null is returned
+ */
+export async function getFullNameByEmail(email){
+
+  if (!email) {
+    console.error('Error: Email must be provided to retrieve full name.');
+    return null;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    const query = `
+      SELECT full_name 
+      FROM User 
+      WHERE user_email = ?;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query, [email]);
+
+    // 4. Check the result
+    if (rows.length > 0) {
+      // Return the full_name string
+      return rows[0].full_name;
+    } else {
+      // User not found
+      console.log(`User not found with email: ${email}.`);
+      return null;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in getFullNameByEmail:', error);
+    return null;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
 export async function addClient(user_email, full_name, password, user_name = null, account_type = "client") {
   let flag;
   const hashedPassword = hashPassword(password);
@@ -376,14 +424,19 @@ export async function GetFriends_Client(user){
  * @param {string} username The user username
  * @param {int} workload_ratings  The user's workload rating
  * @param {int} difficulty_ratings  The user's difficulty rating
- * @param {int} overall_ratings     The user's overall rating
  * @param {int} schedule_id         The id of the schedule to be commented
  * @param {string} comment    The user's comment of the schedule
  * @return {boolean} True for succes operation, false for failed operation
  */
-export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedule_id, comment){
+export async function addComment_Client(username, workload_ratings, difficulty_ratings, schedule_id, comment){
+  // The 'comment' is the fifth parameter, but it was being stored in 'overall_ratings' placeholder previously.
+  // The function signature only has five review-related parameters (excluding username):
+  // 1. workload_ratings
+  // 2. difficulty_ratings
+  // 3. schedule_id
+  // 4. comment
+    
   // 1. Get User Email
-  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email or null.
   const useremail = await GetUserEmailByUsername(username);
 
   if (!useremail) {
@@ -392,7 +445,7 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
   }
   
   // Basic validation check for required data
-  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null || overall_ratings == null) {
+  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null ) {
       console.error('Missing required rating or schedule ID for review.');
       return false;
   }
@@ -403,24 +456,23 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     // 2. Acquire a connection from the pool
     connection = await db.getConnection(); 
 
-    // 3. Prepare the INSERT query, including the new 'overall_ratings' column
+    // 3. Prepare the INSERT query. 
+    // We now explicitly list the FIVE columns that correspond to the five values we provide.
     const query = `
       INSERT INTO Reviews (
           workload_ratings, 
           difficulty_ratings,
-          overall_ratings,  
-          comments, 
+          comments,             /* Renamed the third column to 'comments' */
           schedule_id, 
           user_email
-      ) VALUES (?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?)  /* 5 placeholders for 5 values */
     `;
     
-    // 4. Execute the query, ensuring 'overall_ratings' is included in the parameter array
+    // 4. Execute the query, ensuring the parameters align with the columns
     const [result] = await connection.query(query, [
       workload_ratings,
       difficulty_ratings,
-      overall_ratings, // <-- NEW PARAMETER MAPPED HERE
-      comment,
+      comment,          // This maps to the 'comments' column
       schedule_id,
       useremail
     ]);
@@ -621,6 +673,78 @@ export async function updatePassword_Client_Settings(username, newpassword){
 
   } catch (error) {
     console.error('❌ Database error in updatePassword_Client_Settings:', error);
+    return false;
+  } finally {
+    // 6. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * This functions verifies the old password
+ * @param {string} username The account username
+ * @param {string} oldpassword The plain old password (not hashed)
+ * @returns {boolean} True if old password matches, else false
+ */
+export async function verifyCurrentPassword_Client_Settings(username, oldpassword){
+  
+  // 1. Input Validation
+  if (!username || !oldpassword) {
+    console.error('Error: Username and old password must be provided for verification.');
+    return false;
+  }
+
+  // NOTE: Assuming hashPassword is a synchronous utility function available in scope.
+  // In a real application, you should use a secure comparison method like bcrypt.compare()
+  // which takes the plain text and the stored hash.
+  const hashedoldpassword = hashPassword(oldpassword);
+  
+  // 2. Get User Email
+  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email.
+  const useremail = await GetUserEmailByUsername(username);
+
+  if (!useremail) {
+    console.error(`Error: User '${username}' not found.`);
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 3. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 4. Retrieve the stored hashed password from the database
+    const query = `
+      SELECT password 
+      FROM User 
+      WHERE user_email = ?;
+    `;
+
+    const [rows] = await connection.query(query, [useremail]);
+
+    if (rows.length === 0) {
+      // Should be caught by GetUserEmailByUsername, but serves as a safety check
+      console.error(`Error: User '${username}' found by email but no User record exists.`);
+      return false;
+    }
+
+    const storedHashedPassword = rows[0].password;
+
+    // 5. Compare Hashes
+    // ASSUMPTION: Direct string comparison of hashes is sufficient for your setup.
+    if (storedHashedPassword === hashedoldpassword) {
+      console.log(`✅ Password verification successful for user '${username}'.`);
+      return true;
+    } else {
+      console.log(` Password verification failed for user '${username}'.`);
+      return false;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in verifyCurrentPassword:', error);
     return false;
   } finally {
     // 6. Release the connection back to the pool
@@ -894,6 +1018,58 @@ export async function removeComment_Admin(review_id){
 
   } catch (error) {
     console.error('❌ Database error in removeComment_Admin:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+/**
+ * This function checks whether an associated email is an admin account
+ * @param {string} AccountEmail The associated account email
+ * @returns {boolean} True if associated email is admin, else false
+ */
+export async function checkIfAdmin_Admin(AccountEmail){ // Using your provided name: cehckIfAdmin
+  
+  if (!AccountEmail) {
+    console.error('Error: Account email must be provided for admin check.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the SELECT query
+    // FIX: Changed the column name in the SELECT clause and the WHERE clause
+    //      from 'admin_email' to the correct schema name: 'user_email'.
+    const query = `
+      SELECT user_email
+      FROM Admin
+      WHERE user_email = ?;
+    `;
+
+    // 3. Execute the query
+    const [rows] = await connection.query(query, [AccountEmail]);
+
+    // 4. Check the result
+    if (rows.length > 0) {
+      // An entry was found in the Admin table with this email
+      console.log(`✅ Email ${AccountEmail} is an administrator.`);
+      return true;
+    } else {
+      // No entry was found
+      console.log(`❌ Email ${AccountEmail} is NOT an administrator.`);
+      return false;
+    }
+
+  } catch (error) {
+    console.error('❌ Database error in cehckIfAdmin:', error);
     return false;
   } finally {
     // 5. Release the connection back to the pool

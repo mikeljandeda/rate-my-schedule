@@ -251,7 +251,6 @@ async function runAddCommentTest() {
             reviewerUsername, 
             5,          // workload_ratings
             4,          // difficulty_ratings
-            5,          // overall_ratings (NEWLY ADDED)
             validScheduleId, 
             "Jane loves John's schedule! Everything is 5/5."
         );
@@ -268,7 +267,6 @@ async function runAddCommentTest() {
             reviewerUsername, 
             3, 
             3, 
-            3, // Include overall_ratings
             invalidScheduleId, 
             "This review should fail due to bad Schedule ID."
         );
@@ -285,7 +283,6 @@ async function runAddCommentTest() {
             nonExistentUsername, 
             1, 
             1, 
-            1, // Include overall_ratings
             validScheduleId, 
             "This review should fail because the user doesn't exist."
         );
@@ -314,22 +311,6 @@ async function runAddCommentTest() {
             console.error(`\n❌ Failed: Missing rating data incorrectly returned true.`);
         }
         
-        // --- Test 5: Failure - Missing Rating Data (Testing overall as null) ---
-        console.log(`\n[TEST 5] Testing failure with missing overall_ratings (null)...`);
-        const success5 = await DB.addComment_Client(
-            reviewerUsername, 
-            2, 
-            2, 
-            null, // Missing overall rating
-            validScheduleId, 
-            "This review should fail due to missing overall rating."
-        );
-
-        if (success5 === false) {
-             console.log(`\n✅ Success: Missing rating data (overall) correctly returned false.`);
-        } else {
-            console.error(`\n❌ Failed: Missing overall rating data incorrectly returned true.`);
-        }
 
 
     } catch (error) {
@@ -364,7 +345,7 @@ async function runSetFlagCommentTest() {
         
         const initialSuccess = await DB.addComment_Client(
             reviewerUsername, 
-            1, 1, 1, 
+            1, 1, 
             validScheduleId, 
             'Dummy review for flagging test.'
         );
@@ -807,12 +788,218 @@ async function runUpdatePasswordTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
+async function runVerifyCurrentPasswordTest() {
+    
+    // --- Define Test Data ---
+    const username = 'root'; 
+    const correctPassword = 'root'; // The correct password, as per your request
+    const wrongPassword = 'not_the_root_password';
+    const nonExistentUsername = 'phantom_user';
+    
+    console.log(`\n--- Starting verifyCurrentPassword Test Suite (Zero SQL) ---`);
+
+    try {
+        // 1. --- SETUP: SET A KNOWN PASSWORD STATE ---
+        // We use an existing function to ensure the password is known BEFORE verification.
+        console.log(`\n[SETUP] Setting password for user '${username}' to '${correctPassword}'...`);
+        
+        const setupSuccess = await DB.updatePassword_Client_Settings(username, correctPassword);
+        
+        if (!setupSuccess) {
+            console.error(`❌ CRITICAL SETUP FAILED: Could not set initial password for '${username}'. Cannot run verification tests.`);
+            return;
+        }
+        console.log(`[SETUP] Password set successfully.`);
+
+        // --- Test 1: Successful Verification (Correct Password) ---
+        console.log(`\n[TEST 1] Testing successful verification with correct password ('${correctPassword}')...`);
+        const success1 = await DB.verifyCurrentPassword_Client_Settings(username, correctPassword);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Correct password verified.`);
+        } else {
+            console.error(`\n❌ Failed: Correct password returned false. (Check hashing and comparison logic).`);
+        }
+        
+        // --- Test 2: Failed Verification (Wrong Password) ---
+        console.log(`\n[TEST 2] Testing failed verification with wrong password ('${wrongPassword}')...`);
+        const success2 = await DB.verifyCurrentPassword_Client_Settings(username, wrongPassword);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Wrong password correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Wrong password incorrectly returned true.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Username ---
+        console.log(`\n[TEST 3] Testing failure with non-existent username (${nonExistentUsername})...`);
+        const success3 = await DB.verifyCurrentPassword_Client_Settings(nonExistentUsername, correctPassword);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent username correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent username incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null Password Input ---
+        console.log(`\n[TEST 4] Testing failure with null password input...`);
+        const success4 = await DB.verifyCurrentPassword_Client_Settings(username, null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null password input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null password input incorrectly returned true.`);
+        }
+
+        // --- Test 5: Failure - Null Username Input ---
+        console.log(`\n[TEST 5] Testing failure with null username input...`);
+        const success5 = await DB.verifyCurrentPassword_Client_Settings(null, correctPassword);
+
+        if (success5 === false) {
+             console.log(`\n✅ Success: Null username input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null username input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+async function runCheckIfAdminTest() {
+    
+    // --- Define Test Data ---
+    const adminEmail = 'admin1@ucalgary.ca'; // Expected to be an Admin
+    const clientEmail = 'jane@ucalgary.ca';  // Expected to be a Client (Non-Admin)
+    const nonExistentEmail = 'ghost@ucalgary.ca'; // Expected to be neither
+    
+    console.log(`\n--- Starting cehckIfAdmin Test Suite (Zero SQL) ---`);
+
+    try {
+        // --- Test 1: Successful Admin Verification ---
+        console.log(`\n[TEST 1] Testing successful verification for known admin email (${adminEmail})...`);
+        const success1 = await DB.checkIfAdmin_Admin(adminEmail);
+        
+        if (success1 === true) {
+            console.log(`\n✅ Success: Admin email correctly returned true.`);
+        } else {
+            console.error(`\n❌ Failed: Admin email incorrectly returned false.`);
+        }
+        
+        // --- Test 2: Failure - Non-Admin/Client Email ---
+        console.log(`\n[TEST 2] Testing verification for known client email (${clientEmail})...`);
+        const success2 = await DB.checkIfAdmin_Admin(clientEmail);
+
+        if (success2 === false) {
+             console.log(`\n✅ Success: Client email correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Client email incorrectly returned true (Check database setup).`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Email ---
+        console.log(`\n[TEST 3] Testing failure with non-existent email (${nonExistentEmail})...`);
+        const success3 = await DB.checkIfAdmin_Admin(nonExistentEmail);
+
+        if (success3 === false) {
+             console.log(`\n✅ Success: Non-existent email correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent email incorrectly returned true.`);
+        }
+
+        // --- Test 4: Failure - Null Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const success4 = await DB.checkIfAdmin_Admin(null);
+
+        if (success4 === false) {
+             console.log(`\n✅ Success: Null input correctly returned false.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned true.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
+
+async function runGetFullNameByEmailTest() {
+    
+    // --- Define Test Data (Based on assumed seeded data) ---
+    const knownClientEmail = 'jane@ucalgary.ca';  // Expected full name: Jane Doe
+    const knownAdminEmail = 'admin1@ucalgary.ca';  // Expected full name: Admin One
+    const nonExistentEmail = 'missing@ucalgary.ca'; // Expected result: null
+    
+    // NOTE: This test relies on the full names matching the seeding script.
+    const expectedJaneName = 'Jane Doe';
+    const expectedAdminName = 'Admin One';
+    
+    console.log(`\n--- Starting getFullNameByEmail Test Suite (Zero SQL) ---`);
+
+    try {
+        // --- Test 1: Successful Retrieval for Client Email ---
+        console.log(`\n[TEST 1] Testing successful retrieval for known client email (${knownClientEmail})...`);
+        const fullName1 = await DB.getFullNameByEmail(knownClientEmail);
+        
+        if (fullName1 === expectedJaneName) {
+            console.log(`\n✅ Success: Retrieved name '${fullName1}' matches expected name.`);
+        } else {
+            console.error(`\n❌ Failed: Retrieved name '${fullName1}' did not match expected name '${expectedJaneName}'.`);
+        }
+        
+        // --- Test 2: Successful Retrieval for Admin Email ---
+        console.log(`\n[TEST 2] Testing successful retrieval for known admin email (${knownAdminEmail})...`);
+        const fullName2 = await DB.getFullNameByEmail(knownAdminEmail);
+
+        if (fullName2 === expectedAdminName) {
+             console.log(`\n✅ Success: Retrieved name '${fullName2}' matches expected name.`);
+        } else {
+            console.error(`\n❌ Failed: Retrieved name '${fullName2}' did not match expected name '${expectedAdminName}'.`);
+        }
+
+        // --- Test 3: Failure - Non-Existent Email ---
+        console.log(`\n[TEST 3] Testing failure with non-existent email (${nonExistentEmail})...`);
+        const fullName3 = await DB.getFullNameByEmail(nonExistentEmail);
+
+        if (fullName3 === null) {
+             console.log(`\n✅ Success: Non-existent email correctly returned null.`);
+        } else {
+            console.error(`\n❌ Failed: Non-existent email incorrectly returned '${fullName3}'.`);
+        }
+
+        // --- Test 4: Failure - Null Input ---
+        console.log(`\n[TEST 4] Testing failure with null input...`);
+        const fullName4 = await DB.getFullNameByEmail(null);
+
+        if (fullName4 === null) {
+             console.log(`\n✅ Success: Null input correctly returned null.`);
+        } else {
+            console.error(`\n❌ Failed: Null input incorrectly returned '${fullName4}'.`);
+        }
+
+    } catch (error) {
+        console.error('❌ A critical error occurred during the test:', error.message);
+    } finally {
+        // --- CLOSING CONNECTION ---
+        console.log('\nClosing database connection pool...');
+        await DB.default.end(); 
+        console.log('Connection pool closed. Process will now exit.');
+    }
+}
 // Execute the test function
 //runAddFriendTest();
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-testGetAllSchedules();
+// testGetAllSchedules();
 // runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
@@ -820,3 +1007,6 @@ testGetAllSchedules();
 // runRemoveCommentTest();
 // runDeleteAccountTest();
 // runUpdatePasswordTest();
+// runVerifyCurrentPasswordTest();
+// runCheckIfAdminTest();
+runGetFullNameByEmailTest();

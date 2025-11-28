@@ -30,5 +30,6 @@ export async function GET() {
     message: "JWT token is valid",
     user_email: user.user_email,
     user_name: user.username,
+    user_fullname: user.fullname
   });
 }
