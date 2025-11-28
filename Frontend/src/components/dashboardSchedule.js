@@ -12,6 +12,20 @@ const DAY_TO_COLUMN = {
   F: 6,
 };
 
+// Converts "HH:MM" → "h:MM AM/PM"
+function formatTo12Hour(time24) {
+  if (!time24) return "";
+
+  const [hourStr, minute] = time24.split(":");
+  let hour = parseInt(hourStr, 10);
+  const ampm = hour >= 12 ? "PM" : "AM";
+
+  if (hour === 0) hour = 12;
+  else if (hour > 12) hour -= 12;
+
+  return `${hour}:${minute} ${ampm}`;
+}
+
 function timeToRow(timeStr) {
   const [hour] = timeStr.split(":").map(Number);
   const baseHour = 8; // 8AM is first row
@@ -19,7 +33,8 @@ function timeToRow(timeStr) {
 }
 
 function getColumnsForDays(dayStr) {
-  return dayStr.split("").map(d => DAY_TO_COLUMN[d]);
+  if (!dayStr) return [];
+  return dayStr.split("").map(d => DAY_TO_COLUMN[d]).filter(Boolean);
 }
 
 /* ---------- Weekly Schedule ---------- */
@@ -64,7 +79,7 @@ function WeeklySchedule({ courses }) {
 
           return allBlocks.map((block, bIdx) => {
             const cols = getColumnsForDays(block.day);
-            const color = cls.color; // always use parent color
+            const color = "#" + cls.colour; // always use parent color + add #
 
             return cols.map(col => (
               <div
@@ -78,8 +93,10 @@ function WeeklySchedule({ courses }) {
                   paddingTop: "4px",
                 }}
               >
-                <div className="ds-class-title">{block.courseCode}</div>
-                <div className="ds-class-time">{block.start} – {block.end}</div>
+                <div className="ds-class-title">{block.CourseCode}</div>
+                <div className="ds-class-time">
+                  {formatTo12Hour(block.start)} – {formatTo12Hour(block.end)}
+                </div>
               </div>
             ));
           });
@@ -94,12 +111,30 @@ export default function Schedule({ schedule }) {
   return (
     <div className="ds-page">
       <section className="ds-main">
-        <div className="ds-card ds-schedule-card">
-          <h2 className="ds-card-title">{schedule.scheduleName}</h2>
-          <WeeklySchedule courses={schedule.schedule.courses} />
-          <div className="ds-overall-rating">
-            ⭐️ Overall Rating: {schedule.overallRating.toFixed(1)}
+        <div className="ds-card ds-schedule-card" style={{ position: "relative" }}>
+          <div className="ds-card-header">
+            <h2 className="ds-card-title">{schedule.schedule_name}</h2>
+            <div className="ds-timestamp">
+              Created at: {new Date(schedule.created_at).toLocaleString()}
+            </div>
           </div>
+
+
+          <WeeklySchedule courses={schedule.courses} />
+
+          {/* Ratings Box */}
+          <div className="ds-rating-box">
+            <div className="ds-rating-item">
+              ⭐️ Overall Rating: {Number(schedule.Overall_Ratings).toFixed(1)}
+            </div>
+            <div className="ds-rating-item">
+              📈 Avg Difficulty: {Number(schedule.Avg_Difficulty_Rating).toFixed(1)}
+            </div>
+            <div className="ds-rating-item">
+              🧠 Avg Workload: {Number(schedule.Avg_Workload_Rating).toFixed(1)}
+            </div>
+          </div>
+
         </div>
       </section>
     </div>
