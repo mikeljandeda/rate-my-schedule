@@ -984,7 +984,7 @@ export async function removeComment_Admin(review_id){
  * @param {string} AccountEmail The associated account email
  * @returns {boolean} True if associated email is admin, else false
  */
-export async function cehckIfAdmin_Admin(AccountEmail){ // Using your provided name: cehckIfAdmin
+export async function checkIfAdmin_Admin(AccountEmail){ // Using your provided name: cehckIfAdmin
   
   if (!AccountEmail) {
     console.error('Error: Account email must be provided for admin check.');

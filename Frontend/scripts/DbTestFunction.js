@@ -883,7 +883,7 @@ async function runCheckIfAdminTest() {
     try {
         // --- Test 1: Successful Admin Verification ---
         console.log(`\n[TEST 1] Testing successful verification for known admin email (${adminEmail})...`);
-        const success1 = await DB.cehckIfAdmin_Admin(adminEmail);
+        const success1 = await DB.checkIfAdmin_Admin(adminEmail);
         
         if (success1 === true) {
             console.log(`\n✅ Success: Admin email correctly returned true.`);
@@ -893,7 +893,7 @@ async function runCheckIfAdminTest() {
         
         // --- Test 2: Failure - Non-Admin/Client Email ---
         console.log(`\n[TEST 2] Testing verification for known client email (${clientEmail})...`);
-        const success2 = await DB.cehckIfAdmin_Admin(clientEmail);
+        const success2 = await DB.checkIfAdmin_Admin(clientEmail);
 
         if (success2 === false) {
              console.log(`\n✅ Success: Client email correctly returned false.`);
@@ -903,7 +903,7 @@ async function runCheckIfAdminTest() {
 
         // --- Test 3: Failure - Non-Existent Email ---
         console.log(`\n[TEST 3] Testing failure with non-existent email (${nonExistentEmail})...`);
-        const success3 = await DB.cehckIfAdmin_Admin(nonExistentEmail);
+        const success3 = await DB.checkIfAdmin_Admin(nonExistentEmail);
 
         if (success3 === false) {
              console.log(`\n✅ Success: Non-existent email correctly returned false.`);
@@ -913,7 +913,7 @@ async function runCheckIfAdminTest() {
 
         // --- Test 4: Failure - Null Input ---
         console.log(`\n[TEST 4] Testing failure with null input...`);
-        const success4 = await DB.cehckIfAdmin_Admin(null);
+        const success4 = await DB.checkIfAdmin_Admin(null);
 
         if (success4 === false) {
              console.log(`\n✅ Success: Null input correctly returned false.`);
