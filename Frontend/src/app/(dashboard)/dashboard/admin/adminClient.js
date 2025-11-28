@@ -57,7 +57,7 @@ function FlaggedReviewCard({ title, id, onRemove, onResetFlag }) {
   );
 }
 
-export default function AdminPageClient() {
+export default function AdminPageClient({flaggedComments}) {
   // sample data: in a real app (need to fetch from database)
   const [reviews, setReviews] = useState([
     { id: 1, title: "Box 1 — flagged for spam" },
