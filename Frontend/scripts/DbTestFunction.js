@@ -1002,7 +1002,7 @@ async function runGetFullNameByEmailTest() {
 // testGetAllSchedules();
 // runAddCommentTest();
 // runSetFlagCommentTest()
-// runGetAllFlaggedCommentTest_ReadOnly()
+runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
 // runRemoveCommentTest();
 // runDeleteAccountTest();

@@ -1,21 +1,27 @@
-
 "use client";
 import { useState } from "react";
+import { addComment } from "./actions";
 
-export default function CommentForm({ onAddComment }) {
+export default function CommentForm({scheduleID}) {
   const [name, setName] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [workload, setWorkload] = useState("");
   const [comment, setComment] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+
+  //To do change this to async
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
+
     if (comment.trim() === "") return;
 
     const newComment = {
       id: Date.now(),
       name: name.trim() || "Anonymous",
-      overall: null,
+      overall: (Number(difficulty) + Number(workload))/2,
       difficulty: difficulty === "" ? null : Number(difficulty),
       workload: workload === "" ? null : Number(workload),
       comment: comment.trim(),
@@ -23,12 +29,42 @@ export default function CommentForm({ onAddComment }) {
       timeAgo: "Just now",
     };
 
-    onAddComment(newComment);
+    // Optimistically update UI (keeps your current UX)
+    // if (typeof onAddComment === "function") {
+    //   try {
+    //     onAddComment(newComment);
+    //   } catch (err) {
+    //     // just in case parent callback throws
+    //     console.error("onAddComment handler threw:", err);
+    //   }
+    // }
 
     setName("");
     setDifficulty("");
     setWorkload("");
     setComment("");
+
+     // Call server action to persist to DB
+    setIsSubmitting(true);
+    try {
+      // arguments: username, workload, difficulty, overall, scheduleID, commentText
+      await addComment(
+        newComment.name,  //Remove this, not needed since it default to current user's username
+        newComment.workload,
+        newComment.difficulty,
+        newComment.overall,   //Remove this when Michael pushed
+        scheduleID,
+        newComment.comment
+      );
+      // success: nothing else needed — optimistic UI already added it
+    } catch (err) {
+      console.error("Failed to persist comment:", err);
+      setError("Failed to post comment. Please try again.");
+      // Optionally: inform parent to remove optimistic comment or mark it failed.
+    } finally {
+      setIsSubmitting(false);
+    }
+    
   };
 
   return (
@@ -75,8 +111,13 @@ export default function CommentForm({ onAddComment }) {
 
       {/* Submit */}
       <div className="form-actions">
-        <button type="submit" className="button-primary">Post</button>
+        <button type="submit" className="button-primary" disabled={isSubmitting}>
+          {isSubmitting ? "Posting..." : "Post"}
+        </button>
       </div>
+
+      {error && <div className="form-error" role="alert">{error}</div>}
+
     </form>
   );
 }
