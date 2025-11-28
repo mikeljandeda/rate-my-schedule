@@ -41,7 +41,7 @@ export default function RoastMySchedulePage() {
   return (
     <main className="roast-my-schedule-container">
       {/* Search bar */}
-      <div>
+      {/* <div>
         <form className="search-bar" onSubmit={(e) => e.preventDefault()}>
           <input
             type="search"
@@ -51,7 +51,7 @@ export default function RoastMySchedulePage() {
           />
           <img src="/assets/search-svgrepo-com.svg" alt="search icon" className="search-icon" />
         </form>
-      </div>
+      </div> */}
 
       {/* Feed: map posts array to Post components */}
       <div className="feed-grid">
