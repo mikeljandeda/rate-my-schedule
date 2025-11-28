@@ -23,9 +23,10 @@ export async function POST(req) {
   console.log(status)
   if (status === true){
     const uname = await DB.getUsernameByEmail(email);
+    const FullName = await DB.getFullNameByEmail(email);
     console.log("credentials are true")
 
-    const token = signToken({user_email: email, username: uname}, "6w")   // setting the token valid for 6 weeks
+    const token = signToken({user_email: email, username: uname, fullname: FullName }, "6w")   // setting the token valid for 6 weeks
     const res = NextResponse.json(
       { status: "success", message: "Login successful" },
       { status: 200 }
