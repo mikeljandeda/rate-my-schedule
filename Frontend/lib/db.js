@@ -376,14 +376,19 @@ export async function GetFriends_Client(user){
  * @param {string} username The user username
  * @param {int} workload_ratings  The user's workload rating
  * @param {int} difficulty_ratings  The user's difficulty rating
- * @param {int} overall_ratings     The user's overall rating
  * @param {int} schedule_id         The id of the schedule to be commented
  * @param {string} comment    The user's comment of the schedule
  * @return {boolean} True for succes operation, false for failed operation
  */
-export async function addComment_Client(username, workload_ratings, difficulty_ratings, overall_ratings, schedule_id, comment){
+export async function addComment_Client(username, workload_ratings, difficulty_ratings, schedule_id, comment){
+  // The 'comment' is the fifth parameter, but it was being stored in 'overall_ratings' placeholder previously.
+  // The function signature only has five review-related parameters (excluding username):
+  // 1. workload_ratings
+  // 2. difficulty_ratings
+  // 3. schedule_id
+  // 4. comment
+    
   // 1. Get User Email
-  // Assuming GetUserEmailByUsername is defined elsewhere and returns the user's email or null.
   const useremail = await GetUserEmailByUsername(username);
 
   if (!useremail) {
@@ -392,7 +397,7 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
   }
   
   // Basic validation check for required data
-  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null || overall_ratings == null) {
+  if (schedule_id == null || workload_ratings == null || difficulty_ratings == null ) {
       console.error('Missing required rating or schedule ID for review.');
       return false;
   }
@@ -403,24 +408,23 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     // 2. Acquire a connection from the pool
     connection = await db.getConnection(); 
 
-    // 3. Prepare the INSERT query, including the new 'overall_ratings' column
+    // 3. Prepare the INSERT query. 
+    // We now explicitly list the FIVE columns that correspond to the five values we provide.
     const query = `
       INSERT INTO Reviews (
           workload_ratings, 
           difficulty_ratings,
-          overall_ratings,  
-          comments, 
+          comments,             /* Renamed the third column to 'comments' */
           schedule_id, 
           user_email
-      ) VALUES (?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?)  /* 5 placeholders for 5 values */
     `;
     
-    // 4. Execute the query, ensuring 'overall_ratings' is included in the parameter array
+    // 4. Execute the query, ensuring the parameters align with the columns
     const [result] = await connection.query(query, [
       workload_ratings,
       difficulty_ratings,
-      overall_ratings, // <-- NEW PARAMETER MAPPED HERE
-      comment,
+      comment,          // This maps to the 'comments' column
       schedule_id,
       useremail
     ]);

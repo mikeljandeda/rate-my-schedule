@@ -251,7 +251,6 @@ async function runAddCommentTest() {
             reviewerUsername, 
             5,          // workload_ratings
             4,          // difficulty_ratings
-            5,          // overall_ratings (NEWLY ADDED)
             validScheduleId, 
             "Jane loves John's schedule! Everything is 5/5."
         );
@@ -268,7 +267,6 @@ async function runAddCommentTest() {
             reviewerUsername, 
             3, 
             3, 
-            3, // Include overall_ratings
             invalidScheduleId, 
             "This review should fail due to bad Schedule ID."
         );
@@ -285,7 +283,6 @@ async function runAddCommentTest() {
             nonExistentUsername, 
             1, 
             1, 
-            1, // Include overall_ratings
             validScheduleId, 
             "This review should fail because the user doesn't exist."
         );
@@ -314,22 +311,6 @@ async function runAddCommentTest() {
             console.error(`\n❌ Failed: Missing rating data incorrectly returned true.`);
         }
         
-        // --- Test 5: Failure - Missing Rating Data (Testing overall as null) ---
-        console.log(`\n[TEST 5] Testing failure with missing overall_ratings (null)...`);
-        const success5 = await DB.addComment_Client(
-            reviewerUsername, 
-            2, 
-            2, 
-            null, // Missing overall rating
-            validScheduleId, 
-            "This review should fail due to missing overall rating."
-        );
-
-        if (success5 === false) {
-             console.log(`\n✅ Success: Missing rating data (overall) correctly returned false.`);
-        } else {
-            console.error(`\n❌ Failed: Missing overall rating data incorrectly returned true.`);
-        }
 
 
     } catch (error) {
@@ -812,8 +793,8 @@ async function runUpdatePasswordTest() {
 //runSearchTest()
 //runRemoveFriendTest();
 // runGetFriendsTest();
-testGetAllSchedules();
-// runAddCommentTest();
+// testGetAllSchedules();
+runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
