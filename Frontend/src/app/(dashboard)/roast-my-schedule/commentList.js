@@ -10,12 +10,7 @@ export default function CommentList({initialComments, username, scheduleID}) {
   //Probably want to call a addComment in database to add comment here
   // called by CommentForm after successful DB insert
   const addCommentToList = (newComment) => {
-    console.log("Test to see if createdComment is null: ", newComment);
-    console.log("Test to see if createdComment is null: ", newComment.Review_id);
-    console.log("Test to see if createdComment is null: ", newComment.username);
-    console.log("Test to see if createdComment is null: ", newComment.Comment);
-
-
+  
     // put at top
     setComments((prev) => [newComment, ...prev]);
   };
