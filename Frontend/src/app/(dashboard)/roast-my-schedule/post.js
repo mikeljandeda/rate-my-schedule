@@ -6,27 +6,7 @@ import Modal from "./modal";
 import Image from "next/image";
 
 
-/*
-
-post.username
-post.reviews
-post.courses
-post.difficulty_rating
-post.workload_rating
-post.overall_rating
-post.timestamp
-post.title
-
-schedules[i].courses = fetched_courses;
-      schedules[i].Reviews = fetched_reviews;
-      schedules[i].Overall_Ratings = review_avg[0].Overall_Rating;
-      schedules[i].Avg_Difficulty_Rating = review_avg[0].Avg_Difficulty_Rating;
-      schedules[i].Avg_Workload_Rating = review_avg[0].Avg_Workload_Rating;
-
-
-*/
-
-export default function Post({ post, isLast = false }) {
+export default function Post({ post, isLast = false, username }) {
   // use to toggle the comments on and off
   const [showComments, setShowComments] = useState(false);
   const toggleComments = () => setShowComments((s) => !s); //flip the state when clicked
@@ -68,7 +48,7 @@ export default function Post({ post, isLast = false }) {
       {/* Comment list for this post (mounted when toggled) */}
 
 
-      {showComments && (<Modal onClose={toggleComments}> <CommentList initialComments={post.Reviews}/> </Modal> )}
+      {showComments && (<Modal onClose={toggleComments}> <CommentList initialComments={post.Reviews} username={username} scheduleID={post.schedule_id}/> </Modal> )}
     </div>
   );
 }

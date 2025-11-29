@@ -5,7 +5,7 @@ import { useState } from "react";
 import Post from "./post";
 
 
-export default function RoastMySchedulePageClient({posts}) {
+export default function RoastMySchedulePageClient({posts, username}) {
 
 
   // open/close post form button
@@ -37,7 +37,7 @@ export default function RoastMySchedulePageClient({posts}) {
       <div className="feed-grid">
         {posts.map((p, idx) => {
           const isLast = idx === posts.length - 1; // check if it is the last post
-          return <Post key={idx} post={p} isLast={isLast} />;
+          return <Post key={idx} post={p} isLast={isLast} username={username} />;
         })}
       </div>
 
