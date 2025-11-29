@@ -2,7 +2,7 @@
  * GENERAL PAGE LAYOUT
  ************************************/
 .ds-page {
-  background: #ffffff; /* keep background white for dashboard */
+  background: #ffffff;
   min-height: 100vh;
   padding: 20px 0 40px;
   font-family: 'Inter', sans-serif;
@@ -14,15 +14,47 @@
 .ds-card {
   background: white;
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 8px 18px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .ds-card-title {
-  font-size: 16px;
+  font-size: 1.3rem;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
+
+/************************************
+ * CARD HEADER WITH TIMESTAMP
+ ************************************/
+.ds-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ds-timestamp {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .ds-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ds-timestamp {
+    margin-top: 0.25rem;
+  }
+}
+
 
 /************************************
  * WEEKLY GRID
@@ -34,16 +66,27 @@
 
 .ds-schedule-grid {
   display: grid;
-  grid-template-columns: 80px repeat(5, 1fr); /* time + 5 days */
-  grid-template-rows: 40px repeat(14, 60px);  /* header + hourly increments */
+  /* Columns: Time + 5 Days */
+  grid-template-columns: 80px repeat(5, 1fr); 
+  
+  /* * ROWS: 
+   * Header: 40px
+   * Content: 14 hours * 60 minutes = 840 rows.
+   * Each row is 1px high.
+   */
+  grid-template-rows: 40px repeat(840, 1px);  
+  
   border-radius: 10px;
   border: 1px solid #d1d5db;
   overflow: hidden;
   background: white;
+  /* Ensure a minimum height so 1px rows don't collapse */
+  min-height: 880px; 
 }
 
-/* Generic cell styling */
-.ds-schedule-grid > div {
+/* Generic cell styling (applies to slots and time cells) */
+/* We exclude class-block from this so they don't get borders */
+.ds-schedule-grid > div:not(.ds-class-block) {
   border-bottom: 1px solid #e5e7eb;
   border-right: 1px solid #e5e7eb;
 }
@@ -70,10 +113,18 @@
   font-size: 12px;
   color: #4b5563;
   padding-left: 8px;
+  padding-top: 0; /* Remove padding top to align with line */
   display: flex;
-  align-items: center;
+  
+  /* CHANGED: Align to top so label sits at the start of the hour */
+  align-items: flex-start; 
+  
   background: #f9fafb;
   white-space: nowrap;
+  
+  /* Optional: nudge text up slightly to center on the grid line visually */
+  line-height: 1; 
+  padding-top: -6px; 
 }
 
 /* Empty schedule slot (middle cells) */
@@ -89,10 +140,17 @@
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; /* top align text */
+  justify-content: flex-start;
   color: #111827;
   overflow: hidden;
   text-overflow: ellipsis;
+  
+  /* CHANGED: Add Z-Index so it sits ON TOP of the grid lines */
+  z-index: 10;
+  position: relative;
+  
+  /* Remove inherited borders if any */
+  border: none; 
 }
 
 /* Course block text */
@@ -114,39 +172,50 @@
   text-overflow: ellipsis;
 }
 
-/* Optional location or additional info */
 .ds-class-location {
   font-size: 10px;
   opacity: 0.8;
 }
 
-/* Block colours (assign via JS dynamically) */
-.ds-blue   { background: #dbeafe; }
-.ds-green  { background: #dcfce7; }
-.ds-yellow { background: #fef9c3; }
-.ds-purple { background: #ede9fe; }
-.ds-red    { background: #fee2e2; }
+
 
 /************************************
- * OVERALL RATING
+ * RATINGS BOX
  ************************************/
-.ds-overall-rating {
-  font-size: 14px;
-  font-weight: 500;
-  margin-top: 10px;
-  text-align: center;
-  color: #374151;
+.ds-rating-box {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  justify-content: center;
+  align-items: center;
 }
+
+.ds-rating-item {
+  font-weight: 600;
+  color: #1a1a1a;
+  text-align: left;
+  min-width: 100px;
+  padding: 0;
+}
+
+
 
 /* ================================
    MOBILE SCHEDULE IMPROVEMENTS
 ================================ */
 
 @media (max-width: 900px) {
-  /* Make the grid a bit more compact */
   .ds-schedule-grid {
     grid-template-columns: 60px repeat(5, minmax(60px, 1fr));
-    grid-template-rows: 30px repeat(14, 50px); /* slightly shorter rows */
+    
+    /* * CHANGED: Keep the 840 row count logic for mobile.
+     * We use 1px height per minute to keep math simple and alignment correct.
+     */
+    grid-template-rows: 30px repeat(840, 1px);
   }
 
   /* Reduce padding in cells for small screens */
@@ -178,13 +247,11 @@
     font-size: 8px;
   }
 
-  /* Scroll wrapper full width */
   .ds-schedule-wrapper {
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Optional: hide overflow ellipsis more aggressively */
   .ds-class-block {
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -195,7 +262,8 @@
 @media (max-width: 400px) {
   .ds-schedule-grid {
     grid-template-columns: 50px repeat(5, minmax(50px, 1fr));
-    grid-template-rows: 25px repeat(14, 45px);
+    /* Keep the rows consistent */
+    grid-template-rows: 25px repeat(840, 1px);
   }
 
   .ds-class-block {
