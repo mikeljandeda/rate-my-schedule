@@ -426,7 +426,7 @@ main {
 .comment-time {
   font-size: 0.78rem;
   opacity: 0.85;
-  margin-left: 8px;
+  margin-left: 0px;
 }
 
 /* ratings row (three badges) */
@@ -619,6 +619,83 @@ main {
   font-family: inherit;
   margin-bottom: 10px;
   color: #0b1220;
+}
+
+/* ---------- Post avatar + header layout tweaks ---------- */
+
+/* Left side wrapper that contains avatar + meta stack */
+.post-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;           /* space between avatar and text */
+  min-width: 0;        /* allow contents to shrink to prevent overflow */
+}
+
+/* Avatar circle on posts (smaller than comment avatar) */
+.post-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg);                       /* white background that matches comment avatar */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;                         /* keep avatar from shrinking */
+  /* border: 2px solid rgba(2,6,23,0.06); */
+  box-sizing: border-box;
+}
+
+/* letter inside avatar */
+.post-avatar-initial {
+  font-weight: 700;
+  color: #2e63a8;        /* blue-ish color similar to comment avatar */
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* stack for meta next to avatar */
+.post-meta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;         /* allows text to truncate/wrap safely */
+}
+
+/* ensure the left area (avatar + title) can shrink so timestamp stays on one line */
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+/* post-meta (name) smaller and constrained so it doesn't push the timestamp */
+.post-meta {
+  font-size: 0.95rem;
+  color: #6b7280;
+  white-space: nowrap;      /* keep single line if possible */
+  overflow: hidden;
+  text-overflow: ellipsis;  /* gracefully truncate if too long */
+  max-width: 50ch;          /* limit width so it won't push timestamp on narrow screens */
+}
+
+/* title styling (kept as-is but wrapped if needed) */
+.post-title {
+  margin: 2px 0 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  /* overflow-wrap: anywhere;   */
+}
+
+/* timestamp: keep on one line and avoid wrapping */
+.post-date {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 12px;
 }
 
 /* ---------- Floating Add Post button ---------- */
@@ -846,9 +923,6 @@ main {
     padding: 10px;
     margin-bottom: 12px;
   }
-
-  /* Optional: keep post appearance nicer when full-bleed */
-  .post { background-color: var(--post-bg); }
 }
 
 /* ---------------- Extra safety rules for small sizes (<= 360px) ---------------- */
@@ -1025,12 +1099,12 @@ main {
 @media (max-width: 431px) {
   .form-row--two { flex-direction: row; gap: 6px; }
   .form-input--small { width: 50%; min-width: 90px; }
-  .comment-avatar--small { width: 30px; height: 30px; }
-  .comment-author { font-size: 0.85rem; margin-right: 3px;  }
+  .comment-avatar--small { width: 25px; height: 25px; }
+  .comment-author { font-size: 0.65rem; margin-right: 2px;  }
   .comment-text { font-size: 0.90rem; }
   .rating-pill{
-    font-size: 10px; 
-    margin-left: 3px; 
+    font-size: 8.5px; 
+    margin-left: 5px; 
   }
 
 }
@@ -1055,6 +1129,11 @@ main {
   .comments-scroll-area {
     flex: 1 1 auto;
     max-height: none;
+  }
+
+  .comment-time{
+    font-size: 0.45rem;
+    margin-left: 2px;
   }
 }
 
