@@ -39,7 +39,7 @@ async function createTables(connection) {
     `
     CREATE TABLE IF NOT EXISTS Admin (
       user_email VARCHAR(255) NOT NULL PRIMARY KEY,
-      FOREIGN KEY (user_email) REFERENCES User(user_email) ON DELETE CASCADE
+      FOREIGN KEY (user_email) REFERENCES User(user_email) ON UPDATE CASCADE ON DELETE CASCADE
     );
     `,
 
@@ -47,7 +47,7 @@ async function createTables(connection) {
     `
     CREATE TABLE IF NOT EXISTS Client (
       user_email VARCHAR(255) NOT NULL PRIMARY KEY,
-      FOREIGN KEY (user_email) REFERENCES User(user_email) ON DELETE CASCADE
+      FOREIGN KEY (user_email) REFERENCES User(user_email) ON UPDATE CASCADE ON DELETE CASCADE
     );
     `,
 
@@ -58,8 +58,8 @@ async function createTables(connection) {
       user1 VARCHAR(255) NOT NULL,
       user2 VARCHAR(255) NOT NULL,
       status VARCHAR(255),
-      FOREIGN KEY (user1) REFERENCES Client(user_email) ON DELETE CASCADE,
-      FOREIGN KEY (user2) REFERENCES Client(user_email) ON DELETE CASCADE
+      FOREIGN KEY (user1) REFERENCES Client(user_email) ON UPDATE CASCADE ON DELETE CASCADE,
+      FOREIGN KEY (user2) REFERENCES Client(user_email) ON UPDATE CASCADE ON DELETE CASCADE
     );
     `,
 
@@ -71,7 +71,7 @@ async function createTables(connection) {
       program VARCHAR(255),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       user_email VARCHAR(255) NOT NULL,
-      FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
+      FOREIGN KEY (user_email) REFERENCES Client(user_email) ON UPDATE CASCADE ON DELETE CASCADE
     );
     `,
 
@@ -125,7 +125,7 @@ async function createTables(connection) {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       report_flag BOOLEAN DEFAULT FALSE,  
       FOREIGN KEY (schedule_id) REFERENCES Schedule(schedule_id) ON DELETE CASCADE,
-      FOREIGN KEY (user_email) REFERENCES Client(user_email) ON DELETE CASCADE
+      FOREIGN KEY (user_email) REFERENCES Client(user_email) ON UPDATE CASCADE ON DELETE CASCADE
     );
     `,
 
@@ -136,7 +136,7 @@ async function createTables(connection) {
       review_id INT NOT NULL,
       action VARCHAR(255),
       PRIMARY KEY (admin_email, review_id),
-      FOREIGN KEY (admin_email) REFERENCES Admin(user_email) ON DELETE CASCADE,
+      FOREIGN KEY (admin_email) REFERENCES Admin(user_email) ON UPDATE CASCADE ON DELETE CASCADE,
       FOREIGN KEY (review_id) REFERENCES Reviews(reviews_id) ON DELETE CASCADE
     );
     `
