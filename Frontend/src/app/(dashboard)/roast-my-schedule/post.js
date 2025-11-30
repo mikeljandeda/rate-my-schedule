@@ -4,6 +4,8 @@ import { useState } from "react";
 import CommentList from "./commentList";
 import Modal from "./modal";
 import Image from "next/image";
+import Schedule from "@/components/dashboardSchedule";
+
 
 
 export default function Post({ post, isLast = false, username }) {
@@ -48,6 +50,8 @@ export default function Post({ post, isLast = false, username }) {
 
       {/* To do: display schedule */}
       {/* {post.schedule && <pre className="post-schedule">{post.courses}</pre>} */}
+
+      <Schedule schedule={post}/>
 
       {/* Icon container pinned inside this post (bottom-left) this include the comment and the saved option */}
       <div className="icon-container" aria-hidden={false}>
