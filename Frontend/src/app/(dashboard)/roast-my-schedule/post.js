@@ -6,7 +6,7 @@ import Modal from "./modal";
 import Image from "next/image";
 
 
-export default function Post({ post, isLast = false }) {
+export default function Post({ post, isLast = false, username }) {
   // use to toggle the comments on and off
   const [showComments, setShowComments] = useState(false);
   const toggleComments = () => setShowComments((s) => !s); //flip the state when clicked
@@ -17,15 +17,17 @@ export default function Post({ post, isLast = false }) {
       {/* Post header */}
       <div className="post-header">
         <div>
-          <div className="post-meta">{post.name || "Anonymous"}</div>
-          <h4 className="post-title">{post.title}</h4>
+          <div className="post-meta">{post.user_name || "Anonymous"}</div>
+          <h4 className="post-title">{post.schedule_name}</h4>
         </div>
-        {post.date && <div className="post-date">{post.date}</div>}
+        {/*todo need to convert this to React object */}
+        <div className="post-date">{new Date(post.created_at).toLocaleString()}</div>
+
       </div>
 
       {/* display caption / schedule */}
-      {post.caption && <p className="post-caption">{post.caption}</p>}
-      {post.schedule && <pre className="post-schedule">{post.schedule}</pre>}
+      {/* {post.caption && <p className="post-caption">{post.caption}</p>} */}
+      {/* {post.schedule && <pre className="post-schedule">{post.courses}</pre>} */}
 
       {/* Icon container pinned inside this post (bottom-left) this include the comment and the saved option */}
       <div className="icon-container" aria-hidden={false}>
@@ -44,7 +46,7 @@ export default function Post({ post, isLast = false }) {
       {/* Comment list for this post (mounted when toggled) */}
 
 
-      {showComments && (<Modal onClose={toggleComments}> <CommentList /> </Modal> )}
+      {showComments && (<Modal onClose={toggleComments}> <CommentList initialComments={post.Reviews} username={username} scheduleID={post.schedule_id}/> </Modal> )}
     </div>
   );
 }

@@ -64,8 +64,8 @@ export function isTokenExpired(token) {
 export function extractUserFromToken(token) {
   try {
     const payload = jwt.verify(token, SECRET_KEY); // verify token
-    const { user_email, username } = payload;
-    return { user_email, username };
+    const { user_email, username , fullname} = payload;
+    return { user_email, username, fullname };
   } catch {
     return null; // invalid or expired token
   }

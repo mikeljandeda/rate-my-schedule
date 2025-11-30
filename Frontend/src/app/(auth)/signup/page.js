@@ -6,8 +6,6 @@ import React, { useEffect, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-
-// Import the CSS file (assumes signup.css is in the same directory or accessible)
 import './signup.css'; 
 
 export default function SignupPage() {
@@ -15,21 +13,20 @@ export default function SignupPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [csrfToken, setCsrfToken] = useState(null); 
   const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const navRef = useRef(null);
   const hamburgerRef = useRef(null);
   const [checked, setChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState([]);
 
   // Check for cookie / authentication
   useEffect(() => {
     async function checkAuth() {
       try {
         const res = await fetch('/api/auth/verify', { credentials: 'include' });
-        if (res.ok) {
-          setAuthenticated(true);
-        } else {
-          setAuthenticated(false);
-        }
+        if (res.ok) setAuthenticated(true);
+        else setAuthenticated(false);
       } catch (err) {
         console.error(err);
         setAuthenticated(false);
@@ -41,9 +38,7 @@ export default function SignupPage() {
   }, [router]);
 
   useEffect(() => {
-    if (authenticated){
-      router.push('/dashboard')
-    }
+    if (authenticated) router.push('/dashboard');
   }, [router, authenticated]);
 
   // Hamburger / navigation handlers
@@ -78,7 +73,6 @@ export default function SignupPage() {
         const res = await fetch("/api/auth/csrf", { credentials: "include" });
         const data = await res.json();
         setCsrfToken(data.csrfToken);
-        console.log("✅ CSRF token fetched successfully:", data.csrfToken);
       } catch (error) {
         console.error("❌ Failed to fetch CSRF token:", error);
       }
@@ -92,6 +86,14 @@ export default function SignupPage() {
     setUsername(noSpacesValue);
   };
 
+  // Track password changes for real-time validation
+  const handlePasswordChange = (e) => {
+    const pwd = e.target.value;
+    setPassword(pwd);
+    const violations = validatePasswordRules(pwd);
+    setPasswordErrors(violations);
+  };
+
   // Form submission
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -100,15 +102,21 @@ export default function SignupPage() {
       return;
     }
 
-    const form = e.currentTarget;
-    const formDataRaw = new FormData(form);
-    const signupData = {};
-    for (const [key, value] of formDataRaw.entries()) signupData[key] = value;
-
     if (username.includes(' ') || username === '') {
       alert("Username cannot be empty or contain spaces.");
       return;
     }
+
+    const pwdViolations = validatePasswordRules(password);
+    if (pwdViolations.length > 0) {
+      alert("Password does not meet the following rules:\n- " + pwdViolations.join("\n- "));
+      return;
+    }
+
+    const form = e.currentTarget;
+    const formDataRaw = new FormData(form);
+    const signupData = {};
+    for (const [key, value] of formDataRaw.entries()) signupData[key] = value;
 
     const formData = {
       fullname: signupData.fullname,
@@ -139,40 +147,31 @@ export default function SignupPage() {
     }
   };
 
+  // Password rules
+  function validatePasswordRules(pwd) {
+    const rules = [];
+    if (pwd.length < 8) rules.push("At least 8 characters long.");
+    if (!/[A-Z]/.test(pwd)) rules.push("Must contain at least one uppercase letter.");
+    if (!/[a-z]/.test(pwd)) rules.push("Must contain at least one lowercase letter.");
+    if (!/[0-9]/.test(pwd)) rules.push("Must contain at least one number.");
+    if (!/[!@#$%^&*(),.?\":{}|<>]/.test(pwd)) rules.push("Must contain at least one special character.");
+    return rules;
+  }
+
   return (
     <div className="signup-page">
       {/* --- HEADER (Navbar) --- */}
       <header className={`navbar`}>
         <div className={`logo`}>
-          <Image 
-            src="/assets/logo.png" 
-            alt="Rate My Schedule Logo" 
-            id="header-logo"
-            width={120} 
-            height={60}
-          />
+          <Image src="/assets/logo.png" alt="Rate My Schedule Logo" id="header-logo" width={120} height={60} />
         </div>
-        <nav 
-          ref={navRef}
-          className={`nav-menu ${isMenuOpen ? 'active' : ''}`} 
-          id="nav-menu"
-        >
+        <nav ref={navRef} className={`nav-menu ${isMenuOpen ? 'active' : ''}`} id="nav-menu">
           <ul>
-            <li>
-              <Link href="/" onClick={handleNavLinkClick}>Home</Link>
-            </li>
+            <li><Link href="/" onClick={handleNavLinkClick}>Home</Link></li>
           </ul>
         </nav>
-        
-        <div
-          ref={hamburgerRef}
-          className={`hamburger ${isMenuOpen ? 'active' : ''}`}
-          id="hamburger"
-          onClick={handleHamburgerClick}
-        >
-          <span></span>
-          <span></span>
-          <span></span>
+        <div ref={hamburgerRef} className={`hamburger ${isMenuOpen ? 'active' : ''}`} id="hamburger" onClick={handleHamburgerClick}>
+          <span></span><span></span><span></span>
         </div>
       </header>
 
@@ -181,9 +180,7 @@ export default function SignupPage() {
         <div className={`left-panel`}>
           <div className={`left-content`}>
             <h1>Plan Smarter. Stress Less.</h1>
-            <p>
-              Join Rate My Schedule and build a semester backed by real student insights — and unlock your full scheduling potential.        
-            </p>
+            <p>Join Rate My Schedule and build a semester backed by real student insights — and unlock your full scheduling potential.</p>
           </div>
         </div>
 
@@ -201,16 +198,7 @@ export default function SignupPage() {
 
               <div className={`form-group`}>
                 <label htmlFor="username">Username</label>
-                <input 
-                  type="text" 
-                  id="username" 
-                  name="username" 
-                  placeholder="Your Mighty Username" 
-                  required 
-                  value={username} 
-                  onChange={handleUsernameInputChange}
-                  pattern="\S*"
-                />
+                <input type="text" id="username" name="username" placeholder="Your Mighty Username" required value={username} onChange={handleUsernameInputChange} pattern="\S*" />
               </div>
 
               <div className={`form-group`}>
@@ -218,9 +206,27 @@ export default function SignupPage() {
                 <input type="email" id="email" name="email" placeholder="name@ucalgary.ca" required />
               </div>
 
-              <div className={`form-group`}>
+              {/* --- Password Field with Inline Indicator --- */}
+              <div className="form-group password-group">
                 <label htmlFor="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required />
+                <div className="input-with-indicator">
+                  <input 
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={handlePasswordChange}
+                    required
+                    className={passwordErrors.length > 0 ? 'invalid' : password ? 'valid' : ''}
+                  />
+                  {password && (
+                    <span className="indicator">{passwordErrors.length > 0 ? '⚠' : '✔'}</span>
+                  )}
+                </div>
+                  <small className="password-hint">
+                    {passwordErrors[0] || '\u00A0'}
+                    </small>
               </div>
 
               <button type="submit" className={`btn-primary`}>Create Account</button>

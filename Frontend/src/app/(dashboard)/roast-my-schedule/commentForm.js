@@ -1,49 +1,92 @@
-
+// commentForm.jsx
 "use client";
 import { useState } from "react";
+import { addComment } from "./actions"; // server action
+import { useRouter } from "next/navigation";
 
-export default function CommentForm({ onAddComment }) {
-  const [name, setName] = useState("");
+export default function CommentForm({ scheduleID, onAddComment, username }) {
+  const router = useRouter();
   const [difficulty, setDifficulty] = useState("");
   const [workload, setWorkload] = useState("");
-  const [comment, setComment] = useState("");
+  const [commentText, setCommentText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (comment.trim() === "") return;
+    setError(null);
 
-    const newComment = {
-      id: Date.now(),
-      name: name.trim() || "Anonymous",
-      overall: null,
-      difficulty: difficulty === "" ? null : Number(difficulty),
-      workload: workload === "" ? null : Number(workload),
-      comment: comment.trim(),
-      date: new Date().toLocaleString(),
-      timeAgo: "Just now",
-    };
+    if (!scheduleID) {
+      setError("Schedule ID is missing. Cannot post comment.");
+      return;
+    }
 
-    onAddComment(newComment);
+    if (commentText.trim() === "") return;
 
-    setName("");
-    setDifficulty("");
-    setWorkload("");
-    setComment("");
+    const usernameToUse = username || "Anonymous";
+
+    // prepare payload values
+    const difficultyVal = difficulty === "" ? null : Number(difficulty);
+    const workloadVal = workload === "" ? null : Number(workload);
+
+    setIsSubmitting(true);
+    try {
+      // server action signature expected: addComment(username, workload, difficulty, scheduleID, commentText)
+      const created = await addComment(
+        usernameToUse,
+        workloadVal,
+        difficultyVal,
+        scheduleID,
+        commentText.trim()
+      );
+
+      //REFRESH THE ROUTE so server re-fetches updated comments
+      router.refresh();
+
+
+      // If server returns the created DB row, append it to UI
+      if (created) {
+        // Ensure created has fields your UI expects (Review_id, Comment, Difficulty_Rating, Workload_Rating, TimeStamp, username)
+        if (typeof onAddComment === "function") {
+
+        const newComment = {
+          Review_id: Date.now(), // temporary review Id, doesn't match the one in DB, may need Michael to reutrn the object
+          Comment: commentText.trim(),
+          Difficulty_Rating: difficultyVal,
+          Workload_Rating: workloadVal,
+          TimeStamp: new Date().toLocaleString(),
+          username: usernameToUse,
+        };
+
+          onAddComment(newComment);
+        }
+      } else {
+        // fallback: if server doesn't return the row, build a local object that matches UI shape
+        const fallback = {
+          Review_id: Date.now(), // temporary id
+          Comment: commentText.trim(),
+          Difficulty_Rating: difficultyVal,
+          Workload_Rating: workloadVal,
+          TimeStamp: new Date().toLocaleString(),
+          username: usernameToUse,
+        };
+        if (typeof onAddComment === "function") onAddComment(fallback);
+      }
+
+      // clear form
+      setDifficulty("");
+      setWorkload("");
+      setCommentText("");
+    } catch (err) {
+      console.error("Failed to persist comment:", err);
+      setError("Failed to post comment. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <form className="comment-form" onSubmit={handleSubmit}>
-      {/* Name on its own row */}
-      <div className="form-row--full">
-        <input
-          className="form-input"
-          placeholder="Your name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      {/* Ratings row: difficulty + workload side-by-side */}
       <div className="form-row--two">
         <input
           className="form-input form-input--small"
@@ -65,18 +108,20 @@ export default function CommentForm({ onAddComment }) {
         />
       </div>
 
-      {/* Textarea for the comment */}
       <textarea
         className="form-textarea"
         placeholder="Write your comment..."
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
+        value={commentText}
+        onChange={(e) => setCommentText(e.target.value)}
       />
 
-      {/* Submit */}
       <div className="form-actions">
-        <button type="submit" className="button-primary">Post</button>
+        <button type="submit" className="button-primary" disabled={isSubmitting}>
+          {isSubmitting ? "Posting..." : "Post"}
+        </button>
       </div>
+
+      {error && <div className="form-error" role="alert">{error}</div>}
     </form>
   );
 }

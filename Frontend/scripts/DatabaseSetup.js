@@ -119,7 +119,6 @@ async function createTables(connection) {
       reviews_id INT AUTO_INCREMENT PRIMARY KEY,
       workload_ratings INT,
       difficulty_ratings INT,
-      overall_ratings INT,
       comments TEXT,
       schedule_id INT,
       user_email VARCHAR(255),

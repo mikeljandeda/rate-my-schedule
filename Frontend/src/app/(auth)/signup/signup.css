@@ -353,3 +353,39 @@
     padding: 0.85rem;
   }
 }
+
+/* password css */
+
+.input-with-indicator {
+  position: relative;
+}
+
+.input-with-indicator input {
+  width: 100%;
+  padding-right: 2rem; /* space for indicator */
+}
+
+.input-with-indicator .indicator {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+}
+
+.password-hint {
+  color: #d93025;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+  min-height: 1em;
+}
+
+input.valid {
+  border-color: #34a853;
+}
+
+input.invalid {
+  border-color: #d93025;
+}
+

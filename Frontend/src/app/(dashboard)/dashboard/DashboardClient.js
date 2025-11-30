@@ -1,11 +1,12 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useRouter } from 'next/navigation';
 import "./dashboard.css";
 import Schedule from "@/components/dashboardSchedule";
-import { addFriend, removeFriend, searchUsers } from "./actions"; // safe database functions that runs server side
+import { addFriend, removeFriend, searchUsers, updatePassword, verifyCurrentPassword, deleteAccount } from "./actions"; // safe database functions that runs server side
 
-export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
+export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail, fullName }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
   const [friends, setFriends] = useState(initialFriends); // current friends list
   const [searchTerm, setSearchTerm] = useState(""); // input value
@@ -26,6 +27,11 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   const [newPassword, setNewPassword] = useState(""); // new password input
   const [confirmPassword, setConfirmPassword] = useState(""); // confirm new password input
   const [savingPassword, setSavingPassword] = useState(false); // loading state for password update
+  const [newPasswordErrors, setNewPasswordErrors] = useState([]); // an array of the current errors that apply to the password
+
+  // used for signing the user out when deleting their account
+  const router = useRouter();
+
 
 
   // Slider positioning effect
@@ -114,40 +120,108 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   async function handleDeleteAccount() {
     if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
 
-    // TODO: call backend delete endpoint
-    // await deleteAccount(username);
+    const success = await deleteAccount(username);
+    if (!success) {
+      alert("There was an error deleting your account");
+      return;
+    }
 
-    alert("Account deletion is not implemented yet.");
+    alert("Your account has been deleted. Logging you out...");
+
+    try {
+      const res = await fetch('/api/auth/logout', { method: 'POST' });
+
+      if (res.ok) {
+        router.push('/');
+      } else {
+        console.error("Failed to logout user after deleting account.");
+        router.push('/'); // fallback redirect
+      }
+    } catch (err) {
+      console.error("Logout request failed:", err);
+      router.push('/'); // fallback redirect
+    }
+
   }
+
+  // rules for the password (same as login page)
+  function validatePasswordRules(pwd) {
+    const rules = [];
+
+    if (pwd.length < 8)
+      rules.push("At least 8 characters long.");
+    if (!/[A-Z]/.test(pwd))
+      rules.push("Must contain at least one uppercase letter.");
+    if (!/[a-z]/.test(pwd))
+      rules.push("Must contain at least one lowercase letter.");
+    if (!/[0-9]/.test(pwd))
+      rules.push("Must contain at least one number.");
+    if (!/[!@#$%^&*(),.?\":{}|<>]/.test(pwd))
+      rules.push("Must contain at least one special character.");
+
+    return rules;
+  }
+
+
+
+
+
 
   // Handle changing password
   async function handleChangePassword() {
+    if (!currentPassword.trim()) {
+      alert("Please enter your current password.");
+      return;
+    }
+
+
+    // Step 1: Verify current password on backend
+    const isValidOldPassword = await verifyCurrentPassword(username, currentPassword);
+    if (!isValidOldPassword) {
+      alert("Current password is incorrect.");
+      return;
+    }
+
+    // Step 2: Check new password match
     if (newPassword !== confirmPassword) {
       alert("New passwords do not match.");
       return;
     }
 
-    if (newPassword.length < 6) {
-      alert("Password must be at least 6 characters.");
+    // Step 3: Validate strength rules
+    const errors = validatePasswordRules(newPassword);
+    if (errors.length > 0) {
+      alert("Password must include:\n• " + errors.join("\n• "));
       return;
     }
 
     setSavingPassword(true);
 
     try {
-      // TODO: replace with real backend action:
-      // await updatePassword({ currentPassword, newPassword });
+      // Step 4: Update password on backend
+      const updated = await updatePassword(username, newPassword);
 
-      await new Promise(res => setTimeout(res, 500)); // mock delay
+      if (!updated) {
+        alert("Something went wrong updating your password.");
+        return;
+      }
 
-      alert("Password updated successfully.");
+      alert("Password updated successfully!");
+
+      // Reset state
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+    } catch (err) {
+      console.error("Password update failed:", err);
+      alert("Error updating password.");
     } finally {
       setSavingPassword(false);
     }
   }
+
+
+
 
 
   return (
@@ -155,7 +229,7 @@ export default function DashboardClient({ username, friends: initialFriends, sch
       {/* Blue Header */}
       <div className="blue-header">
         <div className="header-greeting">
-          <h1 className="greeting-text">Hello {username}</h1>
+          <h1 className="greeting-text">Hello {fullName}</h1>
           <div className="wave-wrapper">
             <Image
               src="/assets/wave.svg"
@@ -382,15 +456,31 @@ export default function DashboardClient({ username, friends: initialFriends, sch
                     </div>
 
                     {/* New Password */}
-                    <div className="settings-item">
+                    <div className="settings-item password-group">
                       <label className="settings-label">New Password</label>
-                      <input
-                        type="password"
-                        className="settings-input"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                      />
+                      <div className="input-with-indicator">
+                        <input
+                          type="password"
+                          className={`settings-input ${newPasswordErrors.length > 0 ? 'invalid' : newPassword ? 'valid' : ''}`}
+                          value={newPassword}
+                          onChange={(e) => {
+                            setNewPassword(e.target.value);
+                            const errors = validatePasswordRules(e.target.value);
+                            setNewPasswordErrors(errors);
+                          }}
+                        />
+                        {newPassword && (
+                          <span className="indicator">
+                            {newPasswordErrors.length > 0 ? '⚠' : '✔'}
+                          </span>
+                        )}
+                      </div>
+                      {/* Always render small element to reserve space */}
+                      <small className="password-hint">
+                        {newPasswordErrors[0] || '\u00A0'}
+                      </small>
                     </div>
+
 
                     {/* Confirm Password */}
                     <div className="settings-item">
