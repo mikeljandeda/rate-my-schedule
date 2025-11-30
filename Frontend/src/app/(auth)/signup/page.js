@@ -203,7 +203,23 @@ export default function SignupPage() {
 
               <div className={`form-group`}>
                 <label htmlFor="email">University Email</label>
-                <input type="email" id="email" name="email" placeholder="name@ucalgary.ca" required />
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="name@ucalgary.ca"
+                  required
+                  onInvalid={(e) => {
+                    const value = e.target.value;
+                    if (!value.includes("@") || !value.endsWith("@ucalgary.ca")) {
+                      e.target.setCustomValidity("Please enter a valid UCalgary email (example: name@ucalgary.ca)");
+                    } else {
+                      e.target.setCustomValidity("");
+                    }
+                  }}
+                  onInput={(e) => e.target.setCustomValidity("")} // clear message as user types
+                  pattern=".+@ucalgary\.ca"
+                />
               </div>
 
               {/* --- Password Field with Inline Indicator --- */}

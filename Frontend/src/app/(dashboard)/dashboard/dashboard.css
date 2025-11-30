@@ -547,27 +547,34 @@ h2 {
     .sidebar-inner {
         align-items: center;
         width: 100%;
+        font-size: 0.88rem;
     }
 
     .header-greeting {
         display: flex;
-        align-items: center;       
-        gap: 0.25rem;
-        margin-top: -65px;         
+        align-items: center;
         justify-content: center;
+        gap: 0.5rem;
+        margin-top: -65px;
+        max-width: 90vw;            /* prevent overflowing screen */
     }
 
     .greeting-text {
-        font-size: 2rem;           
-        margin: 0;                 
+        font-size: clamp(1rem, 5vw, 2rem); /* responsive font that shrinks on small screens */
+        margin: 0;
+        white-space: nowrap;        /* keep everything on one line */
+        overflow: hidden;
+        text-overflow: ellipsis;   /* gracefully truncate extremely long names */
     }
 
     .wave-icon {
         width: 34px;
         height: 34px;
-        align-self: flex-start;    
-        margin-top: 6px;           
+        flex-shrink: 0;            /* prevent icon from shrinking */
+        align-self: center;
     }
+
+
 
     .profile-picture {
         width: 150px;

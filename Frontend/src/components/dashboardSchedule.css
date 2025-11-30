@@ -61,7 +61,11 @@
  ************************************/
 .ds-schedule-wrapper {
   margin-top: 10px;
+  /* Ensure the wrapper takes full width but allows scrolling inside */
+  width: 100%; 
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+  padding-bottom: 10px; /* Space for scrollbar */
 }
 
 .ds-schedule-grid {
@@ -69,23 +73,17 @@
   /* Columns: Time + 5 Days */
   grid-template-columns: 80px repeat(5, 1fr); 
   
-  /* * ROWS: 
-   * Header: 40px
-   * Content: 14 hours * 60 minutes = 840 rows.
-   * Each row is 1px high.
-   */
+  /* ROWS: Header + 840 minute-rows */
   grid-template-rows: 40px repeat(840, 1px);  
   
   border-radius: 10px;
   border: 1px solid #d1d5db;
   overflow: hidden;
   background: white;
-  /* Ensure a minimum height so 1px rows don't collapse */
   min-height: 880px; 
 }
 
-/* Generic cell styling (applies to slots and time cells) */
-/* We exclude class-block from this so they don't get borders */
+/* Generic cell styling */
 .ds-schedule-grid > div:not(.ds-class-block) {
   border-bottom: 1px solid #e5e7eb;
   border-right: 1px solid #e5e7eb;
@@ -113,21 +111,15 @@
   font-size: 12px;
   color: #4b5563;
   padding-left: 8px;
-  padding-top: 0; /* Remove padding top to align with line */
   display: flex;
-  
-  /* CHANGED: Align to top so label sits at the start of the hour */
-  align-items: flex-start; 
-  
+  align-items: flex-start; /* Align time to top of line */
   background: #f9fafb;
   white-space: nowrap;
-  
-  /* Optional: nudge text up slightly to center on the grid line visually */
   line-height: 1; 
-  padding-top: -6px; 
+  padding-top: 4px; /* Added slight top margin/padding for text */
 }
 
-/* Empty schedule slot (middle cells) */
+/* Empty schedule slot */
 .ds-slot-cell {
   background: #ffffff;
 }
@@ -144,12 +136,8 @@
   color: #111827;
   overflow: hidden;
   text-overflow: ellipsis;
-  
-  /* CHANGED: Add Z-Index so it sits ON TOP of the grid lines */
   z-index: 10;
   position: relative;
-  
-  /* Remove inherited borders if any */
   border: none; 
 }
 
@@ -184,6 +172,7 @@
  ************************************/
 .ds-rating-box {
   display: flex;
+  flex-wrap: wrap; /* Allow wrapping on small screens */
   gap: 2rem;
   margin-top: 1.5rem;
   padding: 0.75rem 1rem;
@@ -202,6 +191,20 @@
   padding: 0;
 }
 
+/* Responsive Ratings Box */
+@media (max-width: 600px) {
+  .ds-rating-box {
+    flex-direction: column; /* Stack vertically on mobile */
+    align-items: flex-start; /* Align text left */
+    gap: 0.75rem;
+  }
+  
+  .ds-rating-item {
+    min-width: auto; /* Allow flexible width */
+    width: 100%;
+  }
+}
+
 
 
 /* ================================
@@ -210,11 +213,12 @@
 
 @media (max-width: 900px) {
   .ds-schedule-grid {
-    grid-template-columns: 60px repeat(5, minmax(60px, 1fr));
-    
-    /* * CHANGED: Keep the 840 row count logic for mobile.
-     * We use 1px height per minute to keep math simple and alignment correct.
+    /* * Force a minimum width to ensure columns don't get too narrow.
+     * This forces the wrapper to scroll horizontally on small phones.
      */
+    min-width: 600px; 
+    
+    grid-template-columns: 60px repeat(5, 1fr);
     grid-template-rows: 30px repeat(840, 1px);
   }
 
@@ -246,23 +250,15 @@
   .ds-class-location {
     font-size: 8px;
   }
-
-  .ds-schedule-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .ds-class-block {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
 }
 
 /* Extra small screens */
 @media (max-width: 400px) {
   .ds-schedule-grid {
-    grid-template-columns: 50px repeat(5, minmax(50px, 1fr));
-    /* Keep the rows consistent */
+    /* Ensure scrolling is still forced */
+    min-width: 500px;
+    
+    grid-template-columns: 50px repeat(5, 1fr);
     grid-template-rows: 25px repeat(840, 1px);
   }
 
@@ -276,4 +272,3 @@
     font-size: 7px;
   }
 }
-
