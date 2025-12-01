@@ -161,7 +161,7 @@ body {
 }
 
 /* === Mobile Nav (Side Slide) === */
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   /* Hide the desktop auth links */
   .navbar-auth-desktop {
     display: none; 
@@ -836,7 +836,7 @@ footer {
 
 
 /* Responsive tweaks */
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-width: 768px) {
   .team-card {
     flex: 1 1 45%;
   }
