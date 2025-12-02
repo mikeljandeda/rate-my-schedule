@@ -113,13 +113,10 @@ function WeeklySchedule({ courses }) {
                 backgroundColor: normalizeColor(cls.color),
               }}
             >
-              <div className="cs-class-title">{cls.course_code}</div>
+              <div className="cs-class-title">{cls.course_code} {cls.type === "tutorial" ? "Tut" : "Lec"}</div>
               <div className="cs-class-time">
                 {format12(cls.start)} – {format12(cls.end)}
               </div>
-              {cls.location && (
-                <div className="cs-class-location">{cls.location}</div>
-              )}
             </div>
           );
         })}
@@ -280,6 +277,10 @@ export default function CreateSchedulePage() {
       alert("You must add at least one course before saving.");
       return;
     }
+
+    // Confirmation before saving
+    const ok = confirm("Are you sure you want to save this schedule?");
+    if (!ok) return;
 
     // Transform selectedCourses into DB format
     const courseMap = {};
