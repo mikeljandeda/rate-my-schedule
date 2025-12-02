@@ -202,6 +202,48 @@ async function runGetFriendsTest() {
     }
 }
 
+/**
+ * Test the updateUserDetails function
+ */
+async function testUpdateAccountDetails() {
+  const oldEmail = "jane@ucalgary.ca";
+  const newUsername = "janeUpdated";
+  const newEmail = "newJane@ucalgary.com";
+  const newFullname = "Jane Updatedoe";
+
+  console.log("Running updateAccountDetails() test...\n");
+
+  try {
+    const result = await DB.updateAccountDetails(
+      oldEmail,
+      newUsername,
+      newEmail,
+      newFullname
+    );
+
+    console.log("Result returned from updateAccountDetails():", result);
+
+    console.log("\nParameters used:");
+    console.log(JSON.stringify({
+      oldEmail,
+      newUsername,
+      newEmail,
+      newFullname
+    }, null, 2));
+
+  } catch (error) {
+    console.error("ERROR running updateAccountDetails() test:", error);
+  } finally {
+    try {
+      await DB.default.end();
+      console.log("\nDatabase pool closed. Test complete.");
+    } catch (closeErr) {
+      console.error("Error closing DB pool:", closeErr);
+    }
+  }
+}
+
+
 
 /**
  * Test the getAllSchedules function
@@ -854,7 +896,7 @@ async function runGetFullNameByEmailTest() {
 //runRemoveFriendTest();
 // runGetFriendsTest();
 // testGetAllSchedules();
-runAddCommentTest();
+// runAddCommentTest();
 // runSetFlagCommentTest()
 // runGetAllFlaggedCommentTest_ReadOnly()
 // runResetFlagCommentTest()
@@ -864,3 +906,4 @@ runAddCommentTest();
 // runVerifyCurrentPasswordTest();
 // runCheckIfAdminTest();
 // runGetFullNameByEmailTest();
+testUpdateAccountDetails();
