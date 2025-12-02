@@ -6,7 +6,7 @@ import { removeComment, resetFlag } from "./actions";
 
 
 //Sub Component for dealing with the flag for each Card Reviews
-function FlaggedReviewCard({ comment, id, onRemove, onResetFlag }) {
+function FlaggedReviewCard({ comment, id, onRemove, onResetFlag, processing }) {
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   //toggle Popover between open and close
