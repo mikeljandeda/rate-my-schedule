@@ -422,6 +422,16 @@ export default function DashboardClient({ username, friends: initialFriends, sch
 
                 <div className="settings-container">
 
+                  {/* fullname */}
+                  <div className="settings-item">
+                    <label className="settings-label">Full Name</label>
+                    <input
+                      className="settings-input"
+                      value={fullNameInput}
+                      onChange={(e) => setFullNameInput(e.target.value)}
+                    />
+                  </div>
+
                   {/* username */}
                   <div className="settings-item">
                     <label className="settings-label">Username</label>
@@ -451,16 +461,6 @@ export default function DashboardClient({ username, friends: initialFriends, sch
                       onInput={(e) => e.target.setCustomValidity("")} // reset message while typing
                       pattern=".+@ucalgary\.ca"
                       required
-                    />
-                  </div>
-
-
-                  <div className="settings-item">
-                    <label className="settings-label">Full Name</label>
-                    <input
-                      className="settings-input"
-                      value={fullNameInput}
-                      onChange={(e) => setFullNameInput(e.target.value)}
                     />
                   </div>
 

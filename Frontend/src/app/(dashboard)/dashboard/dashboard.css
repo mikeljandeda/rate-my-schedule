@@ -422,7 +422,6 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding-right: 1.5rem; /* slightly smaller on right */
   padding-top: 0.5rem;
   box-sizing: border-box;
   max-width: 100%;
@@ -501,14 +500,10 @@ h2 {
 }
 
 /* Responsive adjustments */
-@media (max-width: 900px) {
+@media (max-width: 600px) {
   .friends-section {
     padding: 0.5rem;
     max-width: 100%;
-  }
-
-  .friend-card {
-    width: 100%;
   }
 
   .search-results-dropdown {
@@ -526,12 +521,12 @@ h2 {
 
 
 /* --- Responsive --- */
-@media (max-width: 900px) {
+@media (max-width: 600px) {
     .dashboard-body {
         flex-direction: column;
         gap: 10px; /* reduce space between sidebar and main */
         margin: 0 auto;
-        font-size: 0.75rem; /* This is good for smaller screen sizes like a phone*/
+        font-size: 0.75rem; /* this is good for smaller screen sizes like a phone or at least i think*/
     }
 
     .sidebar {
@@ -555,7 +550,7 @@ h2 {
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-        margin-top: -65px;
+        /* margin-top: -65px; */
         max-width: 90vw;            /* prevent overflowing screen */
     }
 
@@ -794,7 +789,7 @@ h2 {
    RESPONSIVE
 ============================ */
 
-@media (max-width: 900px) {
+@media (max-width: 600px) {
   .settings-save-btn,
   .delete-account-btn {
     width: 100%;        /* full width on small screens */
@@ -827,7 +822,7 @@ h2 {
   font-size: 0.8rem;
   margin-top: 0.25rem;
   display: block;
-  min-height: 1em; /* reserve space to avoid shift */
+  min-height: 1em;
 }
 
 input.valid {
@@ -839,7 +834,62 @@ input.invalid {
 }
 
 
+@media (max-width: 1150px) {
+    .dashboard-body {
+        padding: 0 30px 40px; 
+        gap: 25px;            
+    }
 
+    .sidebar-container {
+        width: 340px;         
+        min-width: 340px;
+    }
 
+    .sidebar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .dashboard-body {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .sidebar-container {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .sidebar {
+        width: 100%;
+        max-width: 500px;
+        height: auto; 
+    }
+    
+    .profile-picture {
+        margin-top: -65px;
+    }
+
+    .greeting-text {
+        font-size: 2.2rem;
+        margin-top: -65px;
+    }
+
+    .wave-icon {
+      margin-top: -65px;
+    }
+    
+    .header-greeting {
+        justify-content: center;
+    }
+
+    .stats-box {
+        height: auto;
+        padding: 20px;
+    }
+}
 
 
