@@ -704,6 +704,43 @@ SELECT c.course_code, c.course_title, c.time, tut.time AS tutorial_time
   WHERE sc.schedule_id = 1;
 */
 
+/**
+ * Update user information
+ * @param {string} user_email The current logged in email
+ * @param {string} new_username The new username
+ * @param {string} new_userEmail The new email
+ * @param {string} new_fullname The new full name
+ * @returns {boolean} True if change is successful, else false 
+ * If the email is changed, all foreign key references will be automatically updated due to ON UPDATE CASCADE
+ * all parameters required, if they are not being updated please input the current values
+ */
+export async function updateAccountDetails(user_email, new_username, new_userEmail, new_fullname){
+  let connection;
+
+  try {
+    connection = await db.getConnection();
+    const [result] = await connection.execute(`
+      UPDATE User
+      SET user_name = ?, user_email = ?, full_name = ?
+      WHERE user_email = ?;
+    `, [new_username, new_userEmail, new_fullname, user_email]);
+    if (result.affectedRows === 1) {
+      console.log(`Account details successfully updated for email: ${user_email}`);
+      return true;
+    } else {
+      console.warn(`No account found with email: ${user_email}. No changes made.`);
+      return false; 
+    }
+  } catch (error) {
+    console.error('Database error in updateAccountDetails:', error);
+    return false;
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
 
 /**
  * Fetch all schedules from the database
