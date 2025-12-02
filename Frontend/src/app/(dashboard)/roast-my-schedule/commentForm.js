@@ -21,7 +21,10 @@ export default function CommentForm({ scheduleID, onAddComment, username }) {
       return;
     }
 
-    if (commentText.trim() === "") return;
+    if (commentText.trim() === "") return alert("No Comment Added!");
+    if (difficulty.trim() === "") return alert("Missing Difficulty Rating!");
+    if (workload.trim() === "") return alert("Missing Workload Rating!");
+
 
     const usernameToUse = username || "Anonymous";
 
@@ -50,7 +53,7 @@ export default function CommentForm({ scheduleID, onAddComment, username }) {
         if (typeof onAddComment === "function") {
 
         const newComment = {
-          Review_id: Date.now(), // temporary review Id, doesn't match the one in DB, may need Michael to reutrn the object
+          Review_id: created, // fixes now it should be the actual review id
           Comment: commentText.trim(),
           Difficulty_Rating: difficultyVal,
           Workload_Rating: workloadVal,

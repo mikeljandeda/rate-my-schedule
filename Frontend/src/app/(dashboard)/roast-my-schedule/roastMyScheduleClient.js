@@ -35,7 +35,7 @@ export default function RoastMySchedulePageClient({posts, username}) {
 
       {/* Feed: map posts array to Post components */}
       <div className="feed-grid">
-        {posts.map((p, idx) => {
+        {posts.reverse().map((p, idx) => {
           const isLast = idx === posts.length - 1; // check if it is the last post
           return <Post key={idx} post={p} isLast={isLast} username={username} />;
         })}
