@@ -27,21 +27,21 @@ function expandLectures(course) {
 
 // ---------- Expand tutorial row like "Friday 18:00-20:00" ----------
 function expandTutorial(tutorial) {
-  if (!tutorial.time) return null;
+  if (!tutorial.time) return [];
 
   const parts = tutorial.time.trim().split(/\s+/);
-  if (parts.length < 2) return null;
+  if (parts.length < 2) return [];
 
-  const day = parts[0];
+  const dayStr = parts[0];            // e.g. "MW", "TR", "F"
   const [start, end] = parts[1].split("-");
 
-  return {
+  return dayStr.split("").map((d) => ({
     tutorial_id: tutorial.tutorial_id,
     section: tutorial.section,
-    day,
+    day: DAY_MAP[d],                  // <-- FIXED
     start,
     end,
-  };
+  }));
 }
 
 // ---------- GET handler ----------
@@ -88,8 +88,7 @@ export async function GET(req) {
 
       const rawTuts = tutorialsByCourse[course.course_id] || [];
       const tutorials = rawTuts
-        .map((t) => expandTutorial(t))
-        .filter(Boolean);
+        .flatMap((t) => expandTutorial(t));
 
       return {
         course_id: course.course_id,

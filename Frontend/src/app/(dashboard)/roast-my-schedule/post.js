@@ -57,7 +57,7 @@ export default function Post({ post, isLast = false, username }) {
       <div className="icon-container" aria-hidden={false}>
 
         {/*Book Icon for saving the Post*/}
-        <button className="icon-button" title="Book" onClick={() => console.log("book clicked")}>
+        <button className="icon-button" title="Book" onClick={() => window.open('https://calendar.ucalgary.ca/courses', '_blank', 'noopener,noreferrer')}>
           <Image src="/assets/book.svg" alt="book icon" width={40} height={40}/>
         </button>
 
