@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import "./dashboard.css";
 import Schedule from "@/components/dashboardSchedule";
-import { addFriend, removeFriend, searchUsers, updatePassword, verifyCurrentPassword, deleteAccount } from "./actions"; // safe database functions that runs server side
+import { addFriend, removeFriend, searchUsers, updatePassword, verifyCurrentPassword, deleteAccount, updateAccount } from "./actions"; // safe database functions that runs server side
 
 export default function DashboardClient({ username, friends: initialFriends, schedules, userEmail, fullName }) { // this has a default username of Bob. When the user is actually logged in it should get its real user
   const [activeTab, setActiveTab] = useState("mySchedules");
@@ -125,9 +125,13 @@ export default function DashboardClient({ username, friends: initialFriends, sch
     setSavingSettings(true);
 
     try {
-      // await updateAccountDetails({ displayName, email });
+      const success = await updateAccount(userEmail, displayName, email, fullNameInput);
 
-      await new Promise(res => setTimeout(res, 500)); // mock delay
+      if (!success) {
+        alert("Something went wrong when changing your account details");
+      } else {
+        alert("Account details changed successfully");
+      }
     } finally {
       setSavingSettings(false);
     }
