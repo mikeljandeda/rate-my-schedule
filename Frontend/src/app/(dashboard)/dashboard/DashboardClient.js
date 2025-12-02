@@ -20,6 +20,7 @@ export default function DashboardClient({ username, friends: initialFriends, sch
   // Setttings page variables:
   const [displayName, setDisplayName] = useState(username);
   const [email, setEmail] = useState(userEmail);  // load user email if you have it
+  const [fullNameInput, setFullNameInput] = useState(fullName); // new Full Name state
   const [savingSettings, setSavingSettings] = useState(false);
 
   // Password change states
@@ -105,10 +106,25 @@ export default function DashboardClient({ username, friends: initialFriends, sch
 
   // Settings page functions:
   async function handleSaveAccountDetails() {
+    // Custom email validation
+    if (!email.includes("@") || !email.endsWith("@ucalgary.ca")) {
+      alert("Please enter a valid UCalgary email (example: name@ucalgary.ca)");
+      return; // stop saving if invalid
+    }
+
+    if (!fullNameInput.trim()) {
+      alert("Full Name cannot be empty.");
+      return;
+    }
+
+    if (!displayName.trim()) {
+      alert("Username cannot be empty.");
+      return;
+    }
+
     setSavingSettings(true);
 
     try {
-      // Later you will replace this with a real server action:
       // await updateAccountDetails({ displayName, email });
 
       await new Promise(res => setTimeout(res, 500)); // mock delay
@@ -406,7 +422,17 @@ export default function DashboardClient({ username, friends: initialFriends, sch
 
                 <div className="settings-container">
 
-                  {/* Display Name */}
+                  {/* fullname */}
+                  <div className="settings-item">
+                    <label className="settings-label">Full Name</label>
+                    <input
+                      className="settings-input"
+                      value={fullNameInput}
+                      onChange={(e) => setFullNameInput(e.target.value)}
+                    />
+                  </div>
+
+                  {/* username */}
                   <div className="settings-item">
                     <label className="settings-label">Username</label>
                     <input
@@ -424,6 +450,17 @@ export default function DashboardClient({ username, friends: initialFriends, sch
                       className="settings-input"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      onInvalid={(e) => {
+                        const value = e.target.value;
+                        if (!value.includes("@") || !value.endsWith("@ucalgary.ca")) {
+                          e.target.setCustomValidity("Please enter a valid UCalgary email (example: name@ucalgary.ca)");
+                        } else {
+                          e.target.setCustomValidity("");
+                        }
+                      }}
+                      onInput={(e) => e.target.setCustomValidity("")} // reset message while typing
+                      pattern=".+@ucalgary\.ca"
+                      required
                     />
                   </div>
 

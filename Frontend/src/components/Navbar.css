@@ -1,7 +1,7 @@
 /* ------------------------ */
 /* Navbar container - Desktop */
 /* ------------------------ */
-.navbar {
+.custom-navbar .navbar {
   display: flex;
   justify-content: space-between; /* logo left, links center, user right */
   align-items: center;
@@ -21,7 +21,7 @@
 /* ------------------------ */
 /* Hamburger menu (Mobile only) */
 /* ------------------------ */
-.hamburger {
+.custom-navbar .hamburger {
   display: none; /* hidden on desktop */
   flex-direction: column;
   justify-content: space-between;
@@ -34,7 +34,7 @@
   padding: 0;
 }
 
-.hamburger span {
+.custom-navbar .hamburger span {
   display: block;
   height: 3px;
   width: 100%;
@@ -43,35 +43,35 @@
   transition: all 0.3s ease;
 }
 
-.hamburger.open span:nth-child(1) {
+.custom-navbar .hamburger.open span:nth-child(1) {
   transform: rotate(45deg) translate(4px, 4px);
 }
 
-.hamburger.open span:nth-child(2) {
+.custom-navbar .hamburger.open span:nth-child(2) {
   opacity: 0;
 }
 
-.hamburger.open span:nth-child(3) {
+.custom-navbar .hamburger.open span:nth-child(3) {
   transform: rotate(-45deg) translate(4px, -4px);
 }
 
 /* ------------------------ */
 /* Logo */
 /* ------------------------ */
-.logo {
+.custom-navbar .logo {
   display: flex;
   justify-content: flex-start; /* desktop: left */
   align-items: center;
   z-index: 50;
 }
 
-.logo-wrapper {
+.custom-navbar .logo-wrapper {
   width: 120px;
   height: 60px;
   position: relative;
 }
 
-.logo-img {
+.custom-navbar .logo-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -80,7 +80,7 @@
 /* ------------------------ */
 /* Nav links - Desktop */
 /* ------------------------ */
-.nav-links {
+.custom-navbar .nav-links {
   display: flex;
   gap: 1.5rem;
   flex-wrap: wrap;
@@ -90,7 +90,7 @@
   z-index: 55;
 }
 
-.nav-links a {
+.custom-navbar .nav-links a {
   padding: 0.35rem 0.75rem;
   text-decoration: none;
   color: #374151;
@@ -101,13 +101,13 @@
   transition: all 0.25s ease;
 }
 
-.nav-links a:hover {
+.custom-navbar .nav-links a:hover {
   background-color: #f3f4f6;
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.nav-links a.active {
+.custom-navbar .nav-links a.active {
   background: linear-gradient(135deg, #3b82f6, #60a5fa);
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
@@ -116,13 +116,13 @@
 /* ------------------------ */
 /* User menu */
 /* ------------------------ */
-.user-menu {
+.custom-navbar .user-menu {
   position: relative;
   z-index: 55;
 }
 
 /* User icon button */
-.user-icon {
+.custom-navbar .user-icon {
   border: none;
   background: none;
   padding: 0;
@@ -137,18 +137,18 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.user-icon:hover {
+.custom-navbar .user-icon:hover {
   transform: scale(1.05);
   box-shadow: 0 2px 6px rgba(0,0,0,0.15);
 }
 
-.user-wrapper {
+.custom-navbar .user-wrapper {
   width: 100%;
   height: 100%;
   position: relative;
 }
 
-.user-img {
+.custom-navbar .user-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -157,7 +157,7 @@
 /* ------------------------ */
 /* Dropdown menu */
 /* ------------------------ */
-.dropdown {
+.custom-navbar .dropdown {
   position: absolute;
   right: 0;
   margin-top: 0.5rem;
@@ -171,7 +171,7 @@
   padding: 0.25rem 0;
 }
 
-.dropdown button {
+.custom-navbar .dropdown button {
   width: 100%;
   height: 32px;
   text-align: left;
@@ -187,7 +187,7 @@
   border-radius: 0.25rem;
 }
 
-.dropdown button:hover {
+.custom-navbar .dropdown button:hover {
   background: linear-gradient(135deg, #3b82f6, #60a5fa);
   color: #fff;
 }
@@ -195,7 +195,7 @@
 /* ------------------------ */
 /* Mobile backdrop */
 /* ------------------------ */
-.mobile-backdrop {
+.custom-navbar .mobile-backdrop {
   position: fixed;
   inset: 0;
   background-color: rgba(0,0,0,0.4);
@@ -205,25 +205,22 @@
 /* ------------------------ */
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .navbar {
+  .custom-navbar .navbar {
     padding: 8px 16px;
     justify-content: space-between; /* hamburger left, user right */
   }
 
-  /* Hamburger visible */
-  .hamburger {
+  .custom-navbar .hamburger {
     display: flex;
   }
 
-  /* Logo centered */
-  .logo {
+  .custom-navbar .logo {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
   }
 
-  /* Mobile nav menu */
-  .nav-links {
+  .custom-navbar .nav-links {
     position: fixed;
     top: 0;
     left: -100%; /* start hidden offscreen */
@@ -240,18 +237,19 @@
     z-index: 55;
   }
 
-  .nav-links.open {
+  .custom-navbar .nav-links.open {
     left: 0; /* slide in */
   }
 
-  .nav-links a {
+  .custom-navbar .nav-links a {
     padding: 0.75rem 1.5rem;
     width: 100%;
     border-radius: 0;
   }
 
-  .user-menu {
+  .custom-navbar .user-menu {
     margin-top: 0;
   }
 }
+
 
