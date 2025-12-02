@@ -1,170 +1,343 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./create-schedule.css";
 
-/* ---------- Helpers for the grid ---------- */
+/* ---------- Weekly schedule display (new grid) ---------- */
 
-const DAY_TO_COLUMN = {
-  Monday: 2,
-  Tuesday: 3,
-  Wednesday: 4,
-  Thursday: 5,
-  Friday: 6,
-};
+const COLOR_POOL = ["#6eafff", "#97f7b8", "#faf18f", "#9c86ff", "#ff6767", "#ffb35c"];
 
-function timeToRow(timeStr) {
-  const [hour, minute] = timeStr.split(":").map(Number);
-  const decimal = hour + minute / 60;
-  const base = 8; // starting at 8am
-  return (decimal - base) * 2 + 2; 
+function assignColor(existing) {
+  const used = existing.map((c) => c.color);
+  const available = COLOR_POOL.filter((c) => !used.includes(c));
+  return available.length > 0
+    ? available[0]
+    : COLOR_POOL[Math.floor(Math.random() * COLOR_POOL.length)];
 }
-
-const COLOR_POOL = ["blue", "green", "yellow", "purple", "red", "orange"];
-
-function assignColor(existingCourses) {
-  const usedColors = existingCourses.map(c => c.color);
-  const available = COLOR_POOL.filter(c => !usedColors.includes(c));
-
-  // If all 6 colors used, recycle (or you can pick random)
-  if (available.length === 0) return COLOR_POOL[Math.floor(Math.random() * COLOR_POOL.length)];
-
-  return available[0]; // use first free color
-}
-
-/* ---------- Weekly schedule grid component ---------- */
 
 function WeeklySchedule({ courses }) {
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-  const hours = Array.from({ length: 14 }, (_, i) => 8 + i); // 8am–9pm
+  const DAY_TO_COLUMN = {
+    Monday: 2,
+    Tuesday: 3,
+    Wednesday: 4,
+    Thursday: 5,
+    Friday: 6,
+  };
+
+  const BASE_HOUR_MINUTES = 8 * 60; // 8:00 AM start
+  const BASE_GRID_LINE = 2;         // First minute-row begins at grid row 2
+
+  // "10:30" → minute grid line
+  function timeToGridLine(timeStr) {
+    const [h, m] = timeStr.split(":").map(Number);
+    return BASE_GRID_LINE + ((h * 60 + m) - BASE_HOUR_MINUTES);
+  }
+
+  // duration in minutes ("10:00" → "10:50" = 50)
+  function durationMinutes(start, end) {
+    const [sh, sm] = start.split(":").map(Number);
+    const [eh, em] = end.split(":").map(Number);
+    return (eh * 60 + em) - (sh * 60 + sm);
+  }
+
+  // "10:00" → "10:00 AM"
+  function format12(t) {
+    let [h, m] = t.split(":");
+    h = Number(h);
+    const ampm = h >= 12 ? "PM" : "AM";
+    if (h === 0) h = 12;
+    else if (h > 12) h -= 12;
+    return `${h}:${m} ${ampm}`;
+  }
+
+  function normalizeColor(value) {
+    if (!value) return "#ccc";         // fallback gray
+    return value.startsWith("#") ? value : `#${value}`;
+  }
 
   return (
     <div className="cs-schedule-wrapper">
       <div className="cs-schedule-grid">
-        {/* Top-left empty header cell */}
-        <div className="cs-header-empty" />
 
         {/* Day headers */}
-        {days.map((day, index) => (
+        {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((day, i) => (
           <div
             key={day}
             className="cs-day-header"
-            style={{ gridColumn: index + 2, gridRow: 1 }}
+            style={{ gridColumn: i + 2, gridRow: 1 }}
           >
             {day}
           </div>
         ))}
 
-        {/* Time labels + background cells */}
-        {hours.map((hour, rowIndex) => {
-          const row = rowIndex + 2;
-          const labelHour = hour <= 12 ? hour : hour - 12;
+        {/* Hour grid lines */}
+        {Array.from({ length: 14 }, (_, i) => 8 + i).map(hour => {
+          const rowStart = timeToGridLine(`${hour}:00`);
+          const dh = hour > 12 ? hour - 12 : hour;
           const ampm = hour < 12 ? "AM" : "PM";
 
           return (
             <React.Fragment key={hour}>
-              {/* Time label in first column */}
+              {/* Left time label */}
               <div
                 className="cs-time-cell"
-                style={{ gridColumn: 1, gridRow: row }}
+                style={{ gridColumn: 1, gridRow: `${rowStart} / span 60` }}
               >
-                {labelHour}:00 {ampm}
+                {dh}:00 {ampm}
               </div>
 
-              {/* Empty slots for each day at this time */}
-              {days.map((day, colIndex) => (
+              {/* Background cells */}
+              {[2,3,4,5,6].map(column => (
                 <div
-                  key={`${day}-${hour}`}
+                  key={`${hour}-${column}`}
                   className="cs-slot-cell"
-                  style={{ gridColumn: colIndex + 2, gridRow: row }}
+                  style={{ gridColumn: column, gridRow: `${rowStart} / span 60` }}
                 />
               ))}
             </React.Fragment>
           );
         })}
 
-        {/* Course blocks */}
-        {courses.map((cls) => (
-          <div
-            key={`${cls.course_id}-${cls.section}-${cls.type}`}
-            className={`cs-class-block cs-${cls.color}`}
-            style={{
-              gridColumn: DAY_TO_COLUMN[cls.day],
-              gridRow: `${timeToRow(cls.start)} / ${timeToRow(cls.end)}`,
-            }}
-          >
-            <div className="cs-class-title">{cls.course_code} ({cls.section})</div>
-            <div className="cs-class-time">
-              {cls.start} – {cls.end}
+        {/* CLASS BLOCKS */}
+        {courses.map((cls, i) => {
+          const startRow = timeToGridLine(cls.start);
+          const span = durationMinutes(cls.start, cls.end);
+
+          return (
+            <div
+              key={i}
+              className="cs-class-block"
+              style={{
+                gridColumn: DAY_TO_COLUMN[cls.day],
+                gridRow: `${startRow} / span ${span}`,
+                backgroundColor: normalizeColor(cls.color),
+              }}
+            >
+              <div className="cs-class-title">{cls.course_code}</div>
+              <div className="cs-class-time">
+                {format12(cls.start)} – {format12(cls.end)}
+              </div>
+              {cls.location && (
+                <div className="cs-class-location">{cls.location}</div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
+
       </div>
     </div>
   );
 }
 
-/* ---------- Main Create Schedule Page ---------- */
-export default function CreateSchedulePage() {
 
+/* ---------- Main Page ---------- */
+
+export default function CreateSchedulePage() {
   const [scheduleName, setScheduleName] = useState("");
   const [program, setProgram] = useState("");
   const [year, setYear] = useState("");
   const [semester, setSemester] = useState("");
-
-  // Loading from DB
-  const [courseCatalog, setCourseCatalog] = useState([]);
-  const [selectedCourses, setSelectedCourses] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  
+ 
 
-  const canChooseCourses = scheduleName.trim() !== "" && year.trim() !== "" && semester.trim() !== "";
+  // Only storing selected courses (empty initially)
+  const [selectedCourses, setSelectedCourses] = useState([]);
+  const uniqueSelectedCourses = Object.values(
+    selectedCourses.reduce((acc, block) => {
+      if (!acc[block.course_id]) {
+        acc[block.course_id] = {
+          course_id: block.course_id,
+          course_code: block.course_code,
+          course_title: block.course_title
+        };
+      }
+      return acc;
+    }, {})
+  );
+  const selectedIds = new Set(uniqueSelectedCourses.map(c => c.course_id));
 
-  // Load courses from backend when year + semester are chosen
-  async function fetchCourses() {
-    try {
-      const response = await fetch(`/api/schedules?year=${year}&semester=${semester}`);
-      const data = await response.json();
+  const filteredResults = searchResults.filter((course) => {
+    const term = searchTerm.toLowerCase();
+    if (!term) return false; // nothing typed → no results
 
-      setCourseCatalog(data);
+    return (
+      course.course_code.toLowerCase().includes(term)
+    );
+  });
 
-    } catch (error) {
-      console.error("Error fetching courses:", error);
-    }
+  function timeToMinutes(t) {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
   }
 
+  function hasConflict(newBlocks) {
+    for (const nb of newBlocks) {
+      const newStart = timeToMinutes(nb.start);
+      const newEnd   = timeToMinutes(nb.end);
 
-  // Trigger course loading when year + semester are filled
-  React.useEffect(() => {
-    if (canChooseCourses) {
-      fetchCourses();
+      for (const ex of selectedCourses) {
+        if (ex.day !== nb.day) continue; // Only conflict if same day
+
+        const exStart = timeToMinutes(ex.start);
+        const exEnd   = timeToMinutes(ex.end);
+
+        // Overlap rule
+        if (newStart < exEnd && newEnd > exStart) {
+          return true;
+        }
+      }
     }
-  }, [year, semester]);
+    return false;
+  }
 
-  
   function addCourse(course) {
-    if (selectedCourses.some((c) =>
-        c.course_id === course.course_id &&
-        c.tutorial_id === course.tutorial_id
-    )) {
+    // Assign consistent color
+    const color = assignColor(selectedCourses);
+
+    // A course may contain multiple blocks (lectures, tutorials)
+    const blocks = [];
+    
+    // --- LIMIT to 6 unique courses ---
+    if (uniqueSelectedCourses.length >= 6) {
+      alert("You can only select up to 6 courses.");
       return;
     }
 
-    const color = assignColor(selectedCourses);
+    course.lectures.forEach((lec) => {
+      blocks.push({
+        ...lec,
+        type: "lecture",
+        section: course.section,
+        color,
+        course_id: course.course_id,
+        course_code: course.course_code,
+        course_title: course.course_title
+      });
+    });
 
-    setSelectedCourses([...selectedCourses, { ...course, color }]);
+    course.tutorials.forEach((tut) => {
+      blocks.push({
+        ...tut,
+        type: "tutorial",
+        section: tut.section || course.section,
+        color,
+        course_id: course.course_id,
+        course_code: course.course_code,
+        course_title: course.course_title
+      });
+    });
+
+     // --- TIME CONFLICT CHECK ---
+    if (hasConflict(blocks)) {
+      alert("Time conflict! This course overlaps with one or more courses in your schedule.");
+      return;
+    }
+
+    // If no conflict add course
+    setSelectedCourses([...selectedCourses, ...blocks]);
   }
 
-  function removeCourse(course) {
-    // remove EVERY entry (lecture and tutorials) with same course_id
-    setSelectedCourses(selectedCourses.filter(
-      (c) => c.course_id !== course.course_id
-    ));
 
+  function removeCourse(course) {
+    setSelectedCourses(selectedCourses.filter((c) => c.course_id !== course.course_id));
+  }
+
+  async function fetchCourses() {
+    if (!scheduleName || !year || !semester) return;
+
+    try {
+      const res = await fetch(`/api/courses?year=${year}&semester=${semester}`);
+
+      if (!res.ok) {
+        console.error("Failed to fetch courses");
+        return;
+      }
+
+      const data = await res.json();
+      setSearchResults(data);
+      console.log("Fetched courses:", data);
+
+    } catch (err) {
+      console.error("Error fetching courses:", err);
+    }
+  }
+
+  useEffect(() => {
+    fetchCourses();
+  }, [year, semester]);
+
+  function clearAll() {
+    if (confirm("Remove all courses from your schedule?")) {
+      setSelectedCourses([]);
+    }
+  }
+
+  async function saveSchedule() {
+
+    if (uniqueSelectedCourses.length === 0) {
+      alert("You must add at least one course before saving.");
+      return;
+    }
+
+    // Transform selectedCourses into DB format
+    const courseMap = {};
+
+    // selectedCourses currently has MULTIPLE BLOCKS
+    // We collapse blocks by course_id
+    selectedCourses.forEach(block => {
+      if (!courseMap[block.course_id]) {
+        courseMap[block.course_id] = {
+          course_id: block.course_id,
+          tutorial_id: null,
+          colour: block.color.replace("#", "")
+        };
+      }
+
+      if (block.type === "tutorial") {
+        courseMap[block.course_id].tutorial_id = block.tutorial_id || null;
+      }
+    });
+
+    const meRes = await fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "include"
+    });
+
+    const meData = await meRes.json();
+
+    if (!meData.user) {
+      alert("You must be logged in to save a schedule.");
+      return;
+    }
+
+    const payload = {
+      schedule_name: scheduleName,
+      program,
+      user_email: meData.user.user_email,   // <-- works now
+      courses: Object.values(courseMap)
+    };
+
+
+    const res = await fetch("/api/schedules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      alert(`Saved! Schedule ID: ${data.schedule_id}`);
+    } else {
+      alert("Error saving schedule");
+    }
   }
 
   return (
     <div className="cs-page">
-      {/* Blue hero banner */}
+      {/* Banner */}
       <section className="cs-hero">
         <h1>Create Your Course Schedule</h1>
         <p>
@@ -173,16 +346,16 @@ export default function CreateSchedulePage() {
         </p>
       </section>
 
-      {/* Main two-column content */}
       <section className="cs-main">
         {/* LEFT COLUMN */}
         <div className="cs-left">
-          {/* Schedule Details */}
           <div className="cs-card">
             <h2 className="cs-card-title">Schedule Details</h2>
 
             <label className="cs-field">
-              <span>Schedule Name <span className="cs-required">*</span></span>
+              <span>
+                Schedule Name <span className="cs-required">*</span>
+              </span>
               <input
                 type="text"
                 value={scheduleName}
@@ -197,16 +370,15 @@ export default function CreateSchedulePage() {
                 type="text"
                 value={program}
                 onChange={(e) => setProgram(e.target.value)}
-                placeholder="e.g., Computer Science, Engineering"
+                placeholder="e.g., Computer Science"
               />
             </label>
 
             <label className="cs-field">
-              <span>Year <span className="cs-required">*</span></span>
-              <select
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              >
+              <span>
+                Year <span className="cs-required">*</span>
+              </span>
+              <select value={year} onChange={(e) => setYear(e.target.value)} disabled={selectedCourses.length > 0}>
                 <option value="">Select year</option>
                 <option value="2025">2025</option>
                 <option value="2026">2026</option>
@@ -214,11 +386,10 @@ export default function CreateSchedulePage() {
             </label>
 
             <label className="cs-field">
-              <span>Semester <span className="cs-required">*</span></span>
-              <select
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-              >
+              <span>
+                Semester <span className="cs-required">*</span>
+              </span>
+              <select value={semester} onChange={(e) => setSemester(e.target.value)} disabled={selectedCourses.length > 0}>
                 <option value="">Select semester</option>
                 <option value="Fall">Fall</option>
                 <option value="Winter">Winter</option>
@@ -226,9 +397,14 @@ export default function CreateSchedulePage() {
                 <option value="Summer">Summer</option>
               </select>
             </label>
+            {selectedCourses.length > 0 && (
+              <p className="cs-warning-text">
+                Remove all selected courses to change the Year or Semester.
+              </p>
+            )}
           </div>
 
-          {/* Add Courses */}
+          {/* Add Courses (EMPTY FOR NOW) */}
           <div className="cs-card">
             <h2 className="cs-card-title">Add Courses</h2>
 
@@ -236,75 +412,58 @@ export default function CreateSchedulePage() {
               <span>Search Courses</span>
               <input
                 type="text"
-                placeholder={
-                  canChooseCourses
-                    ? "Search courses…"
-                    : "Complete * fields first"
-                }
+                placeholder="Search courses…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                disabled={!canChooseCourses}
+                disabled={!scheduleName || !year || !semester}
               />
             </label>
 
             {/* Search Results */}
-            {canChooseCourses && searchTerm.trim().length > 0 && (
-              <div className="cs-course-chip-list">
-
-                {Object.values(
-                  courseCatalog.reduce((acc, blk) => {
-                    if (!acc[blk.course_id]) {
-                      acc[blk.course_id] = {
-                        course_id: blk.course_id,
-                        course_code: blk.course_code,
-                        name: blk.name,
-                      };
-                    }
-                    return acc;
-                  }, {})
+            <div className="cs-search-results">
+              {searchTerm && searchResults
+                .filter(course => !selectedIds.has(course.course_id))  // << filter out already selected
+                .filter(course =>
+                  course.course_code.toLowerCase().includes(searchTerm.toLowerCase()) 
                 )
-                  .filter((c) => {
-                    const s = searchTerm.toUpperCase().replace(/\s+/g, "");
-                    const code = c.course_code.toUpperCase().replace(/\s+/g, "");
-                    return code.startsWith(s);
-                  })
-                  .map((course) => (
-                    <button
-                      key={course.course_id}
-                      type="button"
-                      className="cs-course-chip"
-                      onClick={() => {
-                        const blocks = courseCatalog.filter(
-                          (blk) => blk.course_id === course.course_id
-                        );
-                        blocks.forEach((blk) => addCourse(blk));
-                      }}
-                    >
-                      <span className="cs-course-code">{course.course_code}</span>
-                    </button>
-                ))}
+                .map(course => (
+                  <div
+                    key={course.course_id}
+                    className="cs-search-item"
+                    onClick={() => addCourse(course)}
+                  >
+                    <div className="cs-course-code">{course.course_code}</div>
+                    <div className="cs-course-title">{course.course_title}</div>
+                  </div>
+                ))
+              }
 
-              </div>
-            )}
+              {/* If no results */}
+              {searchTerm &&
+                searchResults.filter(course =>
+                  !selectedIds.has(course.course_id) &&
+                  (
+                    course.course_code.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                ).length === 0 && (
+                  <p className="cs-no-courses">No matching courses found.</p>
+              )}
+            </div>
 
-
-
-            {/* Selected Courses (MOVING INSIDE THIS CARD) */}
-            <h3 className="cs-subheading" style={{ marginTop: "16px" }}>Selected Courses</h3>
+            <h3 className="cs-subheading" style={{ marginTop: "16px" }}>
+              Selected Courses
+            </h3>
 
             <ul className="cs-selected-list">
               {selectedCourses.length === 0 && (
                 <li className="cs-no-courses">No courses added yet</li>
               )}
 
-              {Object.values(
-                selectedCourses.reduce((acc, course) => {
-                  acc[course.course_id] = course;
-                  return acc;
-                }, {})
-              ).map((course) => (
+              {uniqueSelectedCourses.map((course) => (
                 <li key={course.course_id} className="cs-selected-item">
-                  <div className="cs-course-code">{course.course_code} — {course.name}</div>
+                  <div className="cs-course-code">
+                    {course.course_code} — {course.course_title}
+                  </div>
 
                   <button
                     type="button"
@@ -315,10 +474,8 @@ export default function CreateSchedulePage() {
                   </button>
                 </li>
               ))}
-
             </ul>
           </div>
-
         </div>
 
         {/* RIGHT COLUMN */}
@@ -327,7 +484,7 @@ export default function CreateSchedulePage() {
             <div className="cs-schedule-header-row">
               <h2 className="cs-card-title">Weekly Schedule</h2>
               <div className="cs-schedule-header-actions">
-                <button type="button" className="cs-btn-danger">
+                <button type="button" className="cs-btn-danger"  onClick={clearAll}>
                   Clear All
                 </button>
               </div>
@@ -340,11 +497,12 @@ export default function CreateSchedulePage() {
               lecture time that is available.
             </p>
 
+
             <WeeklySchedule courses={selectedCourses} />
 
             <div className="cs-schedule-footer">
-              <button type="button" className="cs-btn-primary">
-                Share Schedule for Feedback
+              <button type="button" className="cs-btn-primary" onClick={saveSchedule}>
+                Save Schedule
               </button>
             </div>
           </div>
