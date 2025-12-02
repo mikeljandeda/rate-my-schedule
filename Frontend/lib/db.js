@@ -918,6 +918,57 @@ export async function resetFlagComment_Admin(review_id){
   }
 }
 
+export async function setFlagComment_Client(review_id) {
+  
+  if (review_id == null) {
+    console.error('Error: Review ID must be provided.');
+    return false;
+  }
+
+  let connection;
+
+  try {
+    // 1. Acquire a connection from the pool
+    connection = await db.getConnection();
+
+    // 2. Prepare the UPDATE query
+    // This query sets report_flag = TRUE for the given review_id
+    const query = `
+      UPDATE Reviews
+      SET report_flag = TRUE
+      WHERE reviews_id = ?;
+    `;
+
+    // 3. Execute the query
+    const [result] = await connection.query(query, [review_id]);
+
+    // 4. Check the result
+    // affectedRows can be 0 if the review_id doesn't exist, but we still consider it a success
+    // in the sense that the flag IS set (or was already set).
+    // However, for typical flag setting, we check if at least one row was affected.
+    if (result.affectedRows >= 1) {
+      console.log(`✅ Report flag set to TRUE for review ID ${review_id}.`);
+      return true;
+    } else if (result.affectedRows === 0) {
+      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not set.`);
+      return false; 
+    }
+    
+    // Should not be reached, but included for completeness
+    return true; 
+
+  } catch (error) {
+    console.error('❌ Database error in setFlagComment_Client:', error);
+    return false;
+  } finally {
+    // 5. Release the connection back to the pool
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
+
 /**
  * This function gives the ability to remove comments
  * @param {int} review_id 
