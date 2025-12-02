@@ -4,6 +4,8 @@ import { useState } from "react";
 import CommentList from "./commentList";
 import Modal from "./modal";
 import Image from "next/image";
+import Schedule from "@/components/dashboardSchedule";
+
 
 
 export default function Post({ post, isLast = false, username }) {
@@ -11,23 +13,45 @@ export default function Post({ post, isLast = false, username }) {
   const [showComments, setShowComments] = useState(false);
   const toggleComments = () => setShowComments((s) => !s); //flip the state when clicked
 
+  //Get the first letter of the Username, make it upper case for the icon
+  const avatarInitial = String(post.user_name).trim().charAt(0).toUpperCase() || "A";
+
   return (
     <div className={isLast ? "lastpost" : "post"}>     {/* If it is last post then use the css for the last post */}
 
       {/* Post header */}
-      <div className="post-header">
-        <div>
+      {/* <div className="post-header">
+
+        <div className="post-header-left">
           <div className="post-meta">{post.user_name || "Anonymous"}</div>
           <h4 className="post-title">{post.schedule_name}</h4>
         </div>
-        {/*todo need to convert this to React object */}
         <div className="post-date">{new Date(post.created_at).toLocaleString()}</div>
 
+      </div> */}
+      {/* Post header */}
+      <div className="post-header">
+        <div className="post-header-left">
+          {/* Avatar to the left of the username */}
+          <div className="post-avatar" aria-hidden>
+            <span className="post-avatar-initial">{avatarInitial}</span>
+          </div>
+
+          <div className="post-meta-stack">
+            <div className="post-meta">{post.user_name || "Anonymous"}</div>
+            <h4 className="post-title">{"Schedule: " + post.schedule_name}</h4>
+          </div>
+        </div>
+
+        {/* timestamp on the right */}
+        <div className="post-date">{post.created_at ? new Date(post.created_at).toLocaleString() : ""}</div>
       </div>
 
-      {/* display caption / schedule */}
-      {/* {post.caption && <p className="post-caption">{post.caption}</p>} */}
+
+      {/* To do: display schedule */}
       {/* {post.schedule && <pre className="post-schedule">{post.courses}</pre>} */}
+
+      <Schedule schedule={post}/>
 
       {/* Icon container pinned inside this post (bottom-left) this include the comment and the saved option */}
       <div className="icon-container" aria-hidden={false}>

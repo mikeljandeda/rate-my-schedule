@@ -426,16 +426,9 @@ export async function GetFriends_Client(user){
  * @param {int} difficulty_ratings  The user's difficulty rating
  * @param {int} schedule_id         The id of the schedule to be commented
  * @param {string} comment    The user's comment of the schedule
- * @return {boolean} True for succes operation, false for failed operation
+ * @return {boolean} Review_id for newly added comment, false for failed operation
  */
 export async function addComment_Client(username, workload_ratings, difficulty_ratings, schedule_id, comment){
-  // The 'comment' is the fifth parameter, but it was being stored in 'overall_ratings' placeholder previously.
-  // The function signature only has five review-related parameters (excluding username):
-  // 1. workload_ratings
-  // 2. difficulty_ratings
-  // 3. schedule_id
-  // 4. comment
-    
   // 1. Get User Email
   const useremail = await GetUserEmailByUsername(username);
 
@@ -457,30 +450,32 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     connection = await db.getConnection(); 
 
     // 3. Prepare the INSERT query. 
-    // We now explicitly list the FIVE columns that correspond to the five values we provide.
     const query = `
       INSERT INTO Reviews (
           workload_ratings, 
           difficulty_ratings,
-          comments,             /* Renamed the third column to 'comments' */
+          comments,
           schedule_id, 
           user_email
-      ) VALUES (?, ?, ?, ?, ?)  /* 5 placeholders for 5 values */
+      ) VALUES (?, ?, ?, ?, ?)
     `;
     
-    // 4. Execute the query, ensuring the parameters align with the columns
+    // 4. Execute the query
     const [result] = await connection.query(query, [
       workload_ratings,
       difficulty_ratings,
-      comment,          // This maps to the 'comments' column
+      comment,
       schedule_id,
       useremail
     ]);
 
-    // 5. Check the result and return boolean
+    // 5. Check the result and return the new ID
     if (result.affectedRows === 1) {
-      console.log(`Review added successfully by ${username} for schedule ID ${schedule_id}.`);
-      return true; // Success
+      // Access the auto-generated ID from the result object
+      const newReviewId = result.insertId; 
+      console.log(`Review added successfully by ${username} for schedule ID ${schedule_id}. New Review ID: ${newReviewId}`);
+      // Return the new review ID
+      return newReviewId;
     } else {
       console.error('Failed to insert review, affectedRows was 0.');
       return false; 
@@ -501,60 +496,6 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     }
   }
 }
-
-/**
- * Set a comment report flag to true due to unethical comment
- * @param {int} review_id
- * @returns {boolean} True for success False for Fail
- */
-export async function setFlagComment_Client(review_id) {
-  
-  if (review_id == null) {
-    console.error('Error: Review ID must be provided.');
-    return false;
-  }
-
-  let connection;
-
-  try {
-    // 1. Acquire a connection from the pool
-    connection = await db.getConnection();
-
-    // 2. Prepare the UPDATE query
-    // This query sets report_flag = TRUE for the given review_id
-    const query = `
-      UPDATE Reviews
-      SET report_flag = TRUE
-      WHERE reviews_id = ?;
-    `;
-
-    // 3. Execute the query
-    const [result] = await connection.query(query, [review_id]);
-
-    // 4. Check the result
-    // affectedRows can be 0 if the review_id doesn't exist, but we still consider it a success
-    // in the sense that the flag IS set (or was already set).
-    // However, for typical flag setting, we check if at least one row was affected.
-    if (result.affectedRows >= 1) {
-      console.log(`✅ Report flag set to TRUE for review ID ${review_id}.`);
-      return true;
-    } else if (result.affectedRows === 0) {
-      console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not set.`);
-      return false; 
-    }
-    
-
-  } catch (error) {
-    console.error('❌ Database error in setFlagComment_Client:', error);
-    return false;
-  } finally {
-    // 5. Release the connection back to the pool
-    if (connection) {
-      connection.release();
-    }
-  }
-}
-
 /**
  * This function deletes an account in the database given a username
  * @param {string} username account username
