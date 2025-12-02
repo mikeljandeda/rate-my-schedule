@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import "./admin.css";
+import AdminNavbar from "./AdminNavbar";
 import { removeComment, resetFlag } from "./actions";
 
 
@@ -121,6 +122,7 @@ export default function AdminPageClient({flaggedComments}) {
 
   return (
     <main>
+      <AdminNavbar/>
         {/* Header */}
       <div className="admin-header">
         <div className="admin-header-greeting">

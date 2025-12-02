@@ -1,0 +1,257 @@
+/* IM JUST REUSING THE OLD CSS FROM THE MAIN NAVBAR */
+
+
+/* ------------------------ */
+/* Navbar container - Desktop */
+/* ------------------------ */
+.custom-navbar .navbar {
+  display: flex;
+  justify-content: space-between; /* logo left, links center, user right */
+  align-items: center;
+  padding: 8px 32px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  height: 75px;
+  box-sizing: border-box;
+  position: sticky; 
+  top: 0;
+  z-index: 50;
+  font-family: "Inter", sans-serif;
+}
+
+/* ------------------------ */
+/* Hamburger menu (Mobile only) */
+/* ------------------------ */
+.custom-navbar .hamburger {
+  display: none; /* hidden on desktop */
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  cursor: pointer;
+  z-index: 60;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.custom-navbar .hamburger span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background-color: #374151;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.custom-navbar .hamburger.open span:nth-child(1) {
+  transform: rotate(45deg) translate(4px, 4px);
+}
+
+.custom-navbar .hamburger.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.custom-navbar .hamburger.open span:nth-child(3) {
+  transform: rotate(-45deg) translate(4px, -4px);
+}
+
+/* ------------------------ */
+/* Logo */
+/* ------------------------ */
+.custom-navbar .logo {
+  display: flex;
+  justify-content: flex-start; /* desktop: left */
+  align-items: center;
+  z-index: 50;
+}
+
+.custom-navbar .logo-wrapper {
+  width: 120px;
+  height: 60px;
+  position: relative;
+}
+
+.custom-navbar .logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ------------------------ */
+/* Nav links - Desktop */
+/* ------------------------ */
+.custom-navbar .nav-links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  position: static;
+  max-height: none;
+  z-index: 55;
+}
+
+.custom-navbar .nav-links a {
+  padding: 0.35rem 0.75rem;
+  text-decoration: none;
+  color: #374151;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.97rem;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.custom-navbar .nav-links a:hover {
+  background-color: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.custom-navbar .nav-links a.active {
+  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* ------------------------ */
+/* User menu */
+/* ------------------------ */
+.custom-navbar .user-menu {
+  position: relative;
+  z-index: 55;
+}
+
+/* User icon button */
+.custom-navbar .user-icon {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 9999px;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-navbar .user-icon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.custom-navbar .user-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.custom-navbar .user-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ------------------------ */
+/* Dropdown menu */
+/* ------------------------ */
+.custom-navbar .dropdown {
+  position: absolute;
+  right: 0;
+  margin-top: 0.5rem;
+  width: 10rem;
+  background-color: #f9fafb;            
+  border: 1px solid #e5e7eb;            
+  border-radius: 0.5rem;                 
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); 
+  z-index: 60;
+  overflow: hidden;
+  padding: 0.25rem 0;
+}
+
+.custom-navbar .dropdown button {
+  width: 100%;
+  height: 32px;
+  text-align: left;
+  padding: 0 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s, color 0.2s;
+  border-radius: 0.25rem;
+}
+
+.custom-navbar .dropdown button:hover {
+  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+  color: #fff;
+}
+
+/* ------------------------ */
+/* Mobile backdrop */
+/* ------------------------ */
+.custom-navbar .mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0,0,0,0.4);
+  z-index: 50;
+}
+
+/* ------------------------ */
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .custom-navbar .navbar {
+    padding: 8px 16px;
+    justify-content: space-between; /* hamburger left, user right */
+  }
+
+  .custom-navbar .hamburger {
+    display: flex;
+  }
+
+  .custom-navbar .logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .custom-navbar .nav-links {
+    position: fixed;
+    top: 0;
+    left: -100%; /* start hidden offscreen */
+    height: 100vh;
+    width: 70%;
+    max-width: 300px;
+    flex-direction: column;
+    background: #fff;
+    padding-top: 75px; /* below navbar */
+    gap: 0;
+    overflow-y: auto;
+    transition: left 0.3s ease;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.1);
+    z-index: 55;
+  }
+
+  .custom-navbar .nav-links.open {
+    left: 0; /* slide in */
+  }
+
+  .custom-navbar .nav-links a {
+    padding: 0.75rem 1.5rem;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .custom-navbar .user-menu {
+    margin-top: 0;
+  }
+}
+
