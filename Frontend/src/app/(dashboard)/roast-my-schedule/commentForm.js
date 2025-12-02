@@ -1,85 +1,95 @@
+// commentForm.jsx
 "use client";
 import { useState } from "react";
-import { addComment } from "./actions";
+import { addComment } from "./actions"; // server action
+import { useRouter } from "next/navigation";
 
-export default function CommentForm({scheduleID}) {
-  const [name, setName] = useState("");
+export default function CommentForm({ scheduleID, onAddComment, username }) {
+  const router = useRouter();
   const [difficulty, setDifficulty] = useState("");
   const [workload, setWorkload] = useState("");
-  const [comment, setComment] = useState("");
+  const [commentText, setCommentText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-
-  //To do change this to async
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
 
-    if (comment.trim() === "") return;
+    if (!scheduleID) {
+      setError("Schedule ID is missing. Cannot post comment.");
+      return;
+    }
 
-    const newComment = {
-      id: Date.now(),
-      name: name.trim() || "Anonymous",
-      overall: (Number(difficulty) + Number(workload))/2,
-      difficulty: difficulty === "" ? null : Number(difficulty),
-      workload: workload === "" ? null : Number(workload),
-      comment: comment.trim(),
-      date: new Date().toLocaleString(),
-      timeAgo: "Just now",
-    };
+    if (commentText.trim() === "") return alert("No Comment Added!");
+    if (difficulty.trim() === "") return alert("Missing Difficulty Rating!");
+    if (workload.trim() === "") return alert("Missing Workload Rating!");
 
-    // Optimistically update UI (keeps your current UX)
-    // if (typeof onAddComment === "function") {
-    //   try {
-    //     onAddComment(newComment);
-    //   } catch (err) {
-    //     // just in case parent callback throws
-    //     console.error("onAddComment handler threw:", err);
-    //   }
-    // }
 
-    setName("");
-    setDifficulty("");
-    setWorkload("");
-    setComment("");
+    const usernameToUse = username || "Anonymous";
 
-     // Call server action to persist to DB
+    // prepare payload values
+    const difficultyVal = difficulty === "" ? null : Number(difficulty);
+    const workloadVal = workload === "" ? null : Number(workload);
+
     setIsSubmitting(true);
     try {
-      // arguments: username, workload, difficulty, overall, scheduleID, commentText
-      await addComment(
-        newComment.name,  //Remove this, not needed since it default to current user's username
-        newComment.workload,
-        newComment.difficulty,
-        newComment.overall,   //Remove this when Michael pushed
+      // server action signature expected: addComment(username, workload, difficulty, scheduleID, commentText)
+      const created = await addComment(
+        usernameToUse,
+        workloadVal,
+        difficultyVal,
         scheduleID,
-        newComment.comment
+        commentText.trim()
       );
-      // success: nothing else needed — optimistic UI already added it
+
+      //REFRESH THE ROUTE so server re-fetches updated comments
+      router.refresh();
+
+
+      // If server returns the created DB row, append it to UI
+      if (created) {
+        // Ensure created has fields your UI expects (Review_id, Comment, Difficulty_Rating, Workload_Rating, TimeStamp, username)
+        if (typeof onAddComment === "function") {
+
+        const newComment = {
+          Review_id: created, // fixes now it should be the actual review id
+          Comment: commentText.trim(),
+          Difficulty_Rating: difficultyVal,
+          Workload_Rating: workloadVal,
+          TimeStamp: new Date().toLocaleString(),
+          username: usernameToUse,
+        };
+
+          onAddComment(newComment);
+        }
+      } else {
+        // fallback: if server doesn't return the row, build a local object that matches UI shape
+        const fallback = {
+          Review_id: Date.now(), // temporary id
+          Comment: commentText.trim(),
+          Difficulty_Rating: difficultyVal,
+          Workload_Rating: workloadVal,
+          TimeStamp: new Date().toLocaleString(),
+          username: usernameToUse,
+        };
+        if (typeof onAddComment === "function") onAddComment(fallback);
+      }
+
+      // clear form
+      setDifficulty("");
+      setWorkload("");
+      setCommentText("");
     } catch (err) {
       console.error("Failed to persist comment:", err);
       setError("Failed to post comment. Please try again.");
-      // Optionally: inform parent to remove optimistic comment or mark it failed.
     } finally {
       setIsSubmitting(false);
     }
-    
   };
 
   return (
     <form className="comment-form" onSubmit={handleSubmit}>
-      {/* Name on its own row */}
-      <div className="form-row--full">
-        <input
-          className="form-input"
-          placeholder="Your name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      {/* Ratings row: difficulty + workload side-by-side */}
       <div className="form-row--two">
         <input
           className="form-input form-input--small"
@@ -101,15 +111,13 @@ export default function CommentForm({scheduleID}) {
         />
       </div>
 
-      {/* Textarea for the comment */}
       <textarea
         className="form-textarea"
         placeholder="Write your comment..."
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
+        value={commentText}
+        onChange={(e) => setCommentText(e.target.value)}
       />
 
-      {/* Submit */}
       <div className="form-actions">
         <button type="submit" className="button-primary" disabled={isSubmitting}>
           {isSubmitting ? "Posting..." : "Post"}
@@ -117,7 +125,6 @@ export default function CommentForm({scheduleID}) {
       </div>
 
       {error && <div className="form-error" role="alert">{error}</div>}
-
     </form>
   );
 }

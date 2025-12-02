@@ -9,15 +9,19 @@ export async function setFlag(commentID) {
     try{
         return setFlagComment_Client(commentID);
     }catch(err){
-        console.log("Fail to flag a comment: ", err)
+        console.log("Fail to flag a comment: ", err);
+        throw err;
     }
 }
 
 //Need to fix addComment Remove username and overall fields!
-export async function addComment(username, workload, difficulty, overall, scheduleID, commentText ){
+//Now grab username from cooki and remove overall
+export async function addComment(username, workload, difficulty, scheduleID, commentText ){
     try{
-        return addComment_Client(username, workload, difficulty, overall, scheduleID, commentText);
+        const created = addComment_Client(username, workload, difficulty, scheduleID, commentText);
+        return created;
     }catch(err){
-        console.log("Fail to add comment: ", err)
+        console.log("Fail to add comment: ", err);
+        throw err;
     }
 }

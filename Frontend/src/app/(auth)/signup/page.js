@@ -136,7 +136,8 @@ export default function SignupPage() {
       if (response.ok) {
         const result = await response.json();
         alert("Sign-up Successful! " + result.message + " Redirecting to login page.");
-        window.location.href = "/login";
+        // window.location.href = "/login";
+        router.push('/login')
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Unknown server error.' }));
         alert("Sign-up failed: " + errorData.message);

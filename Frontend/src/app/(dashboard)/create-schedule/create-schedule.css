@@ -83,12 +83,23 @@
   padding: 8px 10px;
   font-size: 13px;
 }
+select:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .cs-field input:focus,
 .cs-field select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
   outline: none;
+}
+
+.cs-warning-text {
+  font-size: 0.85rem;
+  color: #d9534f; /* bootstrap red */
+  margin-top: 4px;
 }
 
 /************************************
@@ -105,36 +116,10 @@
   font-weight: bold;
   margin-left: 2px;
 }
-.cs-course-chip-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cs-course-chip {
-  width: 100%;
-  text-align: left;
-  border-radius: 10px;
-  padding: 8px 10px;
-  border: none;
-  cursor: pointer;
-  background: #e0ecff;
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
-}
-
-.cs-course-chip:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
-}
 
 .cs-course-code {
   font-weight: 600;
   font-size: 13px;
-}
-
-.cs-course-name {
-  font-size: 12px;
-  color: #4b5563;
 }
 
 .cs-selected-list {
@@ -162,6 +147,31 @@
   color: #dc2626;
   cursor: pointer;
   font-size: 12px;
+}
+
+.cs-search-results {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-search-item {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #bae6ff;
+  transition: background 0.2s;
+}
+
+.cs-search-item:hover {
+  background: #6bc1fa;
+}
+
+.cs-course-title {
+  font-size: 0.9rem;
+  opacity: 0.8;
 }
 
 /************************************
@@ -236,28 +246,27 @@
  ************************************/
 .cs-schedule-wrapper {
   margin-top: 10px;
+  overflow-x: auto;
 }
 
 .cs-schedule-grid {
   display: grid;
-  grid-template-columns: 80px repeat(5, 1fr); /* time + 5 days */
-  grid-template-rows: 40px repeat(14, 60px);  /* header + 14 hours */
+  grid-template-columns: 80px repeat(5, 1fr);
+  grid-template-rows: 40px repeat(840, 1px); /* 14 hours * 60 minutes */
   border-radius: 10px;
   border: 1px solid #d1d5db;
   overflow: hidden;
   background: white;
+  min-height: 880px;
 }
 
-/* Generic cell styling */
-.cs-schedule-grid > div {
+/* Apply borders to everything except actual class blocks */
+.cs-schedule-grid > div:not(.cs-class-block) {
   border-bottom: 1px solid #e5e7eb;
   border-right: 1px solid #e5e7eb;
 }
 
-/* Top-left empty cell */
-.cs-header-empty {
-  background: #f9fafb;
-}
+
 
 /* Day headers */
 .cs-day-header {
@@ -270,52 +279,52 @@
   justify-content: center;
 }
 
-/* Time labels */
+/* Time labels (column 1) */
 .cs-time-cell {
   font-size: 12px;
   color: #4b5563;
   padding-left: 8px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  background: #f9fafb;
+  white-space: nowrap;
+  line-height: 1;
 }
 
-/* Empty schedule slot (middle cells) */
-.cs-slot-cell {
-  background: #ffffff;
-}
-
-/* Class blocks */
+/* Class block */
 .cs-class-block {
-  padding: 6px 8px;
+  padding: 4px 6px;
   border-radius: 6px;
   font-size: 11px;
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  color: #111827;
+  z-index: 10;
+  position: relative;
+  border: none;
 }
 
-/* Course block text */
+/* Course Title */
 .cs-class-title {
   font-weight: 600;
   margin-bottom: 2px;
-}
-
-.cs-class-time {
   font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.cs-class-location {
+/* Time text */
+.cs-class-time {
   font-size: 10px;
-  opacity: 0.8;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-/* Block colours */
-.cs-blue   { background: #dbeafe; }
-.cs-green  { background: #dcfce7; }
-.cs-yellow { background: #fef9c3; }
-.cs-purple { background: #ede9fe; }
-.cs-red    { background: #fee2e2; }
 
 /* Responsive: stack columns on smaller screens */
 @media (max-width: 900px) {
@@ -329,5 +338,36 @@
 
   .cs-right {
     order: 1;
+  }
+
+  .cs-schedule-grid {
+    grid-template-columns: 60px repeat(5, minmax(60px, 1fr));
+    grid-template-rows: 30px repeat(840, 1px);
+  }
+
+  .cs-time-cell {
+    font-size: 10px;
+    padding-left: 4px;
+  }
+
+  .cs-day-header {
+    font-size: 12px;
+  }
+
+  .cs-class-block {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+
+  .cs-class-title {
+    font-size: 9px;
+  }
+
+  .cs-class-time {
+    font-size: 8px;
+  }
+
+  .cs-class-location {
+    font-size: 8px;
   }
 }
