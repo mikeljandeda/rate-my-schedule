@@ -161,7 +161,7 @@ body {
 }
 
 /* === Mobile Nav (Side Slide) === */
-@media (max-width: 1200px) {
+@media (max-width: 900px) {
   /* Hide the desktop auth links */
   .navbar-auth-desktop {
     display: none; 
