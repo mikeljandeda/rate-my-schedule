@@ -924,15 +924,8 @@ async function runSetFlagCommentTest() {
 
         if (success2 === true) {
              console.log(`\n✅ Success: Re-flagging correctly returned true (idempotency check passed).`);
-        // Note: The original code used DB.default.end(), assuming default export.
-        // Assuming your DB setup uses `db` as the imported connection pool object,
-        // use the correct object to call `end()`.
-        if (DB.default) {
-            await DB.default.end();
         } else {
             console.error(`\n❌ Failed: Re-flagging incorrectly returned false.`);
-            // Fallback if the export structure is different
-            console.error('Could not find default export for DB to close connection pool.');
         }
 
         // --- Test 3: Failure - Non-Existent Review ID ---
@@ -965,6 +958,7 @@ async function runSetFlagCommentTest() {
         console.log('Connection pool closed. Process will now exit.');
     }
 }
+
 /**
  * Test the getAllFlaggedComment_Admin function in a read-only manner.
  * This test relies entirely on the initial state set by PopulateDB.js 
