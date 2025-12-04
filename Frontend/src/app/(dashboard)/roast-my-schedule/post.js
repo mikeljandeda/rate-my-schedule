@@ -19,17 +19,6 @@ export default function Post({ post, isLast = false, username }) {
   return (
     <div className={isLast ? "lastpost" : "post"}>     {/* If it is last post then use the css for the last post */}
 
-      {/* Post header */}
-      {/* <div className="post-header">
-
-        <div className="post-header-left">
-          <div className="post-meta">{post.user_name || "Anonymous"}</div>
-          <h4 className="post-title">{post.schedule_name}</h4>
-        </div>
-        <div className="post-date">{new Date(post.created_at).toLocaleString()}</div>
-
-      </div> */}
-      {/* Post header */}
       <div className="post-header">
         <div className="post-header-left">
           {/* Avatar to the left of the username */}
@@ -46,10 +35,6 @@ export default function Post({ post, isLast = false, username }) {
         {/* timestamp on the right */}
         <div className="post-date">{post.created_at ? new Date(post.created_at).toLocaleString() : ""}</div>
       </div>
-
-
-      {/* To do: display schedule */}
-      {/* {post.schedule && <pre className="post-schedule">{post.courses}</pre>} */}
 
       <Schedule schedule={post}/>
 
@@ -68,7 +53,6 @@ export default function Post({ post, isLast = false, username }) {
       </div>
 
       {/* Comment list for this post (mounted when toggled) */}
-
 
       {showComments && (<Modal onClose={toggleComments}> <CommentList initialComments={post.Reviews} username={username} scheduleID={post.schedule_id}/> </Modal> )}
     </div>

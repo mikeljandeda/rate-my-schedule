@@ -12,7 +12,6 @@ export default async function RoastMySchedulePage() {
   const username = user?.username;
 
 
-
   const allSchedules = await getAllSchedules(); //return a list of all schedule
 
   
