@@ -242,7 +242,7 @@ export default function CreateSchedulePage() {
   }
 
   async function fetchCourses() {
-    if (!scheduleName || !year || !semester) return;
+    if (!year || !semester) return;
 
     try {
       const res = await fetch(`/api/courses?year=${year}&semester=${semester}`);
@@ -275,6 +275,11 @@ export default function CreateSchedulePage() {
 
     if (uniqueSelectedCourses.length === 0) {
       alert("You must add at least one course before saving.");
+      return;
+    }
+
+    if (!scheduleName){
+      alert("You must add a schedule name before saving.");
       return;
     }
 
@@ -316,7 +321,7 @@ export default function CreateSchedulePage() {
     const payload = {
       schedule_name: scheduleName,
       program,
-      user_email: meData.user.user_email,   // <-- works now
+      user_email: meData.user.user_email, 
       courses: Object.values(courseMap)
     };
 
@@ -330,7 +335,17 @@ export default function CreateSchedulePage() {
     const data = await res.json();
 
     if (data.success) {
-      alert(`Saved! Schedule ID: ${data.schedule_id}`);
+      alert(`Schedule Saved Successfully!`);
+      
+      // RESET EVERYTHING
+      setScheduleName("");
+      setProgram("");
+      setYear("");
+      setSemester("");
+      setSearchTerm("");
+      setSearchResults([]);
+      setSelectedCourses([]);
+      return;
     } else {
       alert("Error saving schedule");
     }
@@ -355,7 +370,7 @@ export default function CreateSchedulePage() {
 
             <label className="cs-field">
               <span>
-                Schedule Name <span className="cs-required">*</span>
+                Schedule Name
               </span>
               <input
                 type="text"
@@ -416,7 +431,7 @@ export default function CreateSchedulePage() {
                 placeholder="Search courses…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                disabled={!scheduleName || !year || !semester}
+                disabled={!year || !semester}
               />
             </label>
 
@@ -462,10 +477,11 @@ export default function CreateSchedulePage() {
 
               {uniqueSelectedCourses.map((course) => (
                 <li key={course.course_id} className="cs-selected-item">
-                  <div className="cs-course-code">
-                    {course.course_code} — {course.course_title}
+                  <div>
+                    <div className="cs-course-code">{course.course_code} </div>
+                    <div className="cs-course-title">{course.course_title}</div>
                   </div>
-
+                  
                   <button
                     type="button"
                     className="cs-remove-btn"
