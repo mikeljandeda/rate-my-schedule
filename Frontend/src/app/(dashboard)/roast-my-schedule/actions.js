@@ -2,9 +2,6 @@
 import {setFlagComment_Client, addComment_Client} from "@/lib/db"; //function to get all the schedule
 
 
-//Setter send changes to database
-
-//Need to do setFlag for comments
 export async function setFlag(commentID) {
     try{
         return setFlagComment_Client(commentID);
@@ -14,8 +11,7 @@ export async function setFlag(commentID) {
     }
 }
 
-//Need to fix addComment Remove username and overall fields!
-//Now grab username from cooki and remove overall
+
 export async function addComment(username, workload, difficulty, scheduleID, commentText ){
     try{
         const created = addComment_Client(username, workload, difficulty, scheduleID, commentText);
