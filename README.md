@@ -1,124 +1,86 @@
-# Database Schema and Seeding Script Instructions
+This guide provides instructions for setting up and running the application using Docker Compose, which is the recommended method for ensuring a consistent environment and reliable database connectivity.
 
+## Prerequisites
 
-## Requirements:
-This section covers the requirements needed to successfully setup the database schema and populate the database tables with the initial data needed to run the web based app. However, this requirements does not solely cover the entire dependencies needed to run the full app. The scope is just limited to setting the database tables and its relation, along with some initial data.
+Ensure the following tools are installed on your system:
 
-### Required Dependencies & Environment:
-- MySQL Server
-    - Local or;
-    - Over the Cloud
-- Node Javascript Engine 
-    - Installed Locally
-- Javascript Libraries:
-    - mysql2
+1. **Docker Desktop**: Required for building and running containers.
+    
 
-### Required Source Code and Scripts:
-- lib/db.js
-- scripts/DatabaseSetup.js
-- scripts/PopulateDB.js
+## 1. Environment Configuration
 
-### Recommended Project Structure
-It is recommended to structure the project folder as follows:
-```md
-.
-├── Frontend
-│   ├── lib
-│   │   ├── ......
-│   │   ├── db.js
-│   │   └── ......
-│   ├── public
-│   ├── scripts
-│   │   ├── ......
-│   │   ├── DatabaseSetup.js
-│   │   ├── PopulateDB.js
-│   │   └── ......
-│   └── src
-├── backend-conceptual
-└── backend-django
+### A. Create the .env file (Template)
+
+You must create a local environment file in the root of the project directory. This file is loaded by Docker Compose and used to configure both the MySQL service and the Frontend application.
+
+Create a file named **`.env`** in the main folder of the project and copy the following template into it.
 
 ```
+# -------------------------------
+# MySQL Container Initialization
+# These variables configure the MySQL server on first run.
+# -------------------------------
+# NOTE: Using 'rootroot' as a default password for ease of use (this can be changed to whatever as this is what the docker will set the account up on the SQL server)
+MYSQL_ROOT_PASSWORD=rootroot
+MYSQL_ROOT_HOST=%
+MYSQL_DATABASE=seng513project
 
-## Instructions & Guide on Running The Scripts
-This section guides you through the steps and scripts required to set up the database schema and populate the tables with initial data.
+# -------------------------------
+# Frontend App DB Connection Config
+# -------------------------------
+# CRITICAL: DB_HOST MUST be set to the service name 'db' 
+# for the application to connect within the Docker network.
+DB_HOST=db
+DB_USER=root
+DB_PASS=rootroot
+DB_NAME=seng513project
+DB_PORT=3306
 
-### Pre-script Execution
-Before running the scripts, the required environment variables must be configured manually, including:
-- The MySQL Database, 
-- Database connector variables within the scripts
-
-#### MySQL Database
-Access your MySQL server and create a database named seng513project. You can do this using the following command:
-```sql
-CREATE DATABASE seng513project;
-```
-#### Scripts Variables
-Open the db.js file inside the lib folder and update the following variables:
-
-```javascript
-// lib/db.js
-...
-// Create a connection pool
-const db = mysql.createPool({
-  host: 'YourDBAddress' // Change it to your MySQL server address
-  user: 'yourDBUsername', //Change it to your MySQL username
-  password: 'YourDBPassword', //Change it to your MySQL Password
-  database: 'seng513project',
-  port: 3306,             // default MySQL port
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-});
-...
-
-```
-You can set the variable values using environment variables, or for simplicity, you may directly insert your database credentials into the script (though this is not recommended).
-
-After updating the variables in lib/db.js, open DatabaseSetup.js inside the scripts folder and update the following variables:
-
-```javascript
-// scripts/DatabaseSetup.js
-...
-// ---------- CONFIGURE YOUR MYSQL LOGIN HERE ----------
-const HOST = 'YourDBAddress'; // Change it to your MySQL server address
-const USER = 'YourDBUsername'; //Change it to your MySQL username
-const PASSWORD = 'YourDBPassword'; //Change it to your MySQL Password
-const DB_NAME = 'seng513project';
-...
-
+# -------------------------------
+# Application Secrets
+# -------------------------------
+JWT_SECRET=a_strong_secret_for_jwt_tokens
+CSRF_SECRET=a_strong_secret_for_csrf_protection
 ```
 
-Similarly, you can set the variable values using environment variables, or for simplicity, directly insert your database credentials into the script (though this is not recommended).
+## 2. Docker Compose Run: Sequential Setup
 
-### Script Execution
-Follow the steps below after completing everything in the Pre-Script Execution section.
+This is the mandatory three-step process to ensure the database is fully initialized, the schema is created, and data is populated.
 
-1. Navigate your terminal to the `Frontend` directory 
-2. Setup the database schema by running the `DatabaseSetup.js` script inside the scripts folder.
-3. Populate the database tables with initial data by running the `PopulateDB.js` script inside the scripts folder.
+### A. Build and Start Services
 
-You can run DatabaseSetup.js using the following command:
-```shell
-node scripts/DatabaseSetup.js
+This command builds the frontend application and starts both the `db` (MySQL) and `frontend` services in detached mode.
+
 ```
-You can run the PopulateDB.js script using the following command:
-```shell
-node scripts/PopulateDB.js
+docker compose up --build -d
 ```
 
-## Dependencies and Environment Resources
-You can install the required dependencies and environment from the following resources:
+**IMPORTANT:** Wait approximately **10-20 seconds** after running this command. The MySQL container needs time to fully initialize and start listening on its port before the setup scripts can connect.
 
-### MySQL Server Download Link:
-[Download MySQL here](https://dev.mysql.com/downloads/mysql/8.0.html)
+### B. Initialize Database Schema
 
-### Node Javascript Engine Download Link:
-[Download Node Javascript Engine here](https://nodejs.org/en/download)
+Once the services are running, execute the setup script **inside the `frontend` container** to connect to the MySQL container and create the database schema (tables).
 
-## Author(s)
-### SENG 513 Group 8 Members:
-- **Tan Michael Olsen** – UCID: 30226343
-- **Ryan Luu** - UCID: 30195619
-- **Rydon Li Chit Khim** - UCID: 30229665
-- **Victor Phan** - UCID: 30211218
-- **Mikeljan Deda** - UCID: 30229601
+```
+docker compose exec frontend node scripts/DatabaseSetup.js
+```
+
+### C. Populate Database with Data
+
+After the schema is ready, execute the population script **inside the `frontend` container** to insert initial seed data.
+
+```
+docker compose exec frontend node scripts/PopulateDB.js
+```
+
+### D. Access the Application
+
+The application is now fully running and accessible at: **`http://localhost:3000`**
+
+## 3. Shutdown and Cleanup
+
+To stop and remove the containers, networks, and volumes (recommended to clean up disk space):
+
+```
+docker compose down -v
+```
