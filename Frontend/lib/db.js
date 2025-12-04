@@ -17,15 +17,23 @@ const db = mysql.createPool({
 export default db;
 
 // ----------------- HELPER FUNCTION -----------------
+/**
+ * This function provides the ability to hash plain text
+ * The hashing algorithm implemented is SHA 256
+ * @param {string} password The plain text password
+ * @returns 
+ * @author Tan Michael Olsen
+ */
 export function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
 // ----------------- DATABASE CLIENT FUNCTION -----------------
 /**
- * This functions retrieves the full name given an email
- * @param {string} email 
+ * This functions retrieves the full name associated to the account email
+ * @param {string} email The email associated to an account
  * @returns The Full name of the user associated with the email. If not found, null is returned
+ * @author Tan Michael Olsen
  */
 export async function getFullNameByEmail(email){
 
@@ -69,6 +77,16 @@ export async function getFullNameByEmail(email){
     }
   }
 }
+/**
+ * This function creates a user account record on the database
+ * @param {string} user_email The email to be used to register the account
+ * @param {string} full_name The full name to be registered to the account
+ * @param {string} password  The password of the account
+ * @param {string} user_name The user_name of the account
+ * @param {string} account_type The account type of the account to be made. On default it is set to client
+ * @returns {boolean} True if account creation is successful. Otherwise, false
+ * @author Tan Michael Olsen
+ */
 export async function addClient(user_email, full_name, password, user_name = null, account_type = "client") {
   let flag;
   const hashedPassword = hashPassword(password);
@@ -113,10 +131,11 @@ export async function addClient(user_email, full_name, password, user_name = nul
 }
 
 /**
- * Check if email and password match a user in the database.
- * @param {string} email
- * @param {string} password - plain text password
- * @returns {Promise<boolean>} true if valid, false otherwise
+ * This function basically compares the user typed in email and password to the associated record (email, and password) in the database
+ * @param {string} email  The account email used for logging in
+ * @param {string} password The password for the account
+ * @returns {Promise<boolean>} True indicates that the email and password matches with the record in the database. False otherwise.
+ * @author Tan Michael Olsen
  */
 export async function checkLogin(email, password) {
   try {
@@ -140,9 +159,10 @@ export async function checkLogin(email, password) {
 }
 
 /**
- * Fetch username from database given an email
- * @param {string} email - user's email
- * @returns {Promise<string|null>} - returns username or null if not found
+ * Retrieves the account username associated to an email
+ * @param {string} email - The account email
+ * @returns {Promise<string|null>} - returns username associated to the account. Returns null if failed to retrieve.
+ * @author Tan Michael Olsen
  */
 export async function getUsernameByEmail(email) {
   try {
@@ -168,6 +188,7 @@ export async function getUsernameByEmail(email) {
  *
  * @param {string} searchKeyword The string to search for in usernames.
  * @returns {Promise<Array<Object>>} A promise that resolves to an array of user objects.
+ * @author Tan Michael Olsen
  */
 export async function searchUsersByUsername_Client(searchKeyword) {
   if (!searchKeyword || searchKeyword.trim() === '') {
@@ -220,9 +241,10 @@ export async function searchUsersByUsername_Client(searchKeyword) {
  * The logic relies on User1 follows User2 (but not vice versa)
  * 
  *
- * @param {string} User1 A string of user1 username
- * @param {string} User2 A string of user2 username
- * @returns {boolean} True for success, False for Fail
+ * @param {string} User1 A string of user1 account username
+ * @param {string} User2 A string of user2 account username
+ * @returns {boolean} If adding a friend is successful, true is returned. Otherwise false
+ * @author Tan Michael Olsen
  */
 export async function AddFriend_Client(User1, User2){
   User1 = User1.trim();
@@ -290,9 +312,10 @@ export async function AddFriend_Client(User1, User2){
  * Remove friends to a user account
  * The logic relies on User1 unfollows User2 (but not vice versa)
  * *
- * @param {string} User1 A string of user1 username (The Unfollower)
- * @param {string} User2 A string of user2 username (The Unfollowed)
- * @returns {boolean} True for success, False for Fail
+ * @param {string} User1 A string of user1 account username (The Unfollower)
+ * @param {string} User2 A string of user2 account username (The Unfollowed)
+ * @returns {boolean} If unfollowing (unfriend) is successful, true is returned. Other wise false
+ * @author Tan Michael Olsen
  * 
  * False if One or both usernames are invalid/non-existent. The function cannot proceed because it failed to retrieve a required user_email from the User table. This prevents the execution of the DELETE query.
  *  False if The follower and followed usernames are the same
@@ -353,8 +376,9 @@ export async function RemoveFriend_Client(User1, User2){
 /**
  * Retrieves the list of usernames that the specified user is actively following.
  * This looks for all relationships where the input user is the 'user1' (follower).
- * @param {string} user The username of the follower.
+ * @param {string} user The account username of the follower.
  * @returns {Array<string>} List of usernames that the user follows, or an empty array.
+ * @author Tan Michael Olsen
  */
 export async function GetFriends_Client(user){
   user = user.trim();
@@ -410,12 +434,13 @@ export async function GetFriends_Client(user){
 
 /**
  * Adds a comment (review) to a schedule
- * @param {string} username The user username
- * @param {int} workload_ratings  The user's workload rating
- * @param {int} difficulty_ratings  The user's difficulty rating
+ * @param {string} username The user account username
+ * @param {int} workload_ratings  The user's input workload rating
+ * @param {int} difficulty_ratings  The user's input difficulty rating
  * @param {int} schedule_id         The id of the schedule to be commented
- * @param {string} comment    The user's comment of the schedule
+ * @param {string} comment    The user's input comment of the schedule
  * @return {boolean} Review_id for newly added comment, false for failed operation
+ * @author Tan Michael Olsen
  */
 export async function addComment_Client(username, workload_ratings, difficulty_ratings, schedule_id, comment){
   // 1. Get User Email
@@ -486,8 +511,9 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
 }
 /**
  * This function deletes an account in the database given a username
- * @param {string} username account username
+ * @param {string} username The account username
  * @returns {boolean} True if account deletion is successful, else false
+ * @author Tan Michael Olsen
  */
 export async function deleteAccount_Client_Settings(username){
   
@@ -547,7 +573,8 @@ export async function deleteAccount_Client_Settings(username){
  * This function allows user to update their password
  * @param {string} username The account username
  * @param {string} newpassword The new password
- * @returns {boolean} True if change is successful, else false 
+ * @returns {boolean} True if password change is successful, else false 
+ * @author Tan Michael Olsen
  */
 export async function updatePassword_Client_Settings(username, newpassword){
 
@@ -612,8 +639,9 @@ export async function updatePassword_Client_Settings(username, newpassword){
 /**
  * This functions verifies the old password
  * @param {string} username The account username
- * @param {string} oldpassword The plain old password (not hashed)
+ * @param {string} oldpassword The old account password
  * @returns {boolean} True if old password matches, else false
+ * @author Tan Michael Olsen
  */
 export async function verifyCurrentPassword_Client_Settings(username, oldpassword){
   
@@ -838,6 +866,7 @@ export async function getAllSchedules(user_email = null) {
 /**
  * Retrieves all flagged reviews (with all its attribute)
  * @returns {Array<Object> | null} All attributes of reviews where report_flag is TRUE if success. Else Null.
+ * @author Tan Michael Olsen
  */
 export async function getAllFlaggedComment_Admin(){
   
@@ -881,6 +910,7 @@ export async function getAllFlaggedComment_Admin(){
  * Resets the flag of a review
  * @param review_id The review id of the review
  * @returns True for success, else false
+ * @author Tan Michael Olsen
  */
 export async function resetFlagComment_Admin(review_id){
   
@@ -928,7 +958,12 @@ export async function resetFlagComment_Admin(review_id){
     }
   }
 }
-
+/**
+ * This function sets a comment flag to true for admin review.
+ * @param {int} review_id 
+ * @returns Returns True if flagging a comment was successful, otherwise false.
+ * @author Tan Michael Olsen
+ */
 export async function setFlagComment_Client(review_id) {
   
   if (review_id == null) {
@@ -980,9 +1015,10 @@ export async function setFlagComment_Client(review_id) {
 
 
 /**
- * This function gives the ability to remove comments
+ * This function gives the ability to remove comments for the admins
  * @param {int} review_id 
  * @returns {boolean} True for success, else false
+ * @author Tan Michael Olsen
  */
 export async function removeComment_Admin(review_id){
 
@@ -1029,9 +1065,10 @@ export async function removeComment_Admin(review_id){
 }
 
 /**
- * This function checks whether an associated email is an admin account
+ * This function checks whether an associated email account is an admin account
  * @param {string} AccountEmail The associated account email
  * @returns {boolean} True if associated email is admin, else false
+ * @author Tan Michael Olsen
  */
 export async function checkIfAdmin_Admin(AccountEmail){ // Using your provided name: cehckIfAdmin
   
@@ -1079,9 +1116,10 @@ export async function checkIfAdmin_Admin(AccountEmail){ // Using your provided n
 }
 // ----------------- DATABASE HELPER FUNCTION -----------------
 /**
- * Search user email based on username
+ * Search user account email based on username
  * @param {string} username
  * @returns {Array<string>} A string of user email
+ * @author Tan Michael Olsen
  */
 async function GetUserEmailByUsername(username) {
     try {
