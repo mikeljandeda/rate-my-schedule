@@ -17,10 +17,8 @@ export async function POST(req) {
   const email = body.email.trim();
   const uname = body.username.trim();
   const password = body.password.trim();
-  console.log(`${fullname}, ${email}, ${uname}, ${password}`)
 
   const status = await DB.addClient(email, fullname, password, uname, "client");
-  console.log(status)
 
   if (status === true){
     return NextResponse.json(

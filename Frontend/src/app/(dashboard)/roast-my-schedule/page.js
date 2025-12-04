@@ -12,7 +12,9 @@ export default async function RoastMySchedulePage() {
   const username = user?.username;
 
 
-  const allSchedules = await getAllSchedules(); //return a list of all schedule  
+  const allSchedules = await getAllSchedules(); //return a list of all schedule
+
+  
 
   return(
     <RoastMySchedulePageClient posts={allSchedules} username={username || "Guest"}/>

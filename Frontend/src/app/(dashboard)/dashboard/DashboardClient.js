@@ -130,8 +130,23 @@ export default function DashboardClient({ username, friends: initialFriends, sch
       if (!success) {
         alert("Something went wrong when changing your account details");
       } else {
-        alert("Account details changed successfully");
-      }
+        const NewData = { email};
+        const response = await fetch('/api/refresh-cookie', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(NewData)
+      });
+
+        if (response.ok) {
+            alert("Account details changed successfully.");
+        } else {
+          alert("Update Failed");
+        }
+        
+        }
     } finally {
       setSavingSettings(false);
     }
