@@ -1,13 +1,21 @@
 import mysql from 'mysql2/promise';
 import db from '../lib/db.js';
 
+
 // to run, node scripts/DatabaseSetup.js
 // ---------- CONFIGURE YOUR MYSQL LOGIN HERE ----------
-const HOST = 'localhost';
-const USER = 'root';
-const PASSWORD = 'rootroot';
-const DB_NAME = 'seng513project';
+// const HOST = process.env.DB_HOST;
+// const USER = process.env.DB_USER;
+// const PASSWORD = process.env.DB_PASS;
+// const DB_NAME = process.env.DB_NAME;
 // -----------------------------------------------------
+
+
+// for the docker file
+const HOST = process.env.DB_HOST;
+const USER = process.env.DB_USER;
+const PASSWORD = process.env.DB_PASS;
+const DB_NAME = process.env.DB_NAME;
 
 async function dropDatabase(connection, dbName) {
   await connection.query(`DROP DATABASE IF EXISTS \`${dbName}\`;`);

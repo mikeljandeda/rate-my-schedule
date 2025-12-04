@@ -1,13 +1,13 @@
 import mysql from 'mysql2/promise';
 import crypto from "crypto";
-import { use } from 'react';
+
 // Create a connection pool
 const db = mysql.createPool({
-  host: 'localhost',      // or '127.0.0.1'
-  user: 'root',           // your MySQL username
-  password: 'rootroot',
-  database: 'seng513project',
-  port: 3306,             // default MySQL port
+  host: process.env.DB_HOST,   // "db" in docker-compose
+  user: process.env.DB_USER,
+  password: process.env.DB_PASS,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
