@@ -1,3 +1,8 @@
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
 /************************************
  * GENERAL PAGE LAYOUT
  ************************************/
@@ -251,14 +256,17 @@ input:disabled {
 
 .cs-schedule-grid {
   display: grid;
-  grid-template-columns: 80px repeat(5, 1fr);
+  grid-template-columns: 60px repeat(5, minmax(0, 1fr));
   grid-template-rows: 40px repeat(840, 1px); /* 14 hours * 60 minutes */
   border-radius: 10px;
   border: 1px solid #d1d5db;
   overflow: hidden;
   background: white;
   min-height: 880px;
+  width: 100%;
+  max-width: 100%;
 }
+
 
 /* Apply borders to everything except actual class blocks */
 .cs-schedule-grid > div:not(.cs-class-block) {
@@ -328,48 +336,128 @@ input:disabled {
   text-overflow: ellipsis;
 }
 
-/* Responsive: stack columns on smaller screens */
-@media (max-width: 900px) {
+/* -------------------------------------
+      MEDIUM DEVICES (≤ 991px)
+      Stack layout + moderate scaling
+--------------------------------------*/
+@media (max-width: 991px) {
+
+  /* Stack left + right columns */
   .cs-main {
     grid-template-columns: 1fr;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .cs-left {
-    order: 2;
+    order: 1;
+    width: 100%;
   }
 
   .cs-right {
-    order: 1;
+    order: 2;
+    width: 100%;
+  }
+
+  /* Slightly adjust hero */
+  .cs-hero {
+    padding: 20px 24px;
+  }
+
+  .cs-hero h1 {
+    font-size: 22px;
+  }
+
+  /* Cards scale slightly */
+  .cs-card {
+    padding: 16px;
+  }
+
+  .cs-schedule-wrapper {
+    width: 100%;
+    overflow-x: scroll; /* keeps scrolling only inside schedule */
+  }
+
+  /* Schedule grid compresses a bit */
+ .cs-schedule-grid {
+    grid-template-columns: 50px repeat(5, minmax(0, 1fr));
+    grid-template-rows: 36px repeat(840, 1px);
+  }
+
+
+  .cs-time-cell {
+    font-size: 11px;
+  }
+
+  .cs-day-header {
+    font-size: 13px;
+  }
+}
+
+/* -------------------------------------
+      EXTRA SMALL DEVICES (≤ 600px)
+      True phone layout
+--------------------------------------*/
+@media (max-width: 600px) {
+
+  .cs-hero {
+    padding: 16px;
+  }
+
+  .cs-hero h1 {
+    font-size: 18px;
+  }
+
+  .cs-hero p {
+    font-size: 12px;
+  }
+
+  .cs-card {
+    padding: 12px;
+  }
+
+  .cs-card-title {
+    font-size: 14px;
+  }
+
+  .cs-field {
+    font-size: 12px;
+  }
+
+  .cs-field input,
+  .cs-field select {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  /* Buttons full width */
+  .cs-btn-primary,
+  .cs-btn-secondary,
+  .cs-btn-danger {
+    width: 100%;
+    font-size: 12px;
+    padding: 10px;
+    text-align: center;
   }
 
   .cs-schedule-grid {
-    grid-template-columns: 60px repeat(5, minmax(60px, 1fr));
-    grid-template-rows: 30px repeat(840, 1px);
+    grid-template-columns: 45px repeat(5, minmax(0, 1fr));
+    grid-template-rows: 28px repeat(840, 1px);
   }
 
   .cs-time-cell {
-    font-size: 10px;
+    font-size: 9px;
     padding-left: 4px;
   }
 
   .cs-day-header {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .cs-class-block {
-    padding: 2px 4px;
-    font-size: 10px;
-  }
-
-  .cs-class-title {
+    padding: 2px 3px;
     font-size: 9px;
   }
-
-  .cs-class-time {
-    font-size: 8px;
-  }
-
-  .cs-class-location {
-    font-size: 8px;
-  }
 }
+

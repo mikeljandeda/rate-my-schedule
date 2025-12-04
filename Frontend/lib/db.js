@@ -5,7 +5,7 @@ import { use } from 'react';
 const db = mysql.createPool({
   host: 'localhost',      // or '127.0.0.1'
   user: 'root',           // your MySQL username
-  password: 'rootroot',
+  password: 'root',
   database: 'seng513project',
   port: 3306,             // default MySQL port
   waitForConnections: true,
