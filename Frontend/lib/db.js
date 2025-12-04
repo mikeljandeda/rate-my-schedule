@@ -5,7 +5,7 @@ import { use } from 'react';
 const db = mysql.createPool({
   host: 'localhost',      // or '127.0.0.1'
   user: 'root',           // your MySQL username
-  password: 'root',
+  password: 'rootroot',
   database: 'seng513project',
   port: 3306,             // default MySQL port
   waitForConnections: true,
@@ -56,7 +56,6 @@ export async function getFullNameByEmail(email){
       return rows[0].full_name;
     } else {
       // User not found
-      console.log(`User not found with email: ${email}.`);
       return null;
     }
 
@@ -95,17 +94,14 @@ export async function addClient(user_email, full_name, password, user_name = nul
 
     await connection.commit();
 
-    console.log(`✅ Client '${user_email}' successfully added.`);
     flag = true;
 
   } catch (err) {
     await connection.rollback();
 
     if (err.code === "ER_DUP_ENTRY") { // duplicate entry
-      console.log(`⚠️ Duplicate entry, or user already exist. Or Username already exist`);
       flag = "exist";
     } else {
-      console.log(`❌ Database error: ${err.message}`);
       flag = false;
     }
 
@@ -210,8 +206,6 @@ export async function searchUsersByUsername_Client(searchKeyword) {
     const connection = await db.getConnection();
     const [rows] = await connection.execute(sql, [searchTerm]);
     connection.release()
-    // The query returns rows which are the matching users
-    //console.log(rows);    // just to test the output
     return rows;
   } catch (error) {
     console.error('Error searching for users by username:', error);
@@ -262,7 +256,6 @@ export async function AddFriend_Client(User1, User2){
     );
 
     if (existing.length > 0) {
-      console.log(`${User1} is already following ${User2}.`);
       return true; 
     }
 
@@ -277,7 +270,6 @@ export async function AddFriend_Client(User1, User2){
 
     // Check if the insertion was successful
     if (result.affectedRows === 1) {
-      console.log(`${User1} is now following ${User2}.`);
       return true;
     } else {
       return false;
@@ -291,7 +283,6 @@ export async function AddFriend_Client(User1, User2){
     // 5. IMPORTANT: Release the connection back to the pool
     if (connection) {
       connection.release();
-      console.log('Connection released back to the pool.');
     }
   }
 }
@@ -342,7 +333,6 @@ export async function RemoveFriend_Client(User1, User2){
     // A successful removal means affectedRows is 1 (relationship existed and was deleted)
     // or 0 (relationship did not exist, but the goal—that they are no longer following—is met).
     if (result.affectedRows >= 0) {
-      console.log(`Unfollow complete: ${User1} no longer follows ${User2}. Affected rows: ${result.affectedRows}`);
       return true;
     } else {
       // This path should ideally not be reached if the query executes successfully
@@ -356,7 +346,6 @@ export async function RemoveFriend_Client(User1, User2){
     // 5. IMPORTANT: Release the connection back to the pool
     if (connection) {
       connection.release();
-      console.log('Connection released back to the pool.');
     }
   }
 }
@@ -473,7 +462,6 @@ export async function addComment_Client(username, workload_ratings, difficulty_r
     if (result.affectedRows === 1) {
       // Access the auto-generated ID from the result object
       const newReviewId = result.insertId; 
-      console.log(`Review added successfully by ${username} for schedule ID ${schedule_id}. New Review ID: ${newReviewId}`);
       // Return the new review ID
       return newReviewId;
     } else {
@@ -535,7 +523,6 @@ export async function deleteAccount_Client_Settings(username){
 
     // 5. Check the result
     if (result.affectedRows === 1) {
-      console.log(`✅ Account for user '${username}' (Email: ${user_email}) successfully deleted.`);
       return true;
     } else if (result.affectedRows === 0) {
       // This case should ideally be caught by the initial GetUserEmailByUsername check,
@@ -601,7 +588,6 @@ export async function updatePassword_Client_Settings(username, newpassword){
 
     // 5. Check the result
     if (result.affectedRows === 1) {
-      console.log(`✅ Password successfully updated for user '${username}'.`);
       return true;
     } else if (result.affectedRows === 0) {
       // This happens if the user_email exists but was not found in the User table (or password was the same).
@@ -677,10 +663,8 @@ export async function verifyCurrentPassword_Client_Settings(username, oldpasswor
     // 5. Compare Hashes
     // ASSUMPTION: Direct string comparison of hashes is sufficient for your setup.
     if (storedHashedPassword === hashedoldpassword) {
-      console.log(`✅ Password verification successful for user '${username}'.`);
       return true;
     } else {
-      console.log(` Password verification failed for user '${username}'.`);
       return false;
     }
 
@@ -725,7 +709,6 @@ export async function updateAccountDetails(user_email, new_username, new_userEma
       WHERE user_email = ?;
     `, [new_username, new_userEmail, new_fullname, user_email]);
     if (result.affectedRows === 1) {
-      console.log(`Account details successfully updated for email: ${user_email}`);
       return true;
     } else {
       console.warn(`No account found with email: ${user_email}. No changes made.`);
@@ -773,9 +756,6 @@ export async function getAllSchedules(user_email = null) {
         ON s.user_email = u.user_email`
     );
   }
-    // console.log(schedules);
-    // schedules[2].courses = ['CPSC 213', 'CPSC 313'];
-    // console.log(schedules[2]);
 
     // Fetch courses for each schedule
     for (let i = 0; i < schedules.length; i++) {
@@ -841,7 +821,6 @@ export async function getAllSchedules(user_email = null) {
         course.CourseCode = course.CourseCode + ' LEC';
       });
     }
-    // console.log(schedules);
 
     return schedules;
   } catch (error) {
@@ -851,8 +830,6 @@ export async function getAllSchedules(user_email = null) {
     if (connection) {
       connection.release();
     }
-    // console.log(typeof schedules);
-    // console.log(schedules);
   }
 }
 
@@ -884,10 +861,8 @@ export async function getAllFlaggedComment_Admin(){
 
     // 4. Return the results
     if (rows.length > 0) {
-      console.log(`✅ Successfully retrieved ${rows.length} flagged reviews.`);
       return rows; // Returns an array of review objects
     } else {
-      console.log(`ℹ️ No flagged reviews found.`);
       return []; // Return an empty array if no flagged reviews exist
     }
 
@@ -933,7 +908,6 @@ export async function resetFlagComment_Admin(review_id){
 
     // 4. Check the result
     if (result.affectedRows >= 1) {
-      console.log(`✅ Report flag reset to FALSE for review ID ${review_id}.`);
       return true;
     } else if (result.affectedRows === 0) {
       // This happens if the review_id doesn't exist.
@@ -984,7 +958,6 @@ export async function setFlagComment_Client(review_id) {
     // in the sense that the flag IS set (or was already set).
     // However, for typical flag setting, we check if at least one row was affected.
     if (result.affectedRows >= 1) {
-      console.log(`✅ Report flag set to TRUE for review ID ${review_id}.`);
       return true;
     } else if (result.affectedRows === 0) {
       console.warn(`⚠️ Warning: No review found with ID ${review_id}. Flag not set.`);
@@ -1036,7 +1009,6 @@ export async function removeComment_Admin(review_id){
 
     // 4. Check the result
     if (result.affectedRows === 1) {
-      console.log(`✅ Review ID ${review_id} successfully removed.`);
       return true;
     } else if (result.affectedRows === 0) {
       // This happens if the review_id did not exist in the table.
@@ -1089,11 +1061,9 @@ export async function checkIfAdmin_Admin(AccountEmail){ // Using your provided n
     // 4. Check the result
     if (rows.length > 0) {
       // An entry was found in the Admin table with this email
-      console.log(`✅ Email ${AccountEmail} is an administrator.`);
       return true;
     } else {
       // No entry was found
-      console.log(`❌ Email ${AccountEmail} is NOT an administrator.`);
       return false;
     }
 
