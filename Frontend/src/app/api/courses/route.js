@@ -38,7 +38,7 @@ function expandTutorial(tutorial) {
   return dayStr.split("").map((d) => ({
     tutorial_id: tutorial.tutorial_id,
     section: tutorial.section,
-    day: DAY_MAP[d],                  // <-- FIXED
+    day: DAY_MAP[d],              
     start,
     end,
   }));
