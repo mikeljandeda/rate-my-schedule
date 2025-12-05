@@ -122,7 +122,7 @@ export default function SignupPage() {
       fullname: signupData.fullname,
       email: signupData.email,
       password: signupData.password,
-      username
+      username: signupData.username
     };
 
     try {
